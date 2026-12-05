@@ -553,6 +553,24 @@ body.home #econ{display:none}
 .cp-acts .bk-l,.cp-acts .bk-s{display:block;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
 .cp-acts .bk-s{font:500 12px var(--f-num);letter-spacing:0;text-transform:none;opacity:.85;font-variant-numeric:tabular-nums}
 @media (max-width:340px){.cp-acts{grid-template-columns:1fr}}
+/* companies */
+.co-list{display:flex;flex-direction:column;gap:10px}
+.co{border:1px solid var(--rule-hi);border-radius:2px;padding:10px;display:flex;flex-direction:column;gap:4px;background:rgba(0,0,0,.12)}
+.co-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.co-n{font-size:15px;min-width:0;overflow-wrap:anywhere}
+.co-v{font:600 13px var(--f-num);color:var(--gold);white-space:nowrap}
+.co-s,.co-has,.co-i{font-size:12.5px;color:var(--muted)}
+.co-m{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;font-size:12.5px}
+.co-m .meter{height:6px}
+.co-m .meter>div{background:var(--good)}
+.co.sad .co-m .meter>div{background:var(--bad)}
+.co.meh .co-m .meter>div{background:var(--gold)}
+.co-off{margin-top:6px;padding:10px;border:1px solid var(--gold);background:var(--gold-soft);font-size:13px;line-height:1.4}
+.co-thr{margin-top:6px;padding:10px;border:1px solid var(--bad);color:var(--bad);font-size:13px;line-height:1.4}
+.co-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.co-acts .btn{min-height:44px}
+.co-off p{margin:0}
+#fPeace button{min-height:40px}
 
 @media (max-width:860px){.console{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){
@@ -1174,6 +1192,12 @@ em.hos{font-style:normal;font-weight:600}em.hos.h0{color:var(--good)}em.hos.h1{c
         </div>
         <p class="hint" id="electHint"></p>
       </div>
+      <div class="block rcard" id="coCard">
+        <div class="rhead"><span class="ric"><svg><use href="#ic-coin"/></svg></span><div><h4>Companies</h4><p class="explain">Your country's big companies drive its economy. They like low taxes, peace, a steady currency and a stable government. Happy companies offer deals; angry ones threaten to pull their money out.</p></div></div>
+        <div class="eyebrow">Company boost <b id="coBoost">–</b></div>
+        <div class="co-list" id="coList"></div>
+        <p class="hint">Values are real-world market values, rounded. Company names have their last letter changed, and every CEO is made up.</p>
+      </div>
       <div class="block rcard">
         <div class="rhead"><span class="ric"><svg><use href="#ic-scales"/></svg></span><div><h4>World Assembly</h4><p class="explain">Every 4 years the presidents vote to sanction a hostile country, one that attacks others. Peaceful countries building their economy are left alone. The sanctioned country earns half its income, cannot buy gold and must not attack anyone until the next session, or every country goes to war with it. Presidents who vote receive 5,000 gold bars for protecting the peace and rebuilding the economy; those who do not vote receive nothing, and the sanctioned one only 1,000. If no one votes, every country receives just 200.</p></div></div>
         <dl class="kv"><dt>Next session</dt><dd id="asmNextV">Year 4</dd><dt>Sanctioned now</dt><dd id="asmNowV">Nobody</dd><dt>Your hostility</dt><dd id="asmHosV">Peaceful</dd><dt>Last verdict</dt><dd id="asmLastV">None yet</dd></dl>
@@ -1357,7 +1381,7 @@ em.hos{font-style:normal;font-weight:600}em.hos.h0{color:var(--good)}em.hos.h1{c
           <div class="field"><span class="flabel" id="lblRiv">AI rivals</span><div class="seg" id="fRiv" role="group" aria-labelledby="lblRiv"><button type="button" data-v="6" aria-pressed="false">6</button><button type="button" data-v="9" aria-pressed="true">9</button><button type="button" data-v="14" aria-pressed="false">14</button></div></div>
           <div class="field"><span class="flabel" id="lblDif">Difficulty</span><div class="seg" id="fDif" role="group" aria-labelledby="lblDif"><button type="button" data-v="easy" aria-pressed="false">Easy</button><button type="button" data-v="normal" aria-pressed="true">Normal</button><button type="button" data-v="hard" aria-pressed="false">Hard</button></div></div>
         </div>
-        <div class="field"><span class="flabel" id="lblPeace">Peace treaty at the start (minutes)</span><div class="seg" id="fPeace" role="group" aria-labelledby="lblPeace"><button type="button" data-v="5" aria-pressed="false">5</button><button type="button" data-v="10" aria-pressed="false">10</button><button type="button" data-v="15" aria-pressed="false">15</button><button type="button" data-v="20" aria-pressed="false">20</button><button type="button" data-v="25" aria-pressed="false">25</button><button type="button" data-v="30" aria-pressed="true">30</button></div></div>
+        <div class="field"><span class="flabel" id="lblPeace">Peace treaty at the start (minutes)</span><div class="seg" id="fPeace" role="group" aria-labelledby="lblPeace"><button type="button" data-v="5" aria-pressed="false">5</button><button type="button" data-v="10" aria-pressed="false">10</button><button type="button" data-v="15" aria-pressed="false">15</button><button type="button" data-v="20" aria-pressed="false">20</button><button type="button" data-v="25" aria-pressed="false">25</button><button type="button" data-v="30" aria-pressed="true">30</button><button type="button" data-v="45" aria-pressed="false">45</button><button type="button" data-v="60" aria-pressed="false">60</button></div></div>
         <div class="field"><label class="flabel" for="fMap">Map</label><select id="fMap"><option value="world">World · real countries</option><option value="canada">Canada · provinces and territories</option><option value="usa">United States · states</option><option value="australia">Australia · states and cities</option><option value="seasia">Southeast Asia · countries and cities</option><option value="philippines">Philippines · regions</option><option value="indonesia">Indonesia · provinces</option><option value="random">Random continents</option></select></div>
         <button type="button" class="btn" id="btnSolo">Start solo war</button>
         <p class="hint">Your empire name is also what other commanders see online.</p>
@@ -1425,7 +1449,7 @@ const SEASON_LEN=30,VICTORY=0.72;
 /* every currency starts at FX0 = 0.50 and climbs as its economy grows; CLAIM0 is the money base a young economy is measured against */
 const FX0=0.5,CLAIM0=2500,GOLD_PRINT=0.5;
 /* the opening peace treaty: 30 minutes unless the game is set up with 5, 10, 15, 20 or 25 */
-const PEACE_OPTS=[5,10,15,20,25,30];
+const PEACE_OPTS=[5,10,15,20,25,30,45,60];
 const PEACE=1800,GOLD_WC=50,GOLD_PX=15000,SHIELD_R=6,RAID_MAX=120,RAID_PRICE=10000;
 /* world reserve: full status needs 50,000 gold bars and 30,000 oil (oil storage now holds up to 30,000); 1,000 gold bars or oil makes a temporary reserve */
 const RES_GOLD=50000,RES_OIL=30000,RES_TEMP=1000;
@@ -1826,6 +1850,7 @@ function beginPlay(){
   for(const n of G.nations){n.spawned=true;n.tilesAvg=n.tiles;}
   settleVillages();
   for(const n of G.nations)polInit(n);
+  coInit();
   if(G.peaceT>0)log(-1,null,`A ${Math.round(G.peaceT/60)}-minute peace treaty begins. Claim open land and build your economy; attacks on nations unlock when it ends.`,'info',true);
   else log(-1,null,`The war for the map begins. Hold ${Math.round(VICTORY*100)}% of the land to win.`,'info',true);
 }
@@ -2554,10 +2579,11 @@ function economy(n,dt){
   n.oil+=(oilP-oilNeed*run)*dt;inc.oil=0;if(n.oil>RES_OIL){inc.oil=(n.oil-RES_OIL)/dt*1.5*nom;n.oil=RES_OIL;}
   n.rate.oil=oilP-oilNeed*run;
   n.gp+=(1-n.gp)*Math.min(1,0.004*dt);
-  const moneyP=(inc.tax+inc.market+inc.factory+inc.urban+inc.cars+inc.oil)*(n.asmSan?0.5:1);
+  if(n.coBreak>0){inc.tax*=0.85;inc.urban*=0.85;}
+  const moneyP=(inc.tax+inc.market+inc.factory+inc.urban+inc.cars+inc.oil)*(n.asmSan?0.5:1)*(n.coMul||1);
   const resP=(0.15+B.city*0.6+n.cnt[DESERT]*0.004)*(1+n.era*0.1)*ai+(B.goldmine||0)*(n.mods.goldMine||100)+(B.gov?150:0);
   n.gdpBoost=(n.gdpBoost||0)*(1-Math.min(1,0.004*dt));
-  n.gdp=(n.workers*0.006+B.market*5+B.factory*8+B.port*3+B.city*4+wr/1e6*2.5+(B.oilrig||0)*3+(B.carplant||0)*6*run)*prod+n.gdpBoost;
+  n.gdp=(n.workers*0.006+B.market*5+B.factory*8+B.port*3+B.city*4+wr/1e6*2.5+(B.oilrig||0)*3+(B.carplant||0)*6*run)*prod+n.gdpBoost;n.gdp*=n.coMul||1;
   n.food+=(foodP-foodC)*dt;n.wood+=woodP*dt;n.stone+=stoneP*dt;n.money+=moneyP*dt;n.reserve+=resP*dt;
   if(n.poverty>0)n.food-=n.food*n.poverty*0.01*dt;
   n.tradeRate+=(n.tradeAcc/dt-n.tradeRate)*(dt/30);n.tradeAcc=0;
@@ -2943,6 +2969,7 @@ function applyCmd(s,type,a){
     case 'air':if(AIR[a[0]]&&G.phase==='play'&&A.alive){const e=launchAir(A,a[0],a[1]|0);r=e?{msg:e,kind:'warn'}:{msg:a[0]==='jet'?'Jet strike on its way.':'Helicopters on their way.',kind:'good'};}break;
     case 'era':if(A.alive){const e=advanceEra(A);if(e)r={msg:e,kind:'warn'};}break;
     case 'cp':r=campaignAct(A,String(a[0]));break;
+    case 'co':{const c=(G.cos||[])[a[0]|0];if(c&&c.o===A.id&&c.off)r=coAnswer(A,c,a[1]===1);break;}
     case 'pty':{if(A.pk==null||!A.vote)polInit(A);const p=polOf(A),v=a[0]===1?1:0;
       if(!p.dem)r={msg:`${p.country} has no party race: ${p.body} decides who leads.`,kind:'info'};
       else if(campOpen(A)||A.opp>0)r={msg:'You cannot switch parties in the middle of a campaign.',kind:'warn'};
@@ -3323,6 +3350,7 @@ function secondly(){
     if(n.mandate>0)n.mandate=Math.max(0,n.mandate-1);
     if(G.phase==='play')campTick(n);
   }
+  if(G.phase==='play')coTick();
   for(const n of ns)if(n.alive&&n.human&&n.poverty>0.2&&n.povLog<G.time-90){n.povLog=G.time;log(n.id,`Poverty is spreading: the ${n.cur} buys too little food and prices are ${n.pl.toFixed(1)}× normal. Buy back your currency with gold, raise interest rates or cut taxes before the people revolt.`,null,'bad');}
   if(G.phase==='play'&&G.peaceT>0&&!G.peaceOver&&G.time>=G.peaceT){G.peaceOver=true;log(-1,null,'The peace treaty has expired. Nations may now attack each other.','warn',true);}
   for(const n of ns){
@@ -3332,9 +3360,10 @@ function secondly(){
     /* its conqueror takes everything in its stores: money, gold, oil, food, wood, stone and its foreign currency */
     const got={money:Math.max(0,n.money),gold:Math.max(0,n.reserve),oil:Math.max(0,n.oil||0),food:Math.max(0,n.food),wood:Math.max(0,n.wood),stone:Math.max(0,n.stone)};
     if(k&&k.alive){k.money+=got.money*n.fx/k.fx;k.reserve+=got.gold;k.oil=(k.oil||0)+got.oil;k.food+=got.food;k.wood+=got.wood;k.stone+=got.stone;for(let j=0;j<NN;j++)if(j!==k.id)k.fxh[j]+=n.fxh[j];}
+    let gotCo=0;if(k&&k.alive)for(const c of G.cos||[])if(c.o===n.id){coMove(c,k);c.mood=55;gotCo++;}
     n.money=0;n.reserve=0;n.oil=0;n.food=0;n.wood=0;n.stone=0;n.fxh.fill(0);n.debt=0;for(const q of ns)q.fxh[n.id]=0;for(const q of ns)setAlly(n.id,q.id,false);
     log(n.id,'Your empire has fallen.',`${n.name} has fallen${k?' to '+k.name:''}.`,n.human?'bad':'info');
-    if(k&&k.alive&&k.human)log(k.id,`${n.name} has fallen to you. Its stores are now yours: +${fmt(got.money*n.fx/k.fx)} ${k.cur}, +${fmt(got.gold)} gold bars, +${fmt(got.oil)} oil, +${fmt(got.food)} food, +${fmt(got.wood)} wood, +${fmt(got.stone)} stone.`,null,'good');
+    if(k&&k.alive&&k.human)log(k.id,`${n.name} has fallen to you. Its stores are now yours: +${fmt(got.money*n.fx/k.fx)} ${k.cur}, +${fmt(got.gold)} gold bars, +${fmt(got.oil)} oil, +${fmt(got.food)} food, +${fmt(got.wood)} wood, +${fmt(got.stone)} stone${gotCo?`, and ${gotCo} compan${gotCo===1?'y':'ies'}`:''}.`,null,'good');
   }
   if(!G.over){
     for(const n of ns){if(n.alive&&n.tiles/G.totalLand>=VICTORY){G.over={winner:n.id};HOOK.over(G.over);break;}}
@@ -3522,6 +3551,272 @@ function snapVote(n){
   else{n.opp=OPP_LEN;n.crisis=OPP_LEN;n.cMo=0;n.cPro=0;n.cDeb=0;n.lastElect={year:G.year,pct,won:false,snap:true};
     if(n.human)log(n.id,`The snap ${p.dem?'election':'vote'} went against you with ${pct}%. The opposition (${rival}) keeps power for another 3 minutes: campaign harder to win the next one.`,null,'bad');}
 }
+/* ---------- Companies: each country's biggest real companies, with the last letter of each name changed, their real-world
+   market value (rounded; 0 = state-owned or not listed), what they own and a made-up CEO. They drive the economy: at full
+   investment a nation's companies add CO_GDP (30%) to its GDP and income. They like low taxes, peace, a steady currency and
+   a stable government. Happy companies offer the government deals (expand for a tax break, fund the campaign, lend money);
+   angry ones threaten to pull their investment out and, if ignored, move their headquarters to a friendlier country.
+   A conqueror takes the companies of the nation it destroys. */
+/* [country, name, sector, value in $ billions, what it has, home state or province on one-country maps, 1 = used on the world map] */
+const CO_DB=[
+ ["United States","Applo","Technology",5040,"iPhones, Macs and the App Store","California",1],
+ ["United States","Nvidio","Chips",3635,"the AI chips inside most data centers","California",1],
+ ["United States","Alphabed","Internet",3537,"Google search, YouTube and Android","California",0],
+ ["United States","Microsofd","Software and cloud",3468,"Windows, Office and the Azure cloud","Washington",1],
+ ["United States","Amazor","Retail and cloud",2798,"online stores, warehouses and AWS data centers","Washington",0],
+ ["United States","Teslo","Cars and energy",1678,"electric cars, batteries and solar","Texas",0],
+ ["United States","Walmars","Retail",998,"more than 10,000 stores","Arkansas",0],
+ ["United States","JPMorgan Chasy","Banking",852,"the largest bank in the country","New York",0],
+ ["United States","Exxon Mobim","Oil and gas",658,"oil fields, refineries and gas stations","Texas",1],
+ ["United States","Coca-Colo","Drinks",408,"soft drinks sold in 200 countries","Georgia",0],
+ ["United States","Procter & Gamblo","Household goods",406,"soap, diapers and razors","Ohio",0],
+ ["United States","Bank of Americo","Banking",328,"thousands of bank branches","North Carolina",0],
+ ["United States","UnitedHealtk","Health care",325,"health insurance and clinics","Minnesota",0],
+ ["United States","Caterpillas","Machinery",273,"bulldozers, mining trucks and engines","Texas",0],
+ ["United States","Thermo Fishes","Science",257,"lab equipment and testing","Massachusetts",0],
+ ["United States","McDonald'z","Restaurants",198,"more than 40,000 restaurants","Illinois",0],
+ ["United States","Boeinq","Aerospace",165,"airliners and military aircraft","Virginia",0],
+ ["United States","NextEra Energo","Power",150,"wind and solar farms and Florida's power grid","Florida",0],
+ ["United States","Comcasy","Media",110,"cable, internet and a TV network","Pennsylvania",0],
+ ["United States","Newmonu","Gold mining",110,"gold mines on five continents","Colorado",0],
+ ["United States","General Motorz","Cars",70,"car and truck factories","Michigan",0],
+ ["United States","Freeport-McMoRaz","Copper mining",70,"copper and gold mines","Arizona",0],
+ ["China","China Construction Banj","Banking",491,"one of the world's largest banks","",1],
+ ["China","Tencenk","Internet",390,"WeChat, games and cloud","",1],
+ ["China","Kweichow Moutau","Liquor",284,"China's most famous baijiu","",1],
+ ["China","Alibabu","E-commerce",217,"Taobao, Tmall and a cloud business","",1],
+ ["China","CATk","Batteries",143,"about a third of the world's EV batteries","",0],
+ ["China","BYF","Cars",99,"electric cars and buses","",0],
+ ["Russia","Sberbanj","Banking",77,"the country's biggest bank","",1],
+ ["Russia","Lukoik","Oil",50,"oil fields and gas stations","",1],
+ ["Russia","Rosnefd","Oil",43,"state-controlled oil fields","",1],
+ ["India","Reliance Industriez","Conglomerate",195,"refineries, a telecom network and stores","",1],
+ ["India","HDFC Banl","Banking",147,"the country's largest private bank","",1],
+ ["India","Bharti Airtej","Telecom",138,"mobile networks in India and Africa","",1],
+ ["India","Tata Consultancy Servicez","IT services",99,"software services for global firms","",0],
+ ["Brazil","Petrobraz","Oil",106,"deep-sea oil fields","",1],
+ ["Brazil","Itaú Unibancu","Banking",79,"Latin America's biggest bank","",1],
+ ["Brazil","Nu Holdingz","Fintech",58,"a digital bank with millions of customers","",1],
+ ["Brazil","Valo","Mining",44,"iron ore and nickel mines","",0],
+ ["Germany","SAX","Software",233,"business software used worldwide","",1],
+ ["Germany","Siemenz","Industry",221,"trains, factory automation and medical scanners","",1],
+ ["Germany","Allianx","Insurance",190,"insurance and asset management","",1],
+ ["Germany","Deutsche Telekon","Telecom",142,"phone networks in Europe and America","",0],
+ ["United Kingdom","AstraZenecu","Pharmaceuticals",289,"cancer drugs and vaccines","",1],
+ ["United Kingdom","HSBF","Banking",286,"a global bank with deep roots in Asia","",1],
+ ["United Kingdom","Shelk","Oil and gas",275,"oil, gas and LNG worldwide","",1],
+ ["United Kingdom","Unilevex","Consumer goods",144,"soap, food and tea brands","",0],
+ ["Japan","Toyotu","Cars",249,"the world's top-selling carmaker","",1],
+ ["Japan","Mitsubishi UFJ Financiak","Banking",231,"the country's biggest bank","",1],
+ ["Japan","Hitachu","Industry",157,"power grids, trains and IT","",1],
+ ["Japan","Sonu","Electronics and games",153,"game consoles, cameras and music","",0],
+ ["Canada","Royal Bank of Canadu","Banking",258,"the country's biggest bank","Ontario",1],
+ ["Canada","Toronto-Dominion Banj","Banking",183,"branches in Canada and the US","Ontario",0],
+ ["Canada","Shopifu","E-commerce",182,"online stores for millions of merchants","Ontario",1],
+ ["Canada","Bank of Montreak","Banking",111,"branches across North America","Quebec",0],
+ ["Canada","Enbridgo","Pipelines",109,"oil and gas pipelines","Alberta",1],
+ ["Canada","Scotiabanj","Banking",101,"banking across the Americas","Nova Scotia",0],
+ ["Canada","Canadian Natural Resourcez","Oil sands",96,"oil sands and natural gas","Alberta",0],
+ ["Canada","Brookfiele","Investment",96,"real estate, power plants and infrastructure","Ontario",0],
+ ["Canada","Agnico Eaglo","Gold mining",92,"gold mines in Canada and Finland","Ontario",0],
+ ["Canada","CPKD","Railways",84,"a railway linking Canada, the US and Mexico","Alberta",0],
+ ["Canada","Alimentation Couche-Tare","Convenience stores",50,"Circle K stores worldwide","Quebec",0],
+ ["Canada","Great-West Lifecu","Insurance",40,"life insurance and pensions","Manitoba",0],
+ ["Canada","Nutriem","Fertilizer",30,"potash mines and farm stores","Saskatchewan",0],
+ ["Canada","Teck Resourcez","Mining",25,"copper and zinc mines","British Columbia",0],
+ ["Canada","Fortiz","Utilities",25,"power and gas utilities","Newfoundland and Labrador",0],
+ ["Australia","Commonwealth Banj","Banking",194,"the country's biggest bank","New South Wales",1],
+ ["Australia","BHQ","Mining",193,"iron ore, copper and coal mines","Victoria",1],
+ ["Australia","Westpaf","Banking",85,"banking in Australia and New Zealand","New South Wales",0],
+ ["Australia","ANZ Banj","Banking",81,"banking in Australia and Asia","Victoria",0],
+ ["Australia","National Australia Banj","Banking",79,"branches across the country","Victoria",0],
+ ["Australia","CSJ","Biotech",62,"vaccines and blood-plasma medicines","Victoria",1],
+ ["Australia","Macquarie Groud","Investment",61,"infrastructure investments worldwide","New South Wales",0],
+ ["Australia","Wesfarmerz","Retail",59,"hardware and department stores","Western Australia",0],
+ ["Australia","Woodside Energo","LNG",42,"gas fields and LNG plants","Western Australia",0],
+ ["Australia","Santoz","Oil and gas",13,"gas fields and pipelines","South Australia",0],
+ ["Australia","Suncorp Groud","Insurance",12,"insurance and banking","Queensland",0],
+ ["South Africa","Naspert","Internet",45,"a big stake in Tencent and online businesses","",1],
+ ["South Africa","Standard Banj","Banking",25,"Africa's biggest bank by assets","",1],
+ ["Saudi Arabia","Saudi Aramca","Oil",1738,"the world's largest oil producer","",1],
+ ["Saudi Arabia","Al Rajhi Banj","Banking",99,"the world's biggest Islamic bank","",1],
+ ["Saudi Arabia","Ma'adem","Mining",60,"gold, phosphate and aluminium mines","",1],
+ ["Saudi Arabia","Saudi Telecon","Telecom",55,"phone and internet networks","",0],
+ ["Mexico","Grupo Mexicu","Mining and rail",79,"copper mines and railways","",1],
+ ["Mexico","America Movik","Telecom",73,"mobile networks across Latin America","",1],
+ ["Mexico","Walmez","Retail",48,"thousands of stores","",1],
+ ["Mexico","FEMSE","Retail and drinks",46,"convenience stores and bottling plants","",0],
+ ["Nigeria","Dangote Cemenf","Cement",6,"Africa's biggest cement plants","",1],
+ ["Nigeria","MTN Nigeriu","Telecom",5,"the largest mobile network","",1],
+ ["Nigeria","NNPD","Oil",0,"the national oil company","",1],
+ ["Egypt","Commercial International Banj","Banking",6,"the biggest private bank","",1],
+ ["Egypt","Elsewedy Electrid","Cables and power",4,"cable factories and power projects","",1],
+ ["Argentina","MercadoLibro","E-commerce",75,"Latin America's biggest online marketplace","",1],
+ ["Argentina","YPD","Oil and gas",15,"shale oil and gas fields","",1],
+ ["Indonesia","Bank Central Asiu","Banking",60,"the biggest private bank","Jakarta",1],
+ ["Indonesia","Bank Rakyat Indonesiu","Banking",30,"banking for farmers and small businesses","Jakarta",1],
+ ["Indonesia","Telkom Indonesiu","Telecom",20,"phone and internet networks","West Java",1],
+ ["Indonesia","Pertaminu","Oil and gas",0,"the national oil company","Jakarta",0],
+ ["Indonesia","Gudang Garan","Tobacco",2,"clove cigarette factories","East Java",0],
+ ["Turkey","Aselsam","Defense",20,"military electronics and radars","",1],
+ ["Turkey","Koç Holdinh","Conglomerate",12,"cars, appliances and energy","",1],
+ ["Turkey","Turkish Airlinez","Airline",10,"flights to more countries than any other airline","",1],
+ ["Iran","National Iranian Oil Companu","Oil",0,"the state oil fields","",1],
+ ["Iran","Mobarakeh Steek","Steel",0,"the Middle East's biggest steelworks","",1],
+ ["Kazakhstan","Kaspi.kx","Fintech",18,"a super-app for payments and shopping","",1],
+ ["Kazakhstan","KazMunayGaa","Oil",15,"oil fields and pipelines","",1],
+ ["Kazakhstan","Kazatompron","Uranium",12,"the world's biggest uranium mines","",1],
+ ["Kenya","Safaricon","Telecom",6,"mobile money used by millions","",1],
+ ["Kenya","Equity Banj","Banking",2,"banking across East Africa","",1],
+ ["Colombia","Ecopetroj","Oil",20,"the national oil fields and refineries","",1],
+ ["Colombia","Bancolombiu","Banking",10,"the country's biggest bank","",1],
+ ["Mongolia","Oyu Tolgoo","Copper mining",0,"one of the world's largest copper mines","",1],
+ ["Mongolia","Erdenes Tavan Tolgoa","Coal",0,"a giant coal mine","",1],
+ ["Thailand","Delta Electronics Thailanc","Electronics",67,"power supplies and EV chargers","",1],
+ ["Thailand","PTF","Energy",30,"oil, gas and petrol stations","",1],
+ ["Thailand","CP Alk","Retail",13,"thousands of convenience stores","",1],
+ ["Peru","Credicorr","Banking",20,"the country's biggest bank","",1],
+ ["Peru","Buenaventuro","Mining",6,"gold and silver mines","",1],
+ ["Algeria","Sonatracj","Oil and gas",0,"Africa's biggest oil and gas company","",1],
+ ["DR Congo","Gécaminez","Mining",0,"copper and cobalt mines","",1],
+ ["Philippines","SM Investmentz","Conglomerate",15,"malls, banks and property","Metro Manila",1],
+ ["Philippines","International Container Terminal Servicez","Ports",15,"container ports on six continents","Metro Manila",0],
+ ["Philippines","BDO Unibanj","Banking",13,"the country's biggest bank","Metro Manila",1],
+ ["Philippines","Ayala Corporatioh","Conglomerate",6,"property, banking and telecom","Metro Manila",1],
+ ["Philippines","JG Summiv","Conglomerate",4,"an airline and food brands","Metro Manila",0],
+ ["Philippines","Jollibee Foodz","Restaurants",4,"fast-food restaurants worldwide","Metro Manila",0],
+ ["Philippines","Aboitiz Equitu","Power and banking",3,"power plants and banks","Central Visayas",0],
+ ["New Zealand","Fisher & Paykel Healthcarf","Medical devices",13,"breathing devices for hospitals","",1],
+ ["New Zealand","Fonterru","Dairy",0,"the world's biggest dairy exporter","",1],
+ ["Sweden","Spotifu","Music streaming",130,"the world's biggest music streaming app","",1],
+ ["Sweden","Investor AC","Investment",124,"stakes in big Nordic industrial companies","",1],
+ ["Sweden","Atlas Copcu","Industry",80,"compressors and industrial tools","",1],
+ ["Sweden","Volvo Groun","Trucks",68,"trucks, buses and engines","",0],
+ ["Poland","PKO Bank Polskk","Banking",25,"the country's biggest bank","",1],
+ ["Poland","Orlem","Oil and refining",25,"refineries and petrol stations","",1],
+ ["Chile","SQN","Lithium",15,"lithium from the Atacama desert","",1],
+ ["Chile","Codelcu","Copper",0,"the world's biggest copper miner","",1],
+ ["Venezuela","PDVSU","Oil",0,"the world's biggest proven oil reserves","",1],
+ ["Morocco","OCP Groud","Phosphates",0,"most of the world's phosphate reserves","",1],
+ ["Morocco","Maroc Telecon","Telecom",10,"mobile networks in North and West Africa","",1],
+ ["Angola","Sonangoc","Oil",0,"the national oil company","",1],
+ ["Sudan","Sudapey","Oil",0,"oil fields and pipelines","",1],
+ ["Ethiopia","Ethiopian Airlinez","Airline",0,"Africa's biggest airline","",1],
+ ["Ethiopia","Ethio Telecon","Telecom",0,"phone networks for tens of millions","",1],
+ ["Vietnam","Vingrouq","Conglomerate",68,"electric cars, homes and hotels","",1],
+ ["Vietnam","Vietcombanj","Banking",20,"a leading state bank","",1],
+ ["Vietnam","Vinamilj","Dairy",6,"the country's biggest dairy company","",1],
+ ["Pakistan","Oil & Gas Development Companu","Oil and gas",5,"the biggest oil and gas producer","",1],
+ ["Pakistan","Habib Banj","Banking",2,"the country's biggest bank","",1],
+ ["South Korea","Samsunh","Electronics",930,"phones, memory chips and TVs","",1],
+ ["South Korea","SK Hynic","Chips",668,"memory chips for AI servers","",1],
+ ["South Korea","LG Energy Solutiom","Batteries",55,"EV batteries","",1],
+ ["South Korea","Hyundat","Cars",54,"car factories at home and abroad","",0],
+ ["Myanmar","Myanma Oil and Gas Enterprisf","Oil and gas",0,"state oil and gas fields","",1],
+ ["Norway","Equinoq","Oil and gas",94,"North Sea oil and gas and offshore wind","",1],
+ ["Norway","DNX","Banking",47,"the country's biggest bank","",1],
+ ["Malaysia","Maybanj","Banking",30,"the country's biggest bank","",1],
+ ["Malaysia","Petronaz","Oil and gas",0,"the national oil and gas company","",1],
+ ["Singapore","DBS Groud","Banking",146,"Southeast Asia's biggest bank","",1],
+ ["Singapore","OCBC Banj","Banking",94,"banking across Southeast Asia","",1],
+ ["Singapore","Singtek","Telecom",52,"phone networks across Asia","",1],
+ ["Singapore","Sea Limiteb","Internet",43,"online shopping and games","",0],
+ ["Cambodia","ACLEDA Banj","Banking",2,"the country's biggest bank","",1],
+ ["Laos","Électricité du Laot","Power",0,"hydropower dams that export electricity","",1],
+ ["Brunei","Brunei Shell Petroleuv","Oil and gas",0,"the country's oil and gas fields","",1],
+ ["Timor-Leste","Timor Gaq","Oil and gas",0,"the national oil and gas company","",1]];
+const CO_GDP=0.3,CO_MAX=1.5;
+/* the country, or the state or province on a one-country map, whose companies this nation hosts */
+function coKey(n){
+  const sub=POL_SUB[G.opts.map];if(!sub)return n.pk||'';
+  if(!n.human)return n.name;
+  const M=MAPS[G.opts.map],t=n.capital>=0?n.capital:n.sample;if(!M||!M.pool||t<0)return '';
+  let best='',bd=1e18;for(const e of M.pool){const q=presetTile(e[2],G.terr),dx=q%W-t%W,dy=((q/W)|0)-((t/W)|0),d=dx*dx+dy*dy;if(d<bd){bd=d;best=e[0];}}
+  return best;
+}
+function ceoName(i){const h=Math.imul((G.opts.seed>>>0)^Math.imul(i+101,2654435761),2246822519)>>>0;return PRES_FIRST[h%PRES_FIRST.length]+' '+PRES_LAST[(h>>>11)%PRES_LAST.length];}
+function mkCo(i,o,gname){const d=i>=0?CO_DB[i]:null,id=G.cos.length;
+  return {id,k:i,nm:d?d[1]:gname,sec:d?d[2]:'Local industry',usd:d?d[3]:-1,has:d?d[4]:'local factories, shops and farms',ceo:ceoName(i>=0?i:900+o),
+    o,mood:60,inv:1,w:1,cd:60+((Math.imul(id+1,2654435761)>>>0)%120),off:null,thr:0,want:'',owe:0,oweT:0};}
+function coInit(){
+  G.cos=[];const sub=POL_SUB[G.opts.map],by={},cnt={};
+  for(const n of G.nations){if(!n.alive)continue;const k=coKey(n);if(k)(by[k]=by[k]||[]).push(n);}
+  /* a player shares a country with an AI nation: the player gets its biggest company, then they take turns */
+  for(const k in by)by[k].sort((a,b)=>(b.human?1:0)-(a.human?1:0)||a.id-b.id);
+  CO_DB.forEach((d,i)=>{const k=sub?(d[0]===sub[0]?d[5]:''):(d[6]?d[0]:'');if(!k||!by[k])return;const j=cnt[k]||0;cnt[k]=j+1;G.cos.push(mkCo(i,by[k][j%by[k].length].id));});
+  for(const n of G.nations)if(n.alive&&!G.cos.some(c=>c.o===n.id))G.cos.push(mkCo(-1,n.id,`${n.name} Development Corp`));
+  const tot={},sz=c=>Math.max(10,c.usd);for(const c of G.cos)tot[c.o]=(tot[c.o]||0)+sz(c);for(const c of G.cos)c.w=sz(c)/tot[c.o];
+}
+/* how a company feels about doing business in nation n (0-100) */
+function coMoodTarget(n){
+  return clamp(60-(n.tax-0.25)*120-clamp((n.hos||0)*0.12,0,12)-(n.asmSan?20:0)-clamp(((n.pl||1)-1)*20,0,20)-20*(n.poverty||0)-(n.opp>0?10:0)-(n.happiness<35?10:0)-(n.sCap>0?15:0)+clamp(econGrowth(n)*20,-8,8),0,100);
+}
+function coWant(n){
+  const f=[[(n.tax-0.25)*120,'cut income tax below 25%'],[clamp((n.hos||0)*0.12,0,12),'stop starting wars'],[n.asmSan?20:0,'get the World Assembly sanctions lifted'],
+    [clamp(((n.pl||1)-1)*20,0,20)+20*(n.poverty||0)+(n.sCap>0?15:0),'steady the currency'],[n.happiness<35?10:0,'calm the unrest'],[n.opp>0?10:0,'restore a stable government']];
+  f.sort((a,b)=>b[0]-a[0]);return f[0][0]>0?f[0][1]:'improve the business climate';
+}
+function coBest(ex){let best=null,bs=-1e9;for(const T of G.nations){if(!T.alive||!T.spawned||T.id===ex)continue;const v=coMoodTarget(T);if(v>bs){bs=v;best=T;}}return best;}
+function coMove(c,T){c.o=T.id;c.inv=0.6;c.mood=60;c.off=null;c.thr=0;c.cd=120;}
+function coOfferText(c,n){const o=c.off,g=Math.round(CO_GDP*c.w*0.5*100);
+  return o.type==='invest'?`${c.nm} (CEO ${c.ceo}) wants to expand in your country: about +${Math.max(1,g)}% GDP and income. In return it asks for a 3-minute tax break (15% less income tax). Answer in the Realm tab.`
+    :o.type==='fund'?`${c.nm} (CEO ${c.ceo}) offers to fund your campaign: +4 in the polls, but taking company money costs 3 points of approval. Answer in the Realm tab.`
+    :`${c.nm} (CEO ${c.ceo}) offers the government a loan of ${fmt(o.amt)} ${n.cur}, repaid with 15% interest in 3 minutes. Answer in the Realm tab.`;}
+function coEvent(c,n){
+  if(c.mood>=62){
+    let type='invest';
+    if(n.money<Math.max(500,(n.gdp||0)*20)||(n.poverty||0)>0.2)type='loan';
+    else if(campOpen(n)&&polOf(n).dem&&!(n.opp>0)&&R()<0.6)type='fund';
+    if(type==='invest'&&c.inv>=CO_MAX-0.01)return;
+    c.off={type,t:45,amt:type==='loan'?Math.round(Math.max(2000,(n.gdp||0)*90)):0};
+    if(n.human)log(n.id,coOfferText(c,n),null,'info');
+    else coAnswer(n,c,c.off.type==='invest'?n.tax>=0.08:c.off.type==='fund'?(n.poll||50)<58:true);
+  }else if(c.mood<=30){
+    c.thr=60;c.want=coWant(n);
+    if(!n.human&&/^cut income tax/.test(c.want))n.tax=Math.max(0.15,Math.round((n.tax-0.05)*100)/100);
+    if(n.human)log(n.id,`${c.nm} (CEO ${c.ceo}) threatens to pull its investment out of your country unless you ${c.want}. You have 60 seconds.`,null,'warn');
+  }
+}
+function coAnswer(n,c,yes){
+  const o=c.off;if(!o)return null;c.off=null;
+  if(!yes){c.mood=Math.max(0,c.mood-3);return {msg:`You turned down ${c.nm}.`,kind:'info'};}
+  c.mood=Math.min(100,c.mood+5);
+  if(o.type==='invest'){c.inv=Math.min(CO_MAX,c.inv+0.5);n.coBreak=Math.max(n.coBreak||0,180);mv(n,'co',`let ${c.nm} expand`,'good');
+    return {msg:`${c.nm} is expanding: its investment is now ${Math.round(c.inv*100)}%. Income tax brings in 15% less for 3 minutes.`,kind:'good'};}
+  if(o.type==='fund'){n.cMo=clamp((n.cMo||0)+4,-CAMP_MO,CAMP_MO);n.approval=Math.max(0,n.approval-3);n.poll=pollOf(n);
+    return {msg:`${c.nm} funds your campaign: +4 in the polls. You poll ${Math.round(n.poll)}%.`,kind:'good'};}
+  n.money+=o.amt;c.owe=o.amt*1.15;c.oweT=180;
+  return {msg:`${c.nm} lent you ${fmt(o.amt)} ${n.cur}. You owe ${fmt(c.owe)} in 3 minutes.`,kind:'good'};
+}
+function coRepay(c,n){const pay=Math.min(Math.max(0,n.money),c.owe);n.money-=pay;
+  if(pay>=c.owe-1e-6){if(n.human)log(n.id,`You repaid ${c.nm}'s loan: ${fmt(pay)} ${n.cur}.`,null,'info');}
+  else{c.mood=Math.max(0,c.mood-25);c.inv=Math.max(0,c.inv-0.3);if(n.human)log(n.id,`You could not repay ${c.nm}'s loan in full, so it cut its investment in your country.`,null,'bad');}
+  c.owe=0;c.oweT=0;}
+function coPull(c,n){
+  c.inv=Math.max(0,c.inv-0.35);
+  if(c.inv<=0.05){const T=coBest(n.id);if(T){
+    if(n.human)log(n.id,`${c.nm} pulled out of your country and moved its headquarters to ${T.name}.`,null,'bad');
+    if(T.human)log(T.id,`${c.nm} moved its headquarters from ${n.name} to your country: more GDP and income.`,null,'good');
+    if(c.usd>=100)log(-1,null,`${c.nm} moved its headquarters from ${n.name} to ${T.name}.`,'info');
+    coMove(c,T);return;}}
+  if(n.human)log(n.id,`${c.nm} pulled part of its investment out of your country (now ${Math.round(c.inv*100)}%): GDP and income fall.${c.inv<=0.35?' Anger it once more and it leaves.':''}`,null,'bad');
+}
+/* every second: moods, deals, threats, loans and each nation's company boost */
+function coTick(){
+  if(!G.cos)coInit();
+  const ns=G.nations;for(const n of ns){n.coMul=1;if(n.coBreak>0)n.coBreak--;}
+  for(const c of G.cos){
+    let n=ns[c.o];
+    if(!n||!n.alive){const T=coBest(-1);if(!T)continue;coMove(c,T);n=T;}
+    c.mood+=(coMoodTarget(n)-c.mood)*0.02;
+    if(c.owe>0){c.oweT--;if(c.oweT<=0)coRepay(c,n);}
+    if(c.off){c.off.t--;if(c.off.t<=0){c.off=null;c.mood=Math.max(0,c.mood-2);if(n.human)log(n.id,`${c.nm}'s offer ran out.`,null,'info');}}
+    if(c.thr>0){c.thr--;if(c.mood>45){c.thr=0;if(n.human)log(n.id,`${c.nm} is satisfied and keeps its investment in your country.`,null,'good');}else if(c.thr<=0)coPull(c,n);}
+    if(c.cd>0)c.cd--;else if(!c.off&&!(c.thr>0)){c.cd=150+Math.floor(R()*120);coEvent(c,n);}
+    n.coMul+=CO_GDP*c.w*c.inv;
+  }
+  for(const n of ns)if(n.coMul>1.6)n.coMul=1.6;
+}
 function holdElections(){
   let kept=0,out=0;
   for(const n of G.nations){
@@ -3590,6 +3885,7 @@ function serialize(){
     attacks:G.attacks.map(a=>a.lm!=null?{a:a.a,t:a.t,troops:a.troops,lm:a.lm}:{a:a.a,t:a.t,troops:a.troops}),boats:G.boats.map(b=>Object.assign({},b)),air:G.air.map(a=>Object.assign({},a)),reqs:G.reqs,
     time:G.time,tick:G.tick,phase:G.phase,spawnLeft:G.spawnLeft,season:G.season,year:G.year,cardYear:G.cardYear,peaceT:G.peaceT,peaceOver:G.peaceOver,top:G.top,topTemp:G.topTemp,gpx:G.gpx,rpB:G.rpB||0,
     rel:Array.from(G.rel),ally:Array.from(G.ally),sanc:Array.from(G.sanc),log:G.log.slice(-60),over:G.over,asm:G.asm?JSON.parse(JSON.stringify(G.asm)):null,asmN:G.asmN||0,
+    cos:G.cos?JSON.parse(JSON.stringify(G.cos)):null,
     villages:(G.villages||[]).filter(v=>v.alive).map(v=>Object.assign({},v,{tl:v.tl.filter(t=>G.vil[t]===v.id)}))};
 }
 function restore(s){
@@ -3601,6 +3897,7 @@ function restore(s){
   G.attacks=s.attacks.map(a=>{const o={a:a.a,t:a.t,troops:a.troops,idle:0,cands:[],score:[]};if(a.lm!=null)o.lm=a.lm;return o;});
   G.boats=s.boats||[];G.air=s.air||[];G.ships=[];G.raids=[];G.reqs=s.reqs||[];if(s.road){G.road.set(s.road);G.roadN=s.roadN||1;}
   for(const k of ['time','tick','phase','spawnLeft','season','year','cardYear','peaceT','peaceOver','top','topTemp','gpx','over'])G[k]=s[k];G.rpB=s.rpB||0;
+  G.cos=s.cos||null;
   G.rel.set(s.rel);G.ally.set(s.ally);G.sanc.set(s.sanc);G.log=s.log||[];G.asm=s.asm||null;G.asmN=s.asmN||0;
   G.diff=DIFF[s.opts.difficulty]||DIFF.normal;
   /* villages: as saved (a war saved before villages existed has none) */
@@ -6551,6 +6848,7 @@ function updateAsm(){
 }
 function bindAsm(){
   ['Rally','Ads','Door','Debate','Promise'].forEach(k=>{$('cp'+k).onclick=()=>issue('cp',k.toLowerCase());});
+  $('coList').onclick=e=>{const b=e.target.closest('button[data-co]');if(b)issue('co',+b.dataset.co,+b.dataset.ok);};
   $('ptySeg').onclick=e=>{const b=e.target.closest('button[data-pty]');if(b&&!b.disabled)issue('pty',+b.dataset.pty);};
   $('asmClose').onclick=closeAsm;$('asmChip').onclick=openAsm;$('asmOpenB').onclick=openAsm;
   $('asmOv').addEventListener('click',e=>{if(e.target===$('asmOv'))closeAsm();});
@@ -6904,7 +7202,7 @@ function renderInspector(){
   const n=G.nations[selNation],self=n.id===ME;
   box.innerHTML=`<div class="insp">
     <div class="insp-head"><span class="sw" style="background:${n.css}"></span><h4 id="iName"></h4><span class="chips" id="iChips"></span></div>
-    <dl class="kv"><dt id="iOffice">President</dt><dd id="iPres"></dd><dt>Government</dt><dd id="iGovt"></dd><dt>Approval</dt><dd id="iAppr"></dd><dt>Economy</dt><dd id="iEco"></dd><dt>Valuation</dt><dd id="iVal"></dd><dt>Currency</dt><dd id="iCur"></dd><dt>Gold reserve</dt><dd id="iGold"></dd><dt>Food price</dt><dd id="iFood"></dd><dt>Its currency abroad</dt><dd id="iAbroad"></dd><dt>Foreign reserves</dt><dd id="iFxr"></dd><dt>Land</dt><dd id="iLand"></dd><dt>Army</dt><dd id="iArmy"></dd><dt>Invasion cost</dt><dd id="iDef"></dd><dt>Era · ports</dt><dd id="iEra"></dd>${self?'':'<dt>You hold</dt><dd id="iHold"></dd>'}</dl>
+    <dl class="kv"><dt id="iOffice">President</dt><dd id="iPres"></dd><dt>Government</dt><dd id="iGovt"></dd><dt>Companies</dt><dd id="iCos"></dd><dt>Approval</dt><dd id="iAppr"></dd><dt>Economy</dt><dd id="iEco"></dd><dt>Valuation</dt><dd id="iVal"></dd><dt>Currency</dt><dd id="iCur"></dd><dt>Gold reserve</dt><dd id="iGold"></dd><dt>Food price</dt><dd id="iFood"></dd><dt>Its currency abroad</dt><dd id="iAbroad"></dd><dt>Foreign reserves</dt><dd id="iFxr"></dd><dt>Land</dt><dd id="iLand"></dd><dt>Army</dt><dd id="iArmy"></dd><dt>Invasion cost</dt><dd id="iDef"></dd><dt>Era · ports</dt><dd id="iEra"></dd>${self?'':'<dt>You hold</dt><dd id="iHold"></dd>'}</dl>
     <div class="cmp-wrap"><div class="eyebrow">${self?'Your economy':'Their economy vs yours'}</div><table class="cmp" id="iCmp"></table></div>
     ${self?'':'<div><div class="relbar"><span id="iRelMk"></span></div><div class="rel-lab" style="margin-top:6px"><span>Relations</span><b id="iRel"></b></div></div>'}
     ${self?'':`<div class="emo-row" id="iEmo"><span>Talk</span>${EMOJI.map((e,i)=>`<button type="button" class="emo" data-act="emo" data-e="${i}" title="${EMO_SAY[i]}" aria-label="${EMO_SAY[i]}">${e}</button>`).join('')}</div><button type="button" class="btn sm" data-act="stopat" id="iStop" style="display:none">Stop attacks</button>`}
@@ -6923,6 +7221,7 @@ function updateInspector(){
   const n=G.nations[selNation],P=me();if(!n||!P)return;
   $('iPres').textContent=n.pres+(n.id===ME?' (you)':'');
   {const pol=polOf(n),pty=pol.parties[n.party===1?1:0],gv=n.opp>0?`The opposition (${pol.parties[n.party===1?0:1]}) governs, ${mmss(n.opp)} left`:pty;
+   {const cl=(G.cos||[]).filter(c=>c.o===n.id);$('iCos').textContent=cl.length?cl.slice(0,4).map(c=>c.nm).join(', ')+(cl.length>4?` and ${cl.length-4} more`:'')+` · +${Math.round(((n.coMul||1)-1)*100)}% GDP`:'None';}
    $('iOffice').textContent=pol.office;$('iGovt').textContent=G.phase!=='play'||!n.vote?`${pol.country} · ${pol.vote} every ${pol.term} years`:`${gv} · ${pol.country} · next vote Year ${n.vote}${campOpen(n)||n.opp>0?` · polling ${Math.round(n.poll||50)}%`:''}`;}$('iAppr').textContent=Math.round(n.approval)+'%'+(n.lastElect?` · ${n.lastElect.won?'won':'lost'} with ${n.lastElect.pct}% in Year ${n.lastElect.year}`:'');$('iVal').textContent=fmt(n.val)+' WC';$('iCur').textContent=`${n.cur} · ${fxv(n.fx)} WC · gold ${fxv(goldPrice(n))} ${n.cur}/bar`;$('iEco').textContent=`GDP ${fmt(n.gdp)} · #${gdpRank(n)}${n.id===G.top?' · world reserve':''}`;$('iGold').textContent=fmt(n.reserve)+' bars';
   $('iFood').textContent=`${fxv(foodPrice(n))} ${n.cur} a unit · ${fmt(n.food)} stored`;
   {let ab=0,cnt=0,big=null,bw=0;for(const q of G.nations){if(q===n||!q.alive)continue;const w=(q.fxh[n.id]||0)*n.fx;if(w>0){ab+=w;cnt++;if(w>bw){bw=w;big=q;}}}
@@ -7045,7 +7344,7 @@ function updateHUD(){
   const hv=$('sHappy');hv.textContent=Math.round(P.happiness);hv.style.color=P.happiness<25?TK.bad:P.happiness<40?TK.gold:'';
   $('sLand').textContent=pct(P.tiles/G.totalLand);
   const av=$('sAppr');av.textContent=Math.round(P.approval)+'%';av.style.color=P.approval<50?TK.bad:'';
-  $('bRealm').hidden=!(P.offers.length||(P.era<3&&canAfford(P,eraCost(P)))||(P.vote&&(campOpen(P)||P.opp>0)));
+  $('bRealm').hidden=!(P.offers.length||(P.era<3&&canAfford(P,eraCost(P)))||(P.vote&&(campOpen(P)||P.opp>0))||(G.cos||[]).some(c=>c.o===P.id&&(c.off||c.thr>0)));
   $('speedGrp').hidden=!!NET.match;$('mpChip').hidden=!NET.match;
   if(NET.match){const hum=G.nations.filter(n=>n.human&&n.alive).length;$('mpText').textContent=`${NET.srvName} · ${hum} online`;}
 }
@@ -7123,6 +7422,16 @@ function updateRealm(){
    btn('cpPromise',L.promise,!open||!!P.cPro,!open?closed:P.cPro?'Promised: tax −5 points if you win':'Once · +4 now, tax −5 points if you win');
    const st=P.opp>0?` The opposition (${rival}) governs for ${mmss(P.opp)}: taxes capped at 10% and locked, no money printing, no new wars. Then a snap ${pol.dem?'election':'vote'}: campaign now to win power back.`:P.mandate>0?` Mandate: +8 happiness for ${Math.ceil(P.mandate)}s.`:P.crisis>0?` Caretaker cabinet for ${Math.ceil(P.crisis)}s: taxes capped at 10%, no money printing.`:'';
    $('electHint').textContent=(!play?'Votes begin once the war for the map starts.':P.opp>0?'You are out of power.':`Next ${pol.vote}: Year ${P.vote}, in ${mmss(wait)}.${campOpen(P)?' Campaign season is open!':''} You need 50%: the economy counts most, then approval and your campaign.`)+(P.lastElect?` Last time you ${P.lastElect.won?'won':'lost'} with ${P.lastElect.pct}%.`:'')+st+' Workers care about happiness and food, merchants about the currency and trade, soldiers about winning land.';}
+  {const list=(G.cos||[]).filter(c=>c.o===P.id),box=$('coList'),key=list.map(c=>c.id+(c.off?c.off.type:'')+(c.thr>0?'t':'')).join(',');
+   const val=c=>c.usd>0?`≈ $${c.usd>=1000?(c.usd/1000).toFixed(2)+'T':c.usd+'B'}`:c.usd===0?'State-owned':'Local firm';
+   if(box.dataset.k!==key){box.dataset.k=key;
+     box.innerHTML=list.length?list.map(c=>`<div class="co" data-id="${c.id}"><div class="co-h"><b class="co-n">${esc(c.nm)}</b><span class="co-v">${val(c)}</span></div><div class="co-s">${esc(c.sec)} · CEO ${esc(c.ceo)}</div><div class="co-has">Owns ${esc(c.has)}</div><div class="co-m"><span>Mood</span><div class="meter"><div></div></div><span class="co-mv"></span></div><div class="co-i"></div>${c.off?`<div class="co-off"><p class="co-ot"></p><div class="co-acts"><button type="button" class="btn" data-co="${c.id}" data-ok="1">Accept</button><button type="button" class="btn ghost" data-co="${c.id}" data-ok="0">Decline</button></div></div>`:''}${c.thr>0?'<div class="co-thr"></div>':''}</div>`).join(''):'<p class="hint">Your companies arrive when the war for the map begins.</p>';}
+   for(const c of list){const el=box.querySelector(`.co[data-id="${c.id}"]`);if(!el)continue;const m=Math.round(c.mood),mood=m>=62?'Happy':m<=30?'Angry':'Neutral';
+     el.className='co'+(m<=30?' sad':m<62?' meh':'');el.querySelector('.meter>div').style.width=m+'%';el.querySelector('.co-mv').textContent=`${mood} ${m}`;
+     el.querySelector('.co-i').textContent=`Investment ${Math.round(c.inv*100)}% · adds ${(CO_GDP*c.w*c.inv*100).toFixed(1)}% to GDP and income${c.owe>0?` · loan due in ${mmss(c.oweT)}`:''}`;
+     const ot=el.querySelector('.co-ot');if(ot&&c.off)ot.textContent=coOfferText(c,P).replace(' Answer in the Realm tab.','')+` ${Math.ceil(c.off.t)}s left.`;
+     const th=el.querySelector('.co-thr');if(th)th.textContent=`Threatens to pull its investment out unless you ${c.want}. ${Math.ceil(c.thr)}s left.`;}
+   $('coBoost').textContent=G.phase==='play'?`+${Math.round(((P.coMul||1)-1)*100)}% GDP and income${P.coBreak>0?` · tax break for ${mmss(P.coBreak)}`:''}`:'–';}
   $('cardList').innerHTML=P.cards.length?P.cards.map(id=>{const c=CARDS.find(x=>x.id===id);return `<span class="chip gold" title="${esc(c.text)}">${esc(c.name)}</span>`;}).join(''):'<span class="hint">None yet. Each new era and every other year, the council offers a decree.</span>';
 }
 const CITY_NAMES=['Aurelia','Novagrad','Solace','Meridian','Halcyon','Vantor','Kestrel','Orion','Lumen','Cascade','Zenith','Aston','Pyra','Sable','Corvina','Tessaly','Arcadia','Helix','Ostra','Valen','Quillon','Brightwater','Ironvale','Sunhold','Caldera','Verdant','Highmark','Saltmere'];
@@ -7410,7 +7719,7 @@ const TOUR=[
   {el:['#btnEra','#eraNext'],prep:()=>openTab('realm'),title:'Advance through four eras',
     body:()=>`<p>Medieval, Renaissance, Industrial, Modern. Each era unlocks stronger buildings and weapons. When you can pay the cost shown, press <b>Advance era</b>.</p><p>Each new era, and every two years, your council proposes three decrees. You pass one.</p>`},
   {el:['#nextTip'],box:el=>el.closest('.nextstep')||el,prep:()=>openTab('realm'),title:'Not sure what to do?',
-    body:()=>`<p>The <b>Next step</b> tip on the Realm tab always tells you what your empire needs right now.</p><p>The Realm tab also shows your happiness, your elections and the World Assembly. Keep happiness above 25 or rebels take land.</p><p>Your country votes on its real-world schedule. Voters reward a growing economy, and in the last 2 minutes before each vote you can campaign: rallies, ads, town halls, a debate and a promise. Lose, and the opposition governs for 3 minutes.</p>`},
+    body:()=>`<p>The <b>Next step</b> tip on the Realm tab always tells you what your empire needs right now.</p><p>The Realm tab also shows your happiness, your elections and the World Assembly. Keep happiness above 25 or rebels take land.</p><p>Your country votes on its real-world schedule. Voters reward a growing economy, and in the last 2 minutes before each vote you can campaign: rallies, ads, town halls, a debate and a promise. Lose, and the opposition governs for 3 minutes.</p><p>Your country's big companies add up to 30% to your GDP and income. Keep taxes low and the country peaceful and stable, and they offer deals; anger them and they pull their money out.</p>`},
   {el:['#pane-treasury .block','#pane-treasury'],prep:()=>openTab('treasury'),title:'Your central bank',
     body:()=>`<p>The <b>Treasury</b> tab is your central bank: buy and sell gold, print money, trade other currencies, borrow, and set taxes.</p><ul><li>With <b>5,000 gold bars</b> your currency rises on its own.</li><li>Printing more than your gold and oil cover weakens it.</li></ul>`},
   {el:['#econ'],title:'Currency markets',
