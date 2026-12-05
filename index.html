@@ -175,7 +175,7 @@ input[type=range]{width:100%;accent-color:var(--gold);margin:0}
 #ledger{grid-column:2;grid-row:2;min-height:0;display:flex;flex-direction:column;background:var(--panel);border-left:1px solid var(--rule-hi)}
 .tabs{display:flex;flex:none;align-items:stretch;gap:0;padding-left:4px;padding-right:max(4px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--rule-hi);overflow:hidden}
 .tabs::-webkit-scrollbar{display:none}
-.tab{flex:1 1 0;min-width:0;min-height:48px;background:none;border:0;border-bottom:2px solid transparent;padding:14px 1px 11px;font:600 11px var(--f-ui);letter-spacing:.03em;text-transform:uppercase;color:var(--muted);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;text-align:center;touch-action:manipulation}
+.tab{flex:1 1 0;min-width:0;min-height:40px;background:none;border:0;border-bottom:2px solid transparent;padding:10px 1px 8px;font:600 11px var(--f-ui);letter-spacing:.03em;text-transform:uppercase;color:var(--muted);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;text-align:center;touch-action:manipulation}
 .tab+.tab{box-shadow:inset 1px 0 0 var(--rule)}
 .tab:hover{color:var(--paper);background:rgba(255,255,255,.03)}
 .tab[aria-selected="true"]{color:var(--gold);border-bottom-color:var(--gold);text-shadow:0 0 12px rgba(226,180,79,.45)}
@@ -302,6 +302,22 @@ table.ledger tr.total td{border-bottom:0;font-weight:600;color:var(--gold)}
 .fxrow .num.neg{color:var(--bad)}
 .fxrow .acts{display:flex;gap:4px}
 .fxrow .btn{padding:4px 7px;font-size:11px;letter-spacing:.06em}
+/* stock exchange rows: company and country, share price with its change, your shares, big Buy / Sell buttons */
+.stlist{display:flex;flex-direction:column}
+.sthead,.strow{display:grid;grid-template-columns:12px minmax(0,1fr) 72px 48px auto;gap:8px;align-items:center;padding:6px 0}
+.sthead{font:600 10.5px var(--f-ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding-block:0 2px}
+.sthead span:nth-child(3),.sthead span:nth-child(4){text-align:right}
+.strow{border-bottom:1px solid var(--rule)}
+.strow .sw{width:12px;height:12px;border-radius:2px}
+.strow .nm{min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.strow .nm b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.strow .nm small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.strow .num{font:500 12.5px var(--f-num);text-align:right;font-variant-numeric:tabular-nums;display:flex;flex-direction:column}
+.strow .num small{font-size:11px}
+.strow .pos{color:var(--good)}.strow .neg{color:var(--bad)}
+.strow .acts{display:flex;gap:6px}
+.strow .btn{min-height:40px;min-width:52px;padding:6px 8px;font-size:11.5px}
+.co-px{font-size:12.5px;color:var(--muted)}
 .fxrow .btn.mm{padding:4px 6px}
 .fxamt{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
 .fxamt b{font:500 12.5px var(--f-num);color:var(--paper)}
@@ -508,6 +524,7 @@ body.home #econ{display:none}
 .econ-views button{flex:1}
 .econ-views button:nth-child(3){border-left:0}
 .econ-views button:nth-child(n+3){border-top:1px solid var(--rule-hi)}
+.econ-views button:nth-child(5){grid-column:1/-1;border-left:0}
 .econ-note{margin:0;font-size:11px;line-height:1.35;color:var(--muted)}
 #econ.min .econ-note,#econ.cv .econ-note{display:none}
 #econ.cv{width:min(360px,calc(100% - 32px))}
@@ -570,12 +587,13 @@ body.home #econ{display:none}
 .co-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .co-acts .btn{min-height:44px}
 .co-off p{margin:0}
+.co-bank{margin-top:6px}
 #fPeace button{min-height:40px}
 
 @media (max-width:860px){.console{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){
   #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
-  #ledger{grid-column:1;grid-row:3;border-left:0;border-top:1px solid var(--rule-hi);height:min(33vh,320px)}
+  #ledger{grid-column:1;grid-row:3;border-left:0;border-top:1px solid var(--rule-hi);height:min(28vh,270px)}
   #ledger.collapsed{height:auto}
   #ledger.collapsed .pane{display:none}
   #ledger.collapsed .ltoggle svg{transform:rotate(180deg)}
@@ -634,7 +652,7 @@ body.fullmap .zoom{margin-left:auto}
    the arrow on the tab row folds it down to just the tabs */
 @media (min-width:761px) and (min-height:521px){
   #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
-  #ledger{grid-column:1;grid-row:3;position:relative;height:var(--ledger-h,clamp(220px,34vh,380px));max-height:calc(100vh - 180px);border-left:0;border-top:1px solid var(--rule-hi)}
+  #ledger{grid-column:1;grid-row:3;position:relative;height:var(--ledger-h,clamp(180px,27vh,300px));max-height:calc(100vh - 180px);border-left:0;border-top:1px solid var(--rule-hi)}
   .ltoggle{display:block;flex:none;padding:0 10px}
   #ledgerGrip{display:block;position:absolute;left:0;right:0;top:-7px;height:14px;cursor:ns-resize;z-index:6;touch-action:none}
   #ledgerGrip::after{content:"";position:absolute;left:50%;top:5px;width:48px;height:4px;margin-left:-24px;border-radius:2px;background:var(--rule-hi);transition:background .15s}
@@ -845,6 +863,7 @@ body.home .compass{display:none}
   .mk-slot .econ-views button{font-size:12px;padding:6px 4px}
   .mk-slot .econ-views button:nth-child(n+3){border-top:0}
   .mk-slot .econ-views button:nth-child(3){border-left:1px solid var(--rule-hi)}
+  .mk-slot .econ-views button:nth-child(5){border-top:1px solid var(--rule-hi);border-left:0}
   .mk-slot .econ-views button{min-height:34px}
   .mk-slot #econCv{height:max(130px,calc(100vh - 150px))}
   .mk-slot #candleCv{height:max(140px,calc(100vh - 180px))}
@@ -1028,7 +1047,7 @@ em.hos{font-style:normal;font-weight:600}em.hos.h0{color:var(--good)}em.hos.h1{c
       <div class="econ-head"><span class="econ-t"><i></i>Currency markets</span>
         <div class="seg mini" role="group" aria-label="Currencies shown"><button type="button" data-top="10" aria-pressed="true">Top 10</button><button type="button" data-top="5" aria-pressed="false">Top 5</button></div>
         <button type="button" class="econ-min" id="econMin" aria-label="Minimise market chart">–</button></div>
-      <div class="seg mini econ-views" role="group" aria-label="Chart"><button type="button" data-view="line" aria-pressed="true">World · line</button><button type="button" data-view="candle" aria-pressed="false" id="cvBtn">My currency · candles</button><button type="button" data-view="gold" aria-pressed="false">Gold · candles</button><button type="button" data-view="food" aria-pressed="false">Food prices · line</button></div>
+      <div class="seg mini econ-views" role="group" aria-label="Chart"><button type="button" data-view="line" aria-pressed="true">World · line</button><button type="button" data-view="candle" aria-pressed="false" id="cvBtn">My currency · candles</button><button type="button" data-view="gold" aria-pressed="false">Gold · candles</button><button type="button" data-view="food" aria-pressed="false">Food prices · line</button><button type="button" data-view="cos" aria-pressed="false">Company shares · line</button></div>
       <canvas id="econCv" aria-label="Live chart of each nation's currency value in world credits"></canvas>
       <ol class="econ-leg" id="econLeg"></ol>
       <p class="econ-note" id="econNote" hidden>Price of 1 food in each nation's own money. A weak currency, poverty and empty granaries push it up.</p>
@@ -1244,6 +1263,14 @@ em.hos{font-style:normal;font-weight:600}em.hos.h0{color:var(--good)}em.hos.h1{c
         <div class="fxhead"><span></span><span>Currency</span><span id="fxRateH">Value WC</span><span>Held WC</span><span></span></div>
         <div class="fxlist" id="fxList"></div>
         <p class="hint" id="fxHint"></p>
+      </div>
+      <div class="block">
+        <div class="eyebrow">Stock exchange <b id="stTot">0 WC owned</b></div>
+        <div class="fxamt"><span>Show</span><div class="seg mini" id="stView" role="group" aria-label="Which companies to show"><button type="button" data-sv="mine" aria-pressed="true">My country</button><button type="button" data-sv="all" aria-pressed="false">World</button><button type="button" data-sv="held" aria-pressed="false">My shares</button></div></div>
+        <div class="fxamt"><span>Trade</span><div class="seg mini" id="stQty" role="group" aria-label="Shares in each trade"><button type="button" data-q="1" aria-pressed="true">1 share</button><button type="button" data-q="5" aria-pressed="false">5</button><button type="button" data-q="10" aria-pressed="false">10</button></div></div>
+        <div class="sthead"><span></span><span>Company</span><span>Price WC</span><span>You own</span><span></span></div>
+        <div class="stlist" id="stList"></div>
+        <p class="hint" id="stHint"></p>
       </div>
       <div class="block">
         <div class="eyebrow">Who holds each currency <b id="frTot"></b></div>
@@ -2970,6 +2997,8 @@ function applyCmd(s,type,a){
     case 'era':if(A.alive){const e=advanceEra(A);if(e)r={msg:e,kind:'warn'};}break;
     case 'cp':r=campaignAct(A,String(a[0]));break;
     case 'co':{const c=(G.cos||[])[a[0]|0];if(c&&c.o===A.id&&c.off)r=coAnswer(A,c,a[1]===1);break;}
+    case 'st':r=coTrade(A,a[0]|0,clamp(a[1]|0,-10,10));break;
+    case 'bk':r=bankAct(A,a[0]|0,String(a[1]));break;
     case 'pty':{if(A.pk==null||!A.vote)polInit(A);const p=polOf(A),v=a[0]===1?1:0;
       if(!p.dem)r={msg:`${p.country} has no party race: ${p.body} decides who leads.`,kind:'info'};
       else if(campOpen(A)||A.opp>0)r={msg:'You cannot switch parties in the middle of a campaign.',kind:'warn'};
@@ -3361,6 +3390,7 @@ function secondly(){
     const got={money:Math.max(0,n.money),gold:Math.max(0,n.reserve),oil:Math.max(0,n.oil||0),food:Math.max(0,n.food),wood:Math.max(0,n.wood),stone:Math.max(0,n.stone)};
     if(k&&k.alive){k.money+=got.money*n.fx/k.fx;k.reserve+=got.gold;k.oil=(k.oil||0)+got.oil;k.food+=got.food;k.wood+=got.wood;k.stone+=got.stone;for(let j=0;j<NN;j++)if(j!==k.id)k.fxh[j]+=n.fxh[j];}
     let gotCo=0;if(k&&k.alive)for(const c of G.cos||[])if(c.o===n.id){coMove(c,k);c.mood=55;gotCo++;}
+    for(const c of G.cos||[])if(c.hold&&c.hold[n.id]){if(k&&k.alive)c.hold[k.id]=(c.hold[k.id]||0)+c.hold[n.id];delete c.hold[n.id];}
     n.money=0;n.reserve=0;n.oil=0;n.food=0;n.wood=0;n.stone=0;n.fxh.fill(0);n.debt=0;for(const q of ns)q.fxh[n.id]=0;for(const q of ns)setAlly(n.id,q.id,false);
     log(n.id,'Your empire has fallen.',`${n.name} has fallen${k?' to '+k.name:''}.`,n.human?'bad':'info');
     if(k&&k.alive&&k.human)log(k.id,`${n.name} has fallen to you. Its stores are now yours: +${fmt(got.money*n.fx/k.fx)} ${k.cur}, +${fmt(got.gold)} gold bars, +${fmt(got.oil)} oil, +${fmt(got.food)} food, +${fmt(got.wood)} wood, +${fmt(got.stone)} stone${gotCo?`, and ${gotCo} compan${gotCo===1?'y':'ies'}`:''}.`,null,'good');
@@ -3801,14 +3831,68 @@ function coPull(c,n){
     coMove(c,T);return;}}
   if(n.human)log(n.id,`${c.nm} pulled part of its investment out of your country (now ${Math.round(c.inv*100)}%): GDP and income fall.${c.inv<=0.35?' Anger it once more and it leaves.':''}`,null,'bad');
 }
+/* ---------- Stock exchange: every company is 100 shares (1% each) that any government can buy and sell ----------
+   A company's in-game value (world credits) follows the economy it works in, its investment and its mood, plus a little
+   market noise and the push of buying and selling. Shareholders earn a dividend every second; a government that buys
+   its own country's companies lifts their mood. Banks lend to the government or create credit, a milder way to print money. */
+const CO_SH=100,CO_DIV=0.0004;
+function coFair(c){const n=G.nations[c.o];if(!n||!n.alive)return c.mv||1;return Math.max(1,(n.gdp||0)*(n.fx||1)*600*c.w*(0.5+c.inv)*(0.6+0.8*c.mood/100));}
+function coPx(c){return Math.max(0.01,(c.mv||coFair(c))*(1+(c.prem||0))/CO_SH);}
+function coHeld(c){let h=0;for(const k in c.hold||{})h+=c.hold[k];return h;}
+function coTrade(A,cid,q){
+  const c=(G.cos||[])[cid];if(!c||!A.alive)return null;
+  if(G.phase!=='play')return {msg:'The stock exchange opens when the war for the map begins.',kind:'info'};
+  if(A.locked)return {msg:'Sanctions lock you out of the markets.',kind:'warn'};
+  c.hold=c.hold||{};const have=c.hold[A.id]||0;
+  if(q>0){
+    q=Math.min(q,CO_SH-coHeld(c));if(q<=0)return {msg:`All ${CO_SH} shares of ${c.nm} are owned. Wait until someone sells.`,kind:'warn'};
+    const px=coPx(c)*1.01,can=Math.floor(Math.max(0,A.money)*A.fx/px);
+    if(can<1)return {msg:`One share of ${c.nm} costs ${fmt(px/A.fx)} ${A.cur}.`,kind:'warn'};
+    q=Math.min(q,can);const pay=px*q/A.fx;A.money-=pay;c.hold[A.id]=have+q;c.prem=(c.prem||0)+0.006*q;
+    mv(A,'sb'+cid,`bought ${q} share${q>1?'s':''} of ${c.nm}`,'good');
+    return {msg:`You bought ${q} share${q>1?'s':''} of ${c.nm} (${q}% of the company) for ${fmt(pay)} ${A.cur}.${c.o===A.id?' Your own company is pleased: its mood rises.':' You earn its dividends every second.'}`,kind:'good'};
+  }
+  q=Math.min(-q,have);if(q<=0)return {msg:`You own no shares of ${c.nm}.`,kind:'info'};
+  const px=coPx(c)*0.99,got=px*q/A.fx;A.money+=got;c.hold[A.id]=have-q;if(!c.hold[A.id])delete c.hold[A.id];c.prem=(c.prem||0)-0.006*q;
+  mv(A,'ss'+cid,`sold ${q} share${q>1?'s':''} of ${c.nm}`,'mv');
+  return {msg:`You sold ${q} share${q>1?'s':''} of ${c.nm} for ${fmt(got)} ${A.cur}.`,kind:'good'};
+}
+function aiStocks(n){
+  const cash=Math.max(0,n.money)*n.fx;
+  if(n.money<0){const c=G.cos.find(x=>x.hold&&x.hold[n.id]>0);if(c)coTrade(n,c.id,-Math.min(5,c.hold[n.id]));return;}
+  let best=null,bs=-1;
+  for(const c of G.cos){const H=G.nations[c.o];if(!H||!H.alive||coHeld(c)>=CO_SH||coPx(c)*3>cash*0.1)continue;const v=(c.o===n.id?1.5:1)*c.mood*(1+c.inv);if(v>bs){bs=v;best=c;}}
+  if(best&&R()<0.6)coTrade(n,best.id,1+Math.floor(R()*3));
+}
+function bankAct(A,cid,kind){
+  const c=(G.cos||[])[cid];if(!c||c.o!==A.id||!/Bank/.test(c.sec)||!A.alive||G.phase!=='play')return null;
+  if(kind==='loan'){
+    if(c.owe>0)return {msg:`Repay ${c.nm} first: ${fmt(c.owe)} ${A.cur} is due in ${mmss(c.oweT)}.`,kind:'warn'};
+    if(c.mood<40)return {msg:`${c.nm} will not lend to your government while it is unhappy (mood ${Math.round(c.mood)}).`,kind:'warn'};
+    const amt=Math.round(Math.max(2000,(A.gdp||0)*90));A.money+=amt;c.owe=amt*1.12;c.oweT=180;mv(A,'bk'+cid,`borrowed from ${c.nm}`,'good');
+    return {msg:`${c.nm} lent your government ${fmt(amt)} ${A.cur}. You owe ${fmt(c.owe)} in 3 minutes.`,kind:'good'};
+  }
+  if(kind==='credit'){
+    if(A.opp>0)return {msg:`The opposition controls the money supply for another ${Math.ceil(A.opp)}s.`,kind:'warn'};
+    if(A.crisis>0)return {msg:`A caretaker cabinet controls the money supply for another ${Math.ceil(A.crisis)}s.`,kind:'warn'};
+    if((c.bcd||0)>0)return {msg:`${c.nm} can create more credit in ${Math.ceil(c.bcd)}s.`,kind:'warn'};
+    const amt=Math.round(Math.max(1000,(A.gdp||0)*30));A.money+=amt;A.printed+=amt*A.fx*0.5;c.bcd=90;mv(A,'bkc'+cid,`took bank credit from ${c.nm}`,'pol');
+    return {msg:`${c.nm} created ${fmt(amt)} ${A.cur} of new credit for your government. Like printing money it adds to inflation, but about half as much.`,kind:'good'};
+  }
+  return null;
+}
 /* every second: moods, deals, threats, loans and each nation's company boost */
 function coTick(){
   if(!G.cos)coInit();
-  const ns=G.nations;for(const n of ns){n.coMul=1;if(n.coBreak>0)n.coBreak--;}
+  const ns=G.nations;for(const n of ns){n.coMul=1;n.divR=0;if(n.coBreak>0)n.coBreak--;
+    if(!n.human&&n.alive&&n.spawned){n.stT=(n.stT==null?30+n.id*3:n.stT)-1;if(n.stT<=0){n.stT=25+Math.floor(R()*25);aiStocks(n);}}}
   for(const c of G.cos){
     let n=ns[c.o];
     if(!n||!n.alive){const T=coBest(-1);if(!T)continue;coMove(c,T);n=T;}
-    c.mood+=(coMoodTarget(n)-c.mood)*0.02;
+    c.mood+=(clamp(coMoodTarget(n)+Math.min(10,((c.hold&&c.hold[n.id])||0)*0.5),0,100)-c.mood)*0.02;
+    /* the share price: fair value, market noise, the push of trading; holders earn dividends */
+    {const fv=coFair(c);c.mv=c.mv>0?c.mv+(fv-c.mv)*0.03:fv;c.mv*=1+(R()-0.5)*0.006;c.prem=(c.prem||0)*0.99;if(c.bcd>0)c.bcd--;
+     if(c.hold)for(const k in c.hold){const H=ns[k];if(!H||!H.alive){delete c.hold[k];continue;}const d=coPx(c)*CO_DIV*c.hold[k];H.money+=d/H.fx;H.divR=(H.divR||0)+d;}}
     if(c.owe>0){c.oweT--;if(c.oweT<=0)coRepay(c,n);}
     if(c.off){c.off.t--;if(c.off.t<=0){c.off=null;c.mood=Math.max(0,c.mood-2);if(n.human)log(n.id,`${c.nm}'s offer ran out.`,null,'info');}}
     if(c.thr>0){c.thr--;if(c.mood>45){c.thr=0;if(n.human)log(n.id,`${c.nm} is satisfied and keeps its investment in your country.`,null,'good');}else if(c.thr<=0)coPull(c,n);}
@@ -6239,7 +6323,7 @@ function render3D(rdt,realDt){
 let HIST={t:[],v:[],f:[],p:[]},histT=-99,econMode='fx',econAcc=0,econTop=10,econHover=-1;
 function fxv(v){return !(v>0)?'–':v>=1000?fmt(v):v.toFixed(2);}
 function econShown(){const alive=G.nations.filter(n=>n.alive).sort((a,b)=>econMode==='val'?b.val-a.val:b.fx-a.fx),show=alive.slice(0,econTop),P=me();if(P&&P.alive&&!show.includes(P))show.push(P);return {alive,show};}
-function resetHist(){HIST={t:[],v:G?G.nations.map(()=>[]):[],f:G?G.nations.map(()=>[]):[],p:G?G.nations.map(()=>[]):[],gm:[]};histT=-99;CND={base:[],cur:null,eps:0,lastT:-1};CNDG={base:[],cur:null,eps:0,lastT:-1};candleHover=-1;}
+function resetHist(){HIST={t:[],v:G?G.nations.map(()=>[]):[],f:G?G.nations.map(()=>[]):[],p:G?G.nations.map(()=>[]):[],gm:[],c:[]};histT=-99;CND={base:[],cur:null,eps:0,lastT:-1};CNDG={base:[],cur:null,eps:0,lastT:-1};candleHover=-1;}
 /* ---------- Candlestick chart of your own currency ----------
    one base candle per game second from your real exchange rate: open = last close, close = the rate now.
    Highs and lows also catch small market-noise prints around the real rate, so the wicks look like a live market. */
@@ -6313,8 +6397,9 @@ function drawCandles(){
 /* the line chart shows exchange rates, or each nation's food price in its own money */
 function econNow(n){return econView==='food'?foodPrice(n):econMode==='val'?n.val:n.fx;}
 function setEconView(v){
-  econView=v==='candle'||v==='gold'||v==='food'?v:'line';const box=$('econ'),cv=econView==='candle'||econView==='gold';box.classList.toggle('cv',cv);$('candleBox').hidden=!cv;candleHover=-1;
-  {const t=box.querySelector('.econ-t');if(t&&t.lastChild)t.lastChild.textContent=econView==='food'?'Food prices':'Currency markets';$('econNote').hidden=econView!=='food';}
+  econView=v==='candle'||v==='gold'||v==='food'||v==='cos'?v:'line';const box=$('econ'),cv=econView==='candle'||econView==='gold';box.classList.toggle('cv',cv);$('candleBox').hidden=!cv;candleHover=-1;
+  {const t=box.querySelector('.econ-t');if(t&&t.lastChild)t.lastChild.textContent=econView==='food'?'Food prices':econView==='cos'?'Company shares':'Currency markets';$('econNote').hidden=econView!=='food'&&econView!=='cos';
+   $('econNote').textContent=econView==='cos'?'Share price of each company in world credits (WC): your country\'s companies plus the world\'s most valuable. Buy and sell shares in the Treasury.':'Price of 1 food in each nation\'s own money. A weak currency, poverty and empty granaries push it up.';}
   document.querySelectorAll('#econ [data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===econView)));
   try{localStorage.setItem('ltdt-econview',econView);}catch(e){}drawEcon();updateEconLegend();
 }
@@ -6324,12 +6409,15 @@ function sampleHist(){
   HIST.t.push(G.time);
   G.nations.forEach((n,k)=>{HIST.v[k].push(n.alive?n.val:NaN);HIST.f[k].push(n.alive?n.fx:NaN);if(HIST.p[k])HIST.p[k].push(n.alive?foodPrice(n):NaN);});
   if(HIST.gm){const P=me();HIST.gm.push(P&&P.alive?goldPrice(P):NaN);}
-  if(HIST.t.length>150){HIST.t.shift();for(const a of HIST.v)a.shift();for(const a of HIST.f)a.shift();for(const a of HIST.p)a.shift();if(HIST.gm&&HIST.gm.length>150)HIST.gm.shift();}
+  /* company share prices, one series per company, lined up with HIST.t */
+  if(G.cos){HIST.c=HIST.c||[];const L=HIST.t.length;G.cos.forEach((c,k)=>{let a=HIST.c[k];if(!a)a=HIST.c[k]=new Array(L-1).fill(NaN);const H=G.nations[c.o];a.push(H&&H.alive?coPx(c):NaN);});}
+  if(HIST.t.length>150){HIST.t.shift();for(const a of HIST.v)a.shift();for(const a of HIST.f)a.shift();for(const a of HIST.p)a.shift();if(HIST.c)for(const a of HIST.c)if(a)a.shift();if(HIST.gm&&HIST.gm.length>150)HIST.gm.shift();}
 }
 function drawEcon(){
   const box=$('econ');if(!G||G.demo||box.classList.contains('min'))return;
   {const P=me(),b=$('cvBtn');if(P&&b.dataset.cur!==P.cur){b.dataset.cur=P.cur;b.textContent=`${P.cur} · candles`;}}
   if(econView==='candle'||econView==='gold'){drawCandles();return;}
+  if(econView==='cos'){drawCoChart();return;}
   const c=$('econCv'),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
   if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);}
   const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);
@@ -6365,8 +6453,35 @@ function drawEcon(){
   x.textBaseline='top';x.fillText(lab(qAt(1)),w,1);x.textBaseline='bottom';x.fillText(lab(qAt(h-1)),w,h-1);
   x.textBaseline='middle';for(let k=1;k<4;k++){const y=Math.round(h*k/4);x.fillText(lab(qAt(y)),w,y);}
 }
+/* the companies on the chart: your country's first, then the world's most valuable, up to the Top 5 / Top 10 setting */
+function coShown(){const all=(G.cos||[]).filter(c=>{const H=G.nations[c.o];return H&&H.alive;}),mine=all.filter(c=>c.o===ME).sort((a,b)=>b.mv-a.mv),rest=all.filter(c=>c.o!==ME).sort((a,b)=>b.mv-a.mv);
+  return mine.slice(0,econTop).concat(rest.slice(0,Math.max(3,econTop-mine.length)));}
+function drawCoChart(){
+  const c=$('econCv'),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
+  if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);}
+  const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);
+  x.strokeStyle='rgba(94,227,242,.1)';x.lineWidth=1;for(let k=1;k<4;k++){const y=Math.round(h*k/4)+0.5;x.beginPath();x.moveTo(0,y);x.lineTo(w,y);x.stroke();}
+  const L=HIST.t.length,show=coShown();
+  if(L<2||!show.length||!HIST.c){x.fillStyle=TK.muted;x.font=`500 11px ${FN}`;x.textAlign='center';x.textBaseline='middle';x.fillText(G.phase==='play'?'Collecting market data…':'Markets open when the war begins',w/2,h/2);return;}
+  let lo=Infinity,hi=-Infinity;for(const co of show){const sr=HIST.c[co.id];if(sr)for(const v of sr)if(v>0){const q=Math.log10(v);if(q<lo)lo=q;if(q>hi)hi=q;}}
+  if(!isFinite(lo))return;if(hi-lo<1e-6){hi+=0.5;lo-=0.5;}const pad=(hi-lo)*0.08;lo-=pad;hi+=pad;
+  const pw=w-36,X=i=>i/(L-1)*pw,Y=v=>h-4-(Math.log10(v)-lo)/(hi-lo)*(h-8);
+  for(const co of show.slice().reverse()){const sr=HIST.c[co.id],H=G.nations[co.o];if(!sr)continue;const mine=co.o===ME;
+    x.beginPath();let pen=false;for(let i=0;i<L;i++){const v=i===L-1?coPx(co):sr[i];if(!(v>0)){pen=false;continue;}if(!pen){x.moveTo(X(i),Y(v));pen=true;}else x.lineTo(X(i),Y(v));}
+    x.strokeStyle=H.css;x.globalAlpha=mine?1:0.5;x.lineWidth=mine?2:1.1;if(mine){x.shadowColor=H.css;x.shadowBlur=6;}x.stroke();x.shadowBlur=0;x.globalAlpha=1;}
+  if(econHover>=0&&econHover<L){const hx=Math.round(X(econHover))+0.5;x.strokeStyle='rgba(94,227,242,.55)';x.setLineDash([3,3]);x.beginPath();x.moveTo(hx,0);x.lineTo(hx,h);x.stroke();x.setLineDash([]);}
+  const lab=q=>fxv(Math.pow(10,q)),qAt=y=>lo+(h-4-y)/(h-8)*(hi-lo);
+  x.fillStyle=TK.muted;x.font=`500 9.5px ${FN}`;x.textAlign='right';x.textBaseline='top';x.fillText(lab(qAt(1)),w,1);x.textBaseline='bottom';x.fillText(lab(qAt(h-1)),w,h-1);
+  x.textBaseline='middle';for(let k=1;k<4;k++){const y=Math.round(h*k/4);x.fillText(lab(qAt(y)),w,y);}
+}
 function updateEconLegend(){
-  if(!G||G.demo||$('econ').classList.contains('min')||(econView!=='line'&&econView!=='food'))return;
+  if(!G||G.demo||$('econ').classList.contains('min'))return;
+  if(econView==='cos'){const show=coShown(),L=HIST.t.length,back=Math.max(0,L-31);
+    $('econLeg').innerHTML=show.map((co,i)=>{const H=G.nations[co.o],sr=HIST.c&&HIST.c[co.id],hv=econHover>=0&&econHover<L-1?sr&&sr[econHover]:null,now=hv>0?hv:coPx(co),old=sr&&sr[hv>0?Math.max(0,econHover-30):back];
+      let d='<span class="d"></span>';if(old>0&&L>3){const chg=(now-old)/old*100;d=`<span class="d ${chg<0?'neg':'pos'}">${chg>=0?'+':'−'}${Math.abs(chg).toFixed(1)}%</span>`;}
+      return `<li><span class="rk">${i+1}</span><span class="sw" style="background:${H.css}"></span><span class="nm${co.o===ME?' me':''}" title="${esc(co.nm)} · ${esc(H.name)} · ${esc(co.sec)}">${esc(co.nm)} · ${esc(H.name)}</span><span class="v" title="Price of 1 share (1% of the company) in WC">${fxv(now)}</span>${d}</li>`;}).join('')||'<li class="hint">No companies yet.</li>';
+    return;}
+  if(econView!=='line'&&econView!=='food')return;
   const {alive,show}=econShown(),food=econView==='food';
   const L=HIST.t.length,back=Math.max(0,L-31);
   $('econLeg').innerHTML=show.map(n=>{
@@ -6848,7 +6963,10 @@ function updateAsm(){
 }
 function bindAsm(){
   ['Rally','Ads','Door','Debate','Promise'].forEach(k=>{$('cp'+k).onclick=()=>issue('cp',k.toLowerCase());});
-  $('coList').onclick=e=>{const b=e.target.closest('button[data-co]');if(b)issue('co',+b.dataset.co,+b.dataset.ok);};
+  $('coList').onclick=e=>{const k=e.target.closest('button[data-bk]');if(k){issue('bk',+k.closest('.co').dataset.id,k.dataset.bk);return;}const b=e.target.closest('button[data-co]');if(b)issue('co',+b.dataset.co,+b.dataset.ok);};
+  $('stList').onclick=e=>{const b=e.target.closest('button[data-st]');if(!b)return;const id=+b.closest('.strow').dataset.id;issue('st',id,b.dataset.st==='b'?stQty:-stQty);};
+  document.querySelectorAll('#stView button').forEach(b=>b.onclick=()=>{stView=b.dataset.sv;document.querySelectorAll('#stView button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const P=me();if(P)updateStocks(P);});
+  document.querySelectorAll('#stQty button').forEach(b=>b.onclick=()=>{stQty=+b.dataset.q;document.querySelectorAll('#stQty button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const P=me();if(P)updateStocks(P);});
   $('ptySeg').onclick=e=>{const b=e.target.closest('button[data-pty]');if(b&&!b.disabled)issue('pty',+b.dataset.pty);};
   $('asmClose').onclick=closeAsm;$('asmChip').onclick=openAsm;$('asmOpenB').onclick=openAsm;
   $('asmOv').addEventListener('click',e=>{if(e.target===$('asmOv'))closeAsm();});
@@ -6939,7 +7057,7 @@ function buildStaticUI(){
   document.querySelectorAll('#econ [data-top]').forEach(b=>{b.setAttribute('aria-pressed',String(+b.dataset.top===econTop));b.onclick=()=>{econTop=+b.dataset.top;document.querySelectorAll('#econ [data-top]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));try{localStorage.setItem('ltdt-econtop',String(econTop));}catch(e){}drawEcon();updateEconLegend();};});
   {const cv=$('econCv'),hov=e=>{if(!G||G.demo)return;const L=HIST.t.length;if(L<2)return;const r=cv.getBoundingClientRect(),pw=r.width-36,px=e.clientX-r.left;econHover=clamp(Math.round(px/pw*(L-1)),0,L-1);drawEcon();updateEconLegend();};cv.addEventListener('pointermove',hov);cv.addEventListener('pointerdown',hov);cv.addEventListener('pointerleave',()=>{econHover=-1;drawEcon();updateEconLegend();});}
   document.querySelectorAll('#econ [data-view]').forEach(b=>b.onclick=()=>setEconView(b.dataset.view));
-  try{const v=localStorage.getItem('ltdt-econview');if(v==='candle'||v==='gold'||v==='line'||v==='food')econView=v;const t=+localStorage.getItem('ltdt-candletf');if([5,15,60,300].includes(t))candleTf=t;}catch(e){}
+  try{const v=localStorage.getItem('ltdt-econview');if(v==='candle'||v==='gold'||v==='line'||v==='food'||v==='cos')econView=v;const t=+localStorage.getItem('ltdt-candletf');if([5,15,60,300].includes(t))candleTf=t;}catch(e){}
   document.querySelectorAll('#cdTf [data-tf]').forEach(b=>{b.setAttribute('aria-pressed',String(+b.dataset.tf===candleTf));b.onclick=()=>{candleTf=+b.dataset.tf;candleHover=-1;document.querySelectorAll('#cdTf [data-tf]').forEach(q=>q.setAttribute('aria-pressed',String(q===b)));try{localStorage.setItem('ltdt-candletf',String(candleTf));}catch(e){}drawEcon();};});
   {const cv=$('candleCv'),hov=e=>{if(!G||G.demo)return;const r=cv.getBoundingClientRect(),pw=r.width-50,px=e.clientX-r.left,n=Math.max(8,Math.floor(pw/7)),cs=candleSeries(candleTf,n);if(cs.length<2)return;const i=clamp(cs.length-1-Math.floor((pw-px)/7),0,cs.length-1);candleHover=cs[i].t;candleHY=e.clientY-r.top;drawEcon();};
    cv.addEventListener('pointermove',hov);cv.addEventListener('pointerdown',hov);cv.addEventListener('pointerleave',()=>{candleHover=-1;candleHY=-1;drawEcon();});}
@@ -7425,11 +7543,15 @@ function updateRealm(){
   {const list=(G.cos||[]).filter(c=>c.o===P.id),box=$('coList'),key=list.map(c=>c.id+(c.off?c.off.type:'')+(c.thr>0?'t':'')).join(',');
    const val=c=>c.usd>0?`≈ $${c.usd>=1000?(c.usd/1000).toFixed(2)+'T':c.usd+'B'}`:c.usd===0?'State-owned':'Local firm';
    if(box.dataset.k!==key){box.dataset.k=key;
-     box.innerHTML=list.length?list.map(c=>`<div class="co" data-id="${c.id}"><div class="co-h"><b class="co-n">${esc(c.nm)}</b><span class="co-v">${val(c)}</span></div><div class="co-s">${esc(c.sec)} · CEO ${esc(c.ceo)}</div><div class="co-has">Owns ${esc(c.has)}</div><div class="co-m"><span>Mood</span><div class="meter"><div></div></div><span class="co-mv"></span></div><div class="co-i"></div>${c.off?`<div class="co-off"><p class="co-ot"></p><div class="co-acts"><button type="button" class="btn" data-co="${c.id}" data-ok="1">Accept</button><button type="button" class="btn ghost" data-co="${c.id}" data-ok="0">Decline</button></div></div>`:''}${c.thr>0?'<div class="co-thr"></div>':''}</div>`).join(''):'<p class="hint">Your companies arrive when the war for the map begins.</p>';}
+     box.innerHTML=list.length?list.map(c=>`<div class="co" data-id="${c.id}"><div class="co-h"><b class="co-n">${esc(c.nm)}</b><span class="co-v">${val(c)}</span></div><div class="co-s">${esc(c.sec)} · CEO ${esc(c.ceo)}</div><div class="co-has">Owns ${esc(c.has)}</div><div class="co-m"><span>Mood</span><div class="meter"><div></div></div><span class="co-mv"></span></div><div class="co-i"></div><div class="co-px"></div>${/Bank/.test(c.sec)?`<div class="cp-acts co-bank"><button type="button" class="btn ghost" data-bk="loan"><span class="bk-l">Borrow</span><span class="bk-s"></span></button><button type="button" class="btn ghost" data-bk="credit"><span class="bk-l">Bank credit</span><span class="bk-s"></span></button></div>`:''}${c.off?`<div class="co-off"><p class="co-ot"></p><div class="co-acts"><button type="button" class="btn" data-co="${c.id}" data-ok="1">Accept</button><button type="button" class="btn ghost" data-co="${c.id}" data-ok="0">Decline</button></div></div>`:''}${c.thr>0?'<div class="co-thr"></div>':''}</div>`).join(''):'<p class="hint">Your companies arrive when the war for the map begins.</p>';}
    for(const c of list){const el=box.querySelector(`.co[data-id="${c.id}"]`);if(!el)continue;const m=Math.round(c.mood),mood=m>=62?'Happy':m<=30?'Angry':'Neutral';
      el.className='co'+(m<=30?' sad':m<62?' meh':'');el.querySelector('.meter>div').style.width=m+'%';el.querySelector('.co-mv').textContent=`${mood} ${m}`;
      el.querySelector('.co-i').textContent=`Investment ${Math.round(c.inv*100)}% · adds ${(CO_GDP*c.w*c.inv*100).toFixed(1)}% to GDP and income${c.owe>0?` · loan due in ${mmss(c.oweT)}`:''}`;
      const ot=el.querySelector('.co-ot');if(ot&&c.off)ot.textContent=coOfferText(c,P).replace(' Answer in the Realm tab.','')+` ${Math.ceil(c.off.t)}s left.`;
+     {const px=coPx(c),own=(c.hold&&c.hold[ME])||0;el.querySelector('.co-px').textContent=`Share price ${fxv(px)} WC · your government owns ${own}%`;}
+     {const bk=el.querySelectorAll('[data-bk]');if(bk.length){const amt=Math.round(Math.max(2000,(P.gdp||0)*90)),cr=Math.round(Math.max(1000,(P.gdp||0)*30));
+       bk[0].disabled=G.phase!=='play'||c.owe>0||c.mood<40;bk[0].querySelector('.bk-s').textContent=c.owe>0?`Owe ${fmt(c.owe)} in ${mmss(c.oweT)}`:c.mood<40?'Bank too unhappy':`${fmt(amt)} ${P.cur} · repay +12%`;
+       bk[1].disabled=G.phase!=='play'||(c.bcd||0)>0||P.opp>0||P.crisis>0;bk[1].querySelector('.bk-s').textContent=(c.bcd||0)>0?`Ready in ${Math.ceil(c.bcd)}s`:P.opp>0||P.crisis>0?'Locked for now':`${fmt(cr)} ${P.cur} · half the inflation of printing`;}}
      const th=el.querySelector('.co-thr');if(th)th.textContent=`Threatens to pull its investment out unless you ${c.want}. ${Math.ceil(c.thr)}s left.`;}
    $('coBoost').textContent=G.phase==='play'?`+${Math.round(((P.coMul||1)-1)*100)}% GDP and income${P.coBreak>0?` · tax break for ${mmss(P.coBreak)}`:''}`:'–';}
   $('cardList').innerHTML=P.cards.length?P.cards.map(id=>{const c=CARDS.find(x=>x.id===id);return `<span class="chip gold" title="${esc(c.text)}">${esc(c.name)}</span>`;}).join(''):'<span class="hint">None yet. Each new era and every other year, the council offers a decree.</span>';
@@ -7457,7 +7579,27 @@ function updateCities(P){
 }
 /* phone screens: portrait up to 760px wide, or any phone turned sideways */
 const PHONE_MQ='(max-width:760px),(orientation:landscape) and (max-height:520px)';
-let fxRowEls=[],fxRowsFor=null,fxPct=20,printPct=0,fxDumpPct=100;
+let fxRowEls=[],fxRowsFor=null,fxPct=20,printPct=0,fxDumpPct=100,stView='mine',stQty=1;
+function updateStocks(P){
+  const box=$('stList');if(!box)return;const play=G.phase==='play',all=(G.cos||[]).filter(c=>{const H=G.nations[c.o];return H&&H.alive;});
+  let list=stView==='mine'?all.filter(c=>c.o===ME):stView==='held'?all.filter(c=>c.hold&&c.hold[ME]>0):all.slice();
+  list.sort((a,b)=>b.mv-a.mv);list=list.slice(0,24);
+  const key=stView+':'+list.map(c=>c.id).join(',');
+  if(box.dataset.k!==key){box.dataset.k=key;
+    box.innerHTML=list.length?list.map(c=>`<div class="strow" data-id="${c.id}"><span class="sw"></span><span class="nm"><b></b><small></small></span><span class="num px"></span><span class="num own"></span><span class="acts"><button type="button" class="btn sm" data-st="b">Buy</button><button type="button" class="btn ghost sm" data-st="s">Sell</button></span></div>`).join('')
+      :`<p class="hint">${!play?'The stock exchange opens when the war for the map begins.':stView==='held'?'You own no shares yet. Pick My country or World and press Buy.':'No companies here.'}</p>`;}
+  const L=HIST.t.length,back=Math.max(0,L-31);let worth=0;
+  for(const c of all)if(c.hold&&c.hold[ME])worth+=coPx(c)*c.hold[ME];
+  for(const c of list){const el=box.querySelector(`.strow[data-id="${c.id}"]`);if(!el)continue;const H=G.nations[c.o],px=coPx(c),own=(c.hold&&c.hold[ME])||0,free=CO_SH-coHeld(c),old=HIST.c&&HIST.c[c.id]&&HIST.c[c.id][back];
+    el.querySelector('.sw').style.background=H.css;el.querySelector('.nm b').textContent=c.nm;el.querySelector('.nm small').textContent=`${H.name} · ${c.sec}`;
+    const pe=el.querySelector('.px'),chg=old>0&&L>3?(px-old)/old*100:null;pe.innerHTML=`${fxv(px)}<small class="${chg==null?'':chg<0?'neg':'pos'}">${chg==null?'':(chg>=0?'+':'−')+Math.abs(chg).toFixed(1)+'%'}</small>`;
+    pe.title=`1 share = 1% of ${c.nm} = ${fmt(px/P.fx)} ${P.cur} · ${free} of ${CO_SH} shares for sale`;
+    el.querySelector('.own').textContent=own?own+'%':'–';el.querySelector('.own').title=own?`Your ${own} shares are worth ${fmt(px*own)} WC and pay ${fxv(px*CO_DIV*own)} WC a second`:'';
+    const [bb,sb]=el.querySelectorAll('button');bb.disabled=!play||P.locked||free<1||P.money*P.fx<px*1.01;sb.disabled=!play||P.locked||own<1;
+    bb.title=`Buy ${stQty} share${stQty>1?'s':''} for about ${fmt(px*1.01*stQty/P.fx)} ${P.cur}`;sb.title=own?`Sell ${Math.min(stQty,own)} share${Math.min(stQty,own)>1?'s':''} for about ${fmt(px*0.99*Math.min(stQty,own)/P.fx)} ${P.cur}`:'You own no shares of it';}
+  $('stTot').textContent=`${fmt(worth)} WC owned`;
+  $('stHint').textContent=`1 share is 1% of a company; each company has ${CO_SH}. Prices follow the company's economy, its mood and trading. Shareholders earn dividends every second${(P.divR||0)>0?`: you earn ${fxv(P.divR)} WC a second`:''}. Buying your own country's companies lifts their mood. Values are in world credits (WC).`;
+}
 function buildFxRows(){
   fxRowsFor=G;fxRowEls=[];const box=$('fxList');box.innerHTML='';
   for(const X of G.nations){
@@ -7558,7 +7700,7 @@ function updateTreasury(){
   $('rationHint').textContent=`${RATION_NAME[P.rations]} rations: citizens eat ${Math.round(RATION_MULT[P.rations]*100)}% of normal, ${rh?(rh>0?'+':'−')+Math.abs(rh)+' happiness':'no mood change'}. Food: ${fmtRate(P.rate.food)}.`;
   const inc=P.inc;
   $('iTax').textContent=inc.tax.toFixed(1);$('iMarket').textContent=inc.market.toFixed(1);$('iFactory').textContent=inc.factory.toFixed(1);
-  $('iUrban').textContent=inc.urban.toFixed(1);$('iCars').textContent=(inc.cars||0).toFixed(1);$('iOil').textContent=(inc.oil||0).toFixed(1);updateForex(P);updateLoans(P);
+  $('iUrban').textContent=inc.urban.toFixed(1);$('iCars').textContent=(inc.cars||0).toFixed(1);$('iOil').textContent=(inc.oil||0).toFixed(1);updateForex(P);updateStocks(P);updateLoans(P);
   updateReserves(P);$('iTrade').textContent=P.tradeRate.toFixed(1);$('iTotal').textContent=P.rate.money.toFixed(1);$('iRes').textContent=P.rate.reserve.toFixed(2);
 }
 /* bombs per launch: 10 per level of your best silo */
@@ -7721,7 +7863,7 @@ const TOUR=[
   {el:['#nextTip'],box:el=>el.closest('.nextstep')||el,prep:()=>openTab('realm'),title:'Not sure what to do?',
     body:()=>`<p>The <b>Next step</b> tip on the Realm tab always tells you what your empire needs right now.</p><p>The Realm tab also shows your happiness, your elections and the World Assembly. Keep happiness above 25 or rebels take land.</p><p>Your country votes on its real-world schedule. Voters reward a growing economy, and in the last 2 minutes before each vote you can campaign: rallies, ads, town halls, a debate and a promise. Lose, and the opposition governs for 3 minutes.</p><p>Your country's big companies add up to 30% to your GDP and income. Keep taxes low and the country peaceful and stable, and they offer deals; anger them and they pull their money out.</p>`},
   {el:['#pane-treasury .block','#pane-treasury'],prep:()=>openTab('treasury'),title:'Your central bank',
-    body:()=>`<p>The <b>Treasury</b> tab is your central bank: buy and sell gold, print money, trade other currencies, borrow, and set taxes.</p><ul><li>With <b>5,000 gold bars</b> your currency rises on its own.</li><li>Printing more than your gold and oil cover weakens it.</li></ul>`},
+    body:()=>`<p>The <b>Treasury</b> tab is your central bank: buy and sell gold, print money, trade other currencies, borrow, and set taxes.</p><ul><li>With <b>5,000 gold bars</b> your currency rises on its own.</li><li>Printing more than your gold and oil cover weakens it.</li><li>The <b>Stock exchange</b> sells shares of every country's companies: owners earn dividends, and your banks can lend you money or create credit.</li></ul>`},
   {el:['#econ'],title:'Currency markets',
     body:()=>`<p>This chart tracks every currency. Buy a rival’s currency, then <b>dump</b> it later to sink theirs and lift yours.</p><p>The strongest currency, backed by plenty of gold and oil, becomes the world reserve.</p>`},
   {el:['#pane-nations','[data-tab="nations"]'],prep:()=>openTab('nations'),title:'Other nations',
