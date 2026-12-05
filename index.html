@@ -535,6 +535,24 @@ body.home #econ{display:none}
 .bk-acts .bk-l,.bk-acts .bk-s{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bk-acts .bk-s{font:500 12px var(--f-num);letter-spacing:0;text-transform:none;opacity:.85;font-variant-numeric:tabular-nums}
 .pr-note{font-size:12px}
+/* campaigns: the poll bar and the campaign buttons, sized for a thumb on a phone and a pointer on a laptop */
+.camp{display:flex;flex-direction:column;gap:8px}
+.seg.pty button{min-height:44px;white-space:normal;line-height:1.2;padding:8px 6px}
+.seg.pty button:disabled{cursor:not-allowed;opacity:.6}
+.pollbar{position:relative;display:flex;height:14px;border:1px solid var(--rule-hi);border-radius:2px;overflow:hidden;background:var(--panel)}
+.pollbar>div{height:100%;transition:width .4s}
+#pollMe{background:linear-gradient(90deg,#2f8fa0,var(--holo))}
+#pollThem{background:linear-gradient(90deg,#9a463e,var(--bad));margin-left:auto}
+.pollbar>i{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--paper);opacity:.75}
+.polllegend{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--muted);line-height:1.3}
+.polllegend span{min-width:0;flex:1 1 0}
+.polllegend span+span{text-align:right}
+.cp-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cp-acts .btn{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:3px;min-height:56px;min-width:0;padding:8px 10px;text-align:center}
+.cp-acts .cp-wide{grid-column:1/-1}
+.cp-acts .bk-l,.cp-acts .bk-s{display:block;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+.cp-acts .bk-s{font:500 12px var(--f-num);letter-spacing:0;text-transform:none;opacity:.85;font-variant-numeric:tabular-nums}
+@media (max-width:340px){.cp-acts{grid-template-columns:1fr}}
 
 @media (max-width:860px){.console{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){
@@ -1134,11 +1152,26 @@ em.hos{font-style:normal;font-weight:600}em.hos.h0{color:var(--good)}em.hos.h1{c
         <p class="hint" id="happyHint"></p>
       </div>
       <div class="block rcard">
-        <div class="rhead"><span class="ric"><svg><use href="#ic-leader"/></svg></span><div><h4>Your leader</h4><p class="explain">People vote every 4 years. Keep workers, merchants and soldiers happy to stay in power.</p></div></div>
-        <div class="eyebrow">President <b id="presName">–</b></div>
+        <div class="rhead"><span class="ric"><svg><use href="#ic-leader"/></svg></span><div><h4>Your leader</h4><p class="explain" id="campExplain">Your country votes on its real-world schedule. Voters reward a growing economy: grow it and campaign before each vote.</p></div></div>
+        <div class="eyebrow"><span id="presLbl">President</span> <b id="presName">–</b></div>
         <div class="eyebrow">Approval <b id="apprVal">60%</b></div>
         <div class="meter vote"><div id="apprFill"></div></div>
         <ul class="parts" id="voteParts"></ul>
+        <div class="camp" id="campBox">
+          <div class="eyebrow" id="ptyLbl">Your party</div>
+          <div class="seg pty" id="ptySeg" role="group" aria-label="Your party"><button type="button" data-pty="0" aria-pressed="true"></button><button type="button" data-pty="1" aria-pressed="false"></button></div>
+          <div class="eyebrow"><span id="pollLbl">Poll</span> <b id="pollVal">–</b></div>
+          <div class="pollbar" role="img" id="pollBar" aria-label="Poll"><div id="pollMe"></div><div id="pollThem"></div><i></i></div>
+          <div class="polllegend"><span id="pollMeL"></span><span id="pollThemL"></span></div>
+          <ul class="parts" id="campParts"></ul>
+          <div class="cp-acts">
+            <button type="button" class="btn" id="cpRally"><span class="bk-l" id="cpRallyL">Hold a rally</span><span class="bk-s" id="cpRallyS"></span></button>
+            <button type="button" class="btn" id="cpAds"><span class="bk-l" id="cpAdsL">Run ads</span><span class="bk-s" id="cpAdsS"></span></button>
+            <button type="button" class="btn ghost" id="cpDoor"><span class="bk-l" id="cpDoorL">Town hall</span><span class="bk-s" id="cpDoorS"></span></button>
+            <button type="button" class="btn ghost" id="cpDebate"><span class="bk-l" id="cpDebateL">TV debate</span><span class="bk-s" id="cpDebateS"></span></button>
+            <button type="button" class="btn ghost cp-wide" id="cpPromise"><span class="bk-l" id="cpPromiseL">Promise a tax cut</span><span class="bk-s" id="cpPromiseS"></span></button>
+          </div>
+        </div>
         <p class="hint" id="electHint"></p>
       </div>
       <div class="block rcard">
@@ -1792,6 +1825,7 @@ function beginPlay(){
   G.phase='play';G.time=0;
   for(const n of G.nations){n.spawned=true;n.tilesAvg=n.tiles;}
   settleVillages();
+  for(const n of G.nations)polInit(n);
   if(G.peaceT>0)log(-1,null,`A ${Math.round(G.peaceT/60)}-minute peace treaty begins. Claim open land and build your economy; attacks on nations unlock when it ends.`,'info',true);
   else log(-1,null,`The war for the map begins. Hold ${Math.round(VICTORY*100)}% of the land to win.`,'info',true);
 }
@@ -1933,7 +1967,8 @@ function tileCost(A,t,i){
 }
 function hasAttack(a,t){return G.attacks.some(x=>x.a===a&&x.t===t);}
 /* a nation whose currency is held down by the world reserve's printing cannot attack that reserve until its gold and oil free it */
-function resHeldMsg(A,t){if(t==null||t<0||!(A.sCap>0)||A.sBy!==t)return null;const T=G.nations[t];if(!T||!T.alive)return null;
+function resHeldMsg(A,t){if(t!=null&&t>=0&&A.opp>0)return `The opposition governs for another ${Math.ceil(A.opp)}s and starts no new wars. Win the snap election to lead again.`;
+  if(t==null||t<0||!(A.sCap>0)||A.sBy!==t)return null;const T=G.nations[t];if(!T||!T.alive)return null;
   return `The ${A.cur} is held down by ${T.name}'s printing as the world reserve: you cannot attack ${T.name} until your gold and oil reach ${fmt(A.sNeed)} bars.`;}
 function launchAttack(A,t,troops,fromBoat,lm){
   troops=Math.floor(troops);
@@ -2726,7 +2761,7 @@ const RES_HOLD=120;
 const RES_FREE=0.1;
 function printMoney(A,pct){
   if(!A.alive)return 'Your treasury is gone.';
-  if(A.crisis>0)return `A caretaker cabinet controls the mint for another ${Math.ceil(A.crisis)}s.`;
+  if(A.crisis>0)return A.opp>0?`The opposition controls the mint for another ${Math.ceil(A.opp)}s. Win the snap election to print again.`:`A caretaker cabinet controls the mint for another ${Math.ceil(A.crisis)}s.`;
   if(A.printCd>0)return `The mint needs ${Math.ceil(A.printCd)}s before the next print run.`;
   const top=G.top===A.id,strong=top||A.rfx>=1.2,amt=printAmount(A,pct),real=amt*A.fx,pB=amt/Math.max(1e-9,goldPrice(A));
   /* money covered by free gold backing keeps its value; the rest is unbacked and devalues the currency */
@@ -2907,7 +2942,13 @@ function applyCmd(s,type,a){
     case 'vote':{const S=G.asm,t=a[0]|0,B=G.nations[t];if(S&&!S.done&&A.alive&&S.members.includes(A.id)&&B&&B.alive&&t!==A.id&&S.members.includes(t)){S.vt[A.id]=t;S.va[A.id]=G.time;mv(A,'vote',`voted in the World Assembly to sanction ${B.name}`,'pol');r={msg:`Your vote: sanction ${B.name}.`,kind:'info',silent:true};}break;}
     case 'air':if(AIR[a[0]]&&G.phase==='play'&&A.alive){const e=launchAir(A,a[0],a[1]|0);r=e?{msg:e,kind:'warn'}:{msg:a[0]==='jet'?'Jet strike on its way.':'Helicopters on their way.',kind:'good'};}break;
     case 'era':if(A.alive){const e=advanceEra(A);if(e)r={msg:e,kind:'warn'};}break;
-    case 'tax':{const v=clamp(a[0]|0,0,60)/100;if(v!==A.tax)mv(A,'tax',`set income tax to ${Math.round(v*100)}%`,'pol');A.tax=v;break;}
+    case 'cp':r=campaignAct(A,String(a[0]));break;
+    case 'pty':{if(A.pk==null||!A.vote)polInit(A);const p=polOf(A),v=a[0]===1?1:0;
+      if(!p.dem)r={msg:`${p.country} has no party race: ${p.body} decides who leads.`,kind:'info'};
+      else if(campOpen(A)||A.opp>0)r={msg:'You cannot switch parties in the middle of a campaign.',kind:'warn'};
+      else if(v!==A.party){A.party=v;mv(A,'pty',`joined the ${p.parties[v]}`,'pol');r={msg:`You now lead the ${p.parties[v]}.`,kind:'good'};}
+      break;}
+    case 'tax':{if(A.opp>0){r={msg:`The opposition sets taxes for another ${Math.ceil(A.opp)}s. Win the snap election to set them again.`,kind:'warn'};break;}const v=clamp(a[0]|0,0,60)/100;if(v!==A.tax)mv(A,'tax',`set income tax to ${Math.round(v*100)}%`,'pol');A.tax=v;break;}
     case 'tar':{const v=clamp(a[0]|0,0,50)/100;if(v!==A.tariff)mv(A,'tar',`set its trade tariff to ${Math.round(v*100)}%`,'pol');A.tariff=v;break;}
     case 'rat':{const v=clamp(a[0]|0,0,2);if(v!==A.rations)mv(A,'rat',`switched to ${RATION_NAME[v].toLowerCase()} food rations`,'pol');A.rations=v;break;}
     case 'shp':{A.fleetN=clamp(a[0]|0,1,20);break;}
@@ -3280,6 +3321,7 @@ function secondly(){
     n.approval+=(tgt-n.approval)*0.05;
     if(n.crisis>0)n.crisis=Math.max(0,n.crisis-1);
     if(n.mandate>0)n.mandate=Math.max(0,n.mandate-1);
+    if(G.phase==='play')campTick(n);
   }
   for(const n of ns)if(n.alive&&n.human&&n.poverty>0.2&&n.povLog<G.time-90){n.povLog=G.time;log(n.id,`Poverty is spreading: the ${n.cur} buys too little food and prices are ${n.pl.toFixed(1)}× normal. Buy back your currency with gold, raise interest rates or cut taxes before the people revolt.`,null,'bad');}
   if(G.phase==='play'&&G.peaceT>0&&!G.peaceOver&&G.time>=G.peaceT){G.peaceOver=true;log(-1,null,'The peace treaty has expired. Nations may now attack each other.','warn',true);}
@@ -3352,20 +3394,157 @@ function closeAssembly(){
   {const g5=ASM_GOLD.toLocaleString('en-US'),vt=`${voters} countr${voters===1?'y':'ies'} that voted receive${voters===1?'s':''} ${g5} gold bars${voters===1?'':' each'} and those that did not vote receive nothing`;
    log(-1,null,W0?`World Assembly, Year ${S.year}: ${W0.name} is sanctioned with ${cnt[w]} of ${tot} votes. The ${vt}; ${W0.name} receives ${ASM_SANC.toLocaleString('en-US')}, earns half its income, cannot buy gold and must not attack anyone until the next session.`:tot>0?`World Assembly, Year ${S.year}: no country drew the ${need} votes a sanction needs, so no one is sanctioned. The ${vt}.`:`World Assembly, Year ${S.year}: no president voted, so no one is sanctioned and every country receives only ${ASM_NONE.toLocaleString('en-US')} gold bars.`,'warn',true);}
 }
+/* ---------- Campaigns: every country votes on its real-world schedule, under its real system and main parties ----------
+   The economy decides most of the vote: a leader whose economy has not grown since the last vote trails, one whose economy
+   grew a quarter or more leads. Campaigning (rallies, ads, town halls, a debate, a promise) adds momentum on top, and the
+   other side campaigns back. A player who loses hands power to the opposition for OPP_LEN seconds (taxes capped at 10% and
+   locked, no money printing, no new wars), then can win it back in a snap election by campaigning. AI leaders who lose
+   are replaced and their country changes party. Every party plays by the same rules. */
+const CAMP_LEN=120,OPP_LEN=180,CAMP_MO=10;
+const POL_SYS={pres:{vote:'presidential election',office:'President',dem:true},parl:{vote:'general election',office:'Prime Minister',dem:true},
+  party:{vote:'Party Congress',office:'General Secretary',body:'the Party Congress'},crown:{vote:'royal council',office:'King',body:'the royal court'},
+  junta:{vote:'ruling council',office:'Chairman',body:'the ruling council'}};
+/* country: [system, years between votes, side A, side B, office if not the system's usual one] */
+const POLITY={
+  'United States':['pres',4,'Democratic Party','Republican Party'],'China':['party',5,'Chinese Communist Party','a rival Party faction'],
+  'Russia':['pres',6,'United Russia','Communist Party (KPRF)'],'India':['parl',5,'BJP','Indian National Congress'],
+  'Brazil':['pres',4,"Workers' Party (PT)",'Liberal Party (PL)'],'Germany':['parl',4,'CDU/CSU','AfD','Chancellor'],
+  'United Kingdom':['parl',5,'Labour','Conservatives'],'Japan':['parl',4,'Liberal Democratic Party','Centrist Reform Alliance'],
+  'Canada':['parl',4,'Liberal Party','Conservative Party'],'Australia':['parl',3,'Labor','Liberal–National Coalition'],
+  'South Africa':['parl',5,'ANC','Democratic Alliance','President'],'Saudi Arabia':['crown',4,'House of Saud','a rival royal branch'],
+  'Mexico':['pres',6,'Morena','PAN'],'Nigeria':['pres',4,'APC','ADC'],'Egypt':['pres',6,"Nation's Future Party",'New Wafd Party'],
+  'Argentina':['pres',4,'La Libertad Avanza','Unión por la Patria'],'Indonesia':['pres',5,'Gerindra','PDI-P'],
+  'Turkey':['pres',5,'AKP','CHP'],'Iran':['pres',4,'Principlists','Reformists'],'Kazakhstan':['pres',7,'Amanat','Auyl'],
+  'Kenya':['pres',5,'UDA','ODM'],'Colombia':['pres',4,'Defensores de la Patria','Pacto Histórico'],
+  'Mongolia':['parl',4,"Mongolian People's Party",'Democratic Party'],'Thailand':['parl',4,'Bhumjaithai Party',"People's Party"],
+  'Peru':['pres',5,'Fuerza Popular','Juntos por el Perú'],'Algeria':['pres',5,'FLN','MSP'],'DR Congo':['pres',5,'UDPS','Ensemble pour la République'],
+  'Philippines':['pres',6,'Partido Federal ng Pilipinas','Partido Demokratiko Pilipino'],'New Zealand':['parl',3,'National Party','Labour Party'],
+  'Sweden':['parl',4,'Social Democrats','Moderates'],'Poland':['parl',4,'Civic Coalition','Law and Justice'],
+  'Chile':['pres',4,'Republican Party','Unity for Chile'],'Venezuela':['pres',6,'PSUV','Unitary Platform'],
+  'Morocco':['parl',5,'National Rally of Independents','Authenticity and Modernity Party'],'Angola':['pres',5,'MPLA','UNITA'],
+  'Sudan':['junta',4,'Sudanese Armed Forces','Rapid Support Forces'],'Ethiopia':['parl',5,'Prosperity Party','Ezema'],
+  'Vietnam':['party',5,'Communist Party of Viet Nam','a rival Party faction'],'Pakistan':['parl',5,'PML-N','PTI'],
+  'South Korea':['pres',5,'Democratic Party','People Power Party'],'Myanmar':['junta',5,'USDP and the military','National Unity Government','President'],
+  'Norway':['parl',4,'Labour Party','Progress Party'],'Malaysia':['parl',5,'Pakatan Harapan','Perikatan Nasional'],
+  'Singapore':['parl',5,"People's Action Party","Workers' Party"],'Cambodia':['parl',5,"Cambodian People's Party",'Candlelight Party'],
+  'Laos':['party',5,"Lao People's Revolutionary Party",'a rival Party faction'],'Brunei':['crown',4,"the Sultan's council",'a rival court faction','Sultan'],
+  'Timor-Leste':['parl',5,'CNRT','Fretilin']};
+/* cities on the Southeast Asia map vote in their country */
+const POL_CITY={'Ho Chi Minh City':'Vietnam','Da Nang':'Vietnam','Mandalay':'Myanmar','Yangon':'Myanmar','Surabaya':'Indonesia','Medan':'Indonesia',
+  'Makassar':'Indonesia','Jayapura':'Indonesia','Palembang':'Indonesia','Balikpapan':'Indonesia','Davao':'Philippines','Cebu':'Philippines',
+  'Chiang Mai':'Thailand','Kuching':'Malaysia','Kota Kinabalu':'Malaysia'};
+/* maps of one country: its states and provinces hold their own races between the country's main parties */
+const POL_SUB={usa:['United States','Governor',"governor's race",4],canada:['Canada','Premier','provincial election',4],
+  australia:['Australia','Premier','state election',4],philippines:['Philippines','Governor','local election',3],indonesia:['Indonesia','Governor','regional election',5]};
+const POL_GENERIC=['parl',4,'Civic League',"People's Alliance"];
+const CAMP_LBL={dem:{rally:'Hold a rally',ads:'Run ads',door:'Town hall',debate:'TV debate',promise:'Promise a tax cut'},
+  party:{rally:'Inspection tour',ads:'State media push',door:'Factory visit',debate:'Address the Congress',promise:'Pledge a tax cut'},
+  crown:{rally:'Royal tour',ads:'Gifts to the court',door:'Open majlis',debate:'Address the court',promise:'Pledge a tax cut'},
+  junta:{rally:'Military parade',ads:'State media push',door:'Base visit',debate:'Address the council',promise:'Pledge a tax cut'}};
+function polKey(n){
+  const m=G.opts.map;if(POL_SUB[m])return POL_SUB[m][0];
+  if(!n.human&&POLITY[n.name])return n.name;
+  if(!n.human&&POL_CITY[n.name])return POL_CITY[n.name];
+  /* a player's empire follows the politics of the country its capital stands in */
+  const M=MAPS[m],t=n.capital>=0?n.capital:n.sample;
+  if(M&&M.pool&&t>=0){let best='',bd=1e18;
+    for(const e of M.pool){const k=POLITY[e[0]]?e[0]:POL_CITY[e[0]];if(!k)continue;const q=presetTile(e[2],G.terr),dx=q%W-t%W,dy=((q/W)|0)-((t/W)|0),d=dx*dx+dy*dy;if(d<bd){bd=d;best=k;}}
+    if(best)return best;}
+  return '';
+}
+function polOf(n){
+  const k=n.pk||'',P=POLITY[k]||POL_GENERIC,sub=POL_SUB[G.opts.map],S=POL_SYS[P[0]];
+  return {key:k,sys:P[0],dem:!!S.dem,term:sub?sub[3]:P[1],parties:[P[2],P[3]],office:sub?sub[1]:(P[4]||S.office),vote:sub?sub[2]:S.vote,body:S.body||'the voters',country:k||n.name};
+}
+function campLbl(p){return CAMP_LBL[p.dem?'dem':p.sys];}
+function polInit(n){
+  n.pk=polKey(n);const p=polOf(n);
+  if(n.party!==0&&n.party!==1)n.party=((Math.imul((G.opts.seed>>>0)^Math.imul(n.id+7,2654435761),40503)>>>0)>>>9)&1;
+  if(!p.dem)n.party=0;
+  let y=1+p.term;while(y<=G.year)y+=p.term;n.vote=y;
+  n.cBase=Math.max(1,n.gdp||0);n.cB0=n.gdp>0?1:0;n.cMo=0;n.cCd={r:0,a:0,d:0};n.cDeb=0;n.cPro=0;n.poll=50;n.opp=n.opp||0;n.cOpen=0;
+}
+function voteWait(n){return Math.max(0,(n.vote-1)*SEASON_LEN*4-G.time);}
+function campOpen(n){if(G.phase!=='play'||!n.vote)return false;const w=(n.vote-1)*SEASON_LEN*4-G.time;return w>0&&w<=CAMP_LEN;}
+function econGrowth(n){return (n.gdp||0)/Math.max(1,n.cBase||1)-1;}
+function oppPoll(n){return clamp(40+(n.cMo||0)*1.5+(n.approval-55)*0.3,3,97);}
+function pollOf(n){
+  if(n.opp>0)return oppPoll(n);
+  const econ=clamp(30+80*econGrowth(n),3,97);return clamp(0.35*n.approval+0.65*econ+(n.cMo||0),3,97);
+}
+function rallyCost(n){return Math.max(300,(n.gdp||0)*15);}
+function adsCost(n){return Math.max(800,(n.gdp||0)*40);}
+function campaignAct(A,kind){
+  if(!A.alive||G.phase!=='play')return null;
+  if(A.pk==null||!A.vote)polInit(A);
+  const p=polOf(A),L=campLbl(p),c=A.cCd||(A.cCd={r:0,a:0,d:0});
+  if(!(campOpen(A)||A.opp>0))return {msg:`Campaign season opens ${mmss(Math.max(0,voteWait(A)-CAMP_LEN))} from now, 2 minutes before the ${p.vote}.`,kind:'warn'};
+  const mo=v=>{A.cMo=clamp((A.cMo||0)+v,-CAMP_MO,CAMP_MO);A.poll=pollOf(A);};
+  let msg;
+  if(kind==='rally'){if(c.r>0)return {msg:`${L.rally}: ready again in ${Math.ceil(c.r)}s.`,kind:'warn'};const k=rallyCost(A);if(A.money<k)return {msg:`${L.rally} costs ${fmt(k)} ${A.cur}.`,kind:'warn'};
+    A.money-=k;c.r=20;mo(3);msg=`${L.rally}: crowds turn out, +3 in the polls.`;}
+  else if(kind==='ads'){if(c.a>0)return {msg:`${L.ads}: ready again in ${Math.ceil(c.a)}s.`,kind:'warn'};const k=adsCost(A);if(A.money<k)return {msg:`${L.ads} costs ${fmt(k)} ${A.cur}.`,kind:'warn'};
+    A.money-=k;c.a=35;mo(5);msg=`${L.ads}${p.dem?' on TV and online':''}: +5 in the polls.`;}
+  else if(kind==='door'){if(c.d>0)return {msg:`${L.door}: ready again in ${Math.ceil(c.d)}s.`,kind:'warn'};c.d=12;mo(1);msg=`${L.door}: +1 in the polls.`;}
+  else if(kind==='debate'){if(A.cDeb)return {msg:`${L.debate}: once per campaign, and you already did it.`,kind:'info'};A.cDeb=1;
+    const ch=clamp(0.5+econGrowth(A)*1.2+(A.approval-55)/100,0.15,0.85),won=R()<ch;mo(won?5:-3);
+    msg=won?`${L.debate}: you won it, +5 in the polls.`:`${L.debate}: it went badly, −3 in the polls. A growing economy makes debates easier to win.`;}
+  else if(kind==='promise'){if(A.cPro)return {msg:'You already made your promise this campaign.',kind:'info'};A.cPro=1;mo(4);msg=`You promise to cut income tax by 5 points if you win: +4 in the polls.`;}
+  else return null;
+  mv(A,'cp'+kind,kind==='debate'?'held a debate':'campaigned','pol');
+  return {msg:`${msg} You poll ${Math.round(A.poll)}%.`,kind:'good'};
+}
+function aiCampaign(n){const c=n.cCd;
+  if(c.d<=0&&R()<0.25)campaignAct(n,'door');
+  else if(c.r<=0&&n.money>rallyCost(n)*3&&R()<0.12)campaignAct(n,'rally');
+  else if(c.a<=0&&n.money>adsCost(n)*4&&R()<0.06)campaignAct(n,'ads');
+  if(!n.cDeb&&R()<0.02)campaignAct(n,'debate');
+}
+function keepPromise(n){if(n.cPro&&n.tax>0){n.tax=Math.max(0,Math.round((n.tax-0.05)*100)/100);if(n.human)log(n.id,`As promised, income tax falls to ${Math.round(n.tax*100)}%.`,null,'info');}}
+/* every second: polls, cooldowns, the season opening, the other side's ads, AI campaigns, the opposition's term */
+function campTick(n){
+  if(n.pk==null||!n.vote)polInit(n);
+  if(!n.cB0&&n.gdp>0){n.cBase=Math.max(1,n.gdp);n.cB0=1;}
+  n.cMo=(n.cMo||0)*0.997;const c=n.cCd||(n.cCd={r:0,a:0,d:0});if(c.r>0)c.r--;if(c.a>0)c.a--;if(c.d>0)c.d--;
+  const open=campOpen(n),p=polOf(n);
+  n.poll=pollOf(n);
+  if(open&&n.cOpen!==n.vote){n.cOpen=n.vote;n.cDeb=0;n.cPro=0;
+    if(n.human&&!(n.opp>0))log(n.id,`Campaign season! The ${p.vote} is in ${mmss(voteWait(n))}. You poll ${Math.round(n.poll)}%: ${n.poll>=50?'you lead':'you trail'}. Voters reward a growing economy; campaign in the Realm tab.`,null,n.poll>=50?'info':'warn');}
+  if(open&&!(n.opp>0)&&R()<0.04){n.cMo=Math.max(-CAMP_MO,n.cMo-1.5);n.poll=pollOf(n);
+    if(n.human&&G.time-(n.adLog||-99)>25){n.adLog=G.time;log(n.id,p.dem?`Attack ads from the opposition (${p.parties[1-n.party]}): −1.5 in the polls.`:`${p.parties[1].replace(/^a /,'A ')} works against you: −1.5 in support.`,null,'warn');}}
+  if((open||n.opp>0)&&!n.human)aiCampaign(n);
+  if(n.opp>0){n.opp--;n.crisis=Math.max(n.crisis,n.opp);if(n.opp<=0)snapVote(n);}
+}
+function snapVote(n){
+  const p=polOf(n),rival=p.parties[1-n.party],pct=Math.round(clamp(oppPoll(n)+(R()-0.5)*6,3,97)*10)/10;n.opp=0;
+  if(pct>=50){n.crisis=0;n.mandate=60;keepPromise(n);n.cBase=Math.max(1,n.gdp||0);n.cMo=0;n.cPro=0;n.cDeb=0;n.lastElect={year:G.year,pct,won:true,snap:true};
+    if(n.human)log(n.id,`You won the snap ${p.dem?'election':'vote'} with ${pct}%: you are back in power.`,null,'good');mv(n,'vote','won back power','pol');}
+  else{n.opp=OPP_LEN;n.crisis=OPP_LEN;n.cMo=0;n.cPro=0;n.cDeb=0;n.lastElect={year:G.year,pct,won:false,snap:true};
+    if(n.human)log(n.id,`The snap ${p.dem?'election':'vote'} went against you with ${pct}%. The opposition (${rival}) keeps power for another 3 minutes: campaign harder to win the next one.`,null,'bad');}
+}
 function holdElections(){
   let kept=0,out=0;
   for(const n of G.nations){
     if(!n.alive)continue;
-    const pct=Math.round(clamp(n.approval+(R()-0.5)*8,3,97)*10)/10,won=pct>=50;
-    n.lastElect={year:G.year,pct,won};
-    if(won){kept++;n.mandate=120;n.crisis=0;}
+    if(n.pk==null||!n.vote)polInit(n);
+    if(n.vote>G.year)continue;
+    const p=polOf(n);n.vote=G.year+p.term;
+    if(n.opp>0)continue;   /* the opposition governs until the player's snap election */
+    n.poll=pollOf(n);
+    const g=econGrowth(n),gp=Math.round(g*100),pct=Math.round(clamp(n.poll+(R()-0.5)*6,3,97)*10)/10,won=pct>=50,rival=p.parties[1-n.party];
+    n.lastElect={year:G.year,pct,won,g:gp};
+    if(won){kept++;n.mandate=120;n.crisis=0;keepPromise(n);}
     else{
-      out++;n.crisis=120;n.mandate=0;n.money*=0.85;
-      if(!n.human){n.pres=presName(G.opts.seed,n.id,G.year);n.pers={aggr:R(),build:R()};n.approval=55;}
+      out++;n.mandate=0;n.money*=0.85;
+      if(!n.human){n.crisis=120;n.pres=presName(G.opts.seed,n.id,G.year);n.pers={aggr:R(),build:R()};n.approval=55;if(p.dem)n.party=1-n.party;}
+      else{n.opp=OPP_LEN;n.crisis=OPP_LEN;}
     }
-    if(n.human)log(n.id,won?`The people re-elected you with ${pct}% of the vote. Your mandate lifts happiness for 2 minutes.`:`The people voted against you: only ${pct}% backed you. A caretaker cabinet runs the treasury for 2 minutes, with taxes capped at 10% and no money printing.`,null,won?'good':'bad');
+    if(n.human)log(n.id,won?(p.dem?`You won the ${p.vote} with ${pct}%. The economy grew ${gp}% since the last vote. Your mandate lifts happiness for 2 minutes.`:`${p.body[0].toUpperCase()+p.body.slice(1)} keeps you as ${p.office} with ${pct}% support. The economy grew ${gp}%. Your mandate lifts happiness for 2 minutes.`)
+      :`You lost the ${p.vote} with ${pct}%: the economy ${g>=0?'grew only':'shrank'} ${Math.abs(gp)}% since the last vote. The opposition (${rival}) governs for 3 minutes: taxes are capped at 10% and locked, no money printing and no new wars. Campaign in the Realm tab to win the snap ${p.dem?'election':'vote'} and take power back.`,null,won?'good':'bad');
+    mv(n,'vote',won?`won the ${p.vote} with ${pct}%`:`lost the ${p.vote} with ${pct}%`,'pol');
+    n.cBase=Math.max(1,n.gdp||0);n.cMo=0;n.cPro=0;n.cDeb=0;
   }
-  log(-1,null,`Election year ${G.year}: ${kept} leader${kept===1?'':'s'} re-elected, ${out} voted out.`,'info',true);
+  if(kept+out)log(-1,null,`Votes in Year ${G.year}: ${kept} leader${kept===1?'':'s'} kept power, ${out} lost it.`,'info',true);
 }
 function tick(){
   G.tick++;
@@ -3386,7 +3565,7 @@ function tick(){
     G.season=s;G.year=Math.floor(G.time/(SEASON_LEN*4)+1e-9)+1;G.dirty=true;
     if(s===3)log(-1,null,'Winter sets in. Harvests fall until spring.','warn',true);
     if(s===0&&G.year>=G.cardYear){G.cardYear=G.year+2;for(const n of G.nations)if(n.alive)grantCard(n);}
-    if(s===0&&G.year>=5&&(G.year-1)%4===0)holdElections();
+    if(s===0)holdElections();
     if(s===0&&G.year>=ASM_EVERY&&G.year%ASM_EVERY===0)openAssembly();
   }
   if(G.asm&&!G.asm.done&&G.time>=G.asm.end-1e-9)closeAssembly();
@@ -4595,7 +4774,7 @@ function draw(rdt){
 /* =================== 3D view (three.js) =================== */
 const V3={ok:false,on:false,builtFor:null,heights:null,texDirty:true,bldAcc:9,yaw:0,yawT:0,cols:new Map()};
 let _m4,_q4,_p3,_s3,_e3,_v3,_ray,_ndc;
-function nextElection(){let y=Math.max(5,G.year+1);while((y-1)%4!==0)y++;return {year:y,wait:Math.max(0,(y-1)*SEASON_LEN*4-G.time)};}
+function nextElection(n){if(n&&n.vote)return {year:n.vote,wait:voteWait(n)};let y=Math.max(5,G.year+1);while((y-1)%4!==0)y++;return {year:y,wait:Math.max(0,(y-1)*SEASON_LEN*4-G.time)};}
 function col3(css){let c=V3.cols.get(css);if(!c){c=new THREE.Color(css);V3.cols.set(css,c);}return c;}
 function hAt(i){if(!V3.heights||i<0||i>=N)return 0.2;return G.terr[i]===WATER?0.04:Math.max(0.18,V3.heights[i]);}
 /* ---------- realistic sea: shaders ---------- */
@@ -6371,6 +6550,8 @@ function updateAsm(){
   if(ASMV.open)asmList(false);
 }
 function bindAsm(){
+  ['Rally','Ads','Door','Debate','Promise'].forEach(k=>{$('cp'+k).onclick=()=>issue('cp',k.toLowerCase());});
+  $('ptySeg').onclick=e=>{const b=e.target.closest('button[data-pty]');if(b&&!b.disabled)issue('pty',+b.dataset.pty);};
   $('asmClose').onclick=closeAsm;$('asmChip').onclick=openAsm;$('asmOpenB').onclick=openAsm;
   $('asmOv').addEventListener('click',e=>{if(e.target===$('asmOv'))closeAsm();});
   $('asmList').addEventListener('click',e=>{const b=e.target.closest('.asm-row');if(!b||b.disabled)return;const t=+b.dataset.t;ASMV.pend=t;issue('vote',t);asmList(true);});
@@ -6723,7 +6904,7 @@ function renderInspector(){
   const n=G.nations[selNation],self=n.id===ME;
   box.innerHTML=`<div class="insp">
     <div class="insp-head"><span class="sw" style="background:${n.css}"></span><h4 id="iName"></h4><span class="chips" id="iChips"></span></div>
-    <dl class="kv"><dt>President</dt><dd id="iPres"></dd><dt>Approval</dt><dd id="iAppr"></dd><dt>Economy</dt><dd id="iEco"></dd><dt>Valuation</dt><dd id="iVal"></dd><dt>Currency</dt><dd id="iCur"></dd><dt>Gold reserve</dt><dd id="iGold"></dd><dt>Food price</dt><dd id="iFood"></dd><dt>Its currency abroad</dt><dd id="iAbroad"></dd><dt>Foreign reserves</dt><dd id="iFxr"></dd><dt>Land</dt><dd id="iLand"></dd><dt>Army</dt><dd id="iArmy"></dd><dt>Invasion cost</dt><dd id="iDef"></dd><dt>Era · ports</dt><dd id="iEra"></dd>${self?'':'<dt>You hold</dt><dd id="iHold"></dd>'}</dl>
+    <dl class="kv"><dt id="iOffice">President</dt><dd id="iPres"></dd><dt>Government</dt><dd id="iGovt"></dd><dt>Approval</dt><dd id="iAppr"></dd><dt>Economy</dt><dd id="iEco"></dd><dt>Valuation</dt><dd id="iVal"></dd><dt>Currency</dt><dd id="iCur"></dd><dt>Gold reserve</dt><dd id="iGold"></dd><dt>Food price</dt><dd id="iFood"></dd><dt>Its currency abroad</dt><dd id="iAbroad"></dd><dt>Foreign reserves</dt><dd id="iFxr"></dd><dt>Land</dt><dd id="iLand"></dd><dt>Army</dt><dd id="iArmy"></dd><dt>Invasion cost</dt><dd id="iDef"></dd><dt>Era · ports</dt><dd id="iEra"></dd>${self?'':'<dt>You hold</dt><dd id="iHold"></dd>'}</dl>
     <div class="cmp-wrap"><div class="eyebrow">${self?'Your economy':'Their economy vs yours'}</div><table class="cmp" id="iCmp"></table></div>
     ${self?'':'<div><div class="relbar"><span id="iRelMk"></span></div><div class="rel-lab" style="margin-top:6px"><span>Relations</span><b id="iRel"></b></div></div>'}
     ${self?'':`<div class="emo-row" id="iEmo"><span>Talk</span>${EMOJI.map((e,i)=>`<button type="button" class="emo" data-act="emo" data-e="${i}" title="${EMO_SAY[i]}" aria-label="${EMO_SAY[i]}">${e}</button>`).join('')}</div><button type="button" class="btn sm" data-act="stopat" id="iStop" style="display:none">Stop attacks</button>`}
@@ -6740,7 +6921,9 @@ function giftGoldAmount(){const P=me();return Math.max(1,Math.floor((P?P.reserve
 function updateInspector(){
   if(!G||selNation<0||!$('iName'))return;
   const n=G.nations[selNation],P=me();if(!n||!P)return;
-  $('iPres').textContent=n.pres+(n.id===ME?' (you)':'');$('iAppr').textContent=Math.round(n.approval)+'%'+(n.lastElect?` · ${n.lastElect.won?'won':'lost'} with ${n.lastElect.pct}% in Year ${n.lastElect.year}`:'');$('iVal').textContent=fmt(n.val)+' WC';$('iCur').textContent=`${n.cur} · ${fxv(n.fx)} WC · gold ${fxv(goldPrice(n))} ${n.cur}/bar`;$('iEco').textContent=`GDP ${fmt(n.gdp)} · #${gdpRank(n)}${n.id===G.top?' · world reserve':''}`;$('iGold').textContent=fmt(n.reserve)+' bars';
+  $('iPres').textContent=n.pres+(n.id===ME?' (you)':'');
+  {const pol=polOf(n),pty=pol.parties[n.party===1?1:0],gv=n.opp>0?`The opposition (${pol.parties[n.party===1?0:1]}) governs, ${mmss(n.opp)} left`:pty;
+   $('iOffice').textContent=pol.office;$('iGovt').textContent=G.phase!=='play'||!n.vote?`${pol.country} · ${pol.vote} every ${pol.term} years`:`${gv} · ${pol.country} · next vote Year ${n.vote}${campOpen(n)||n.opp>0?` · polling ${Math.round(n.poll||50)}%`:''}`;}$('iAppr').textContent=Math.round(n.approval)+'%'+(n.lastElect?` · ${n.lastElect.won?'won':'lost'} with ${n.lastElect.pct}% in Year ${n.lastElect.year}`:'');$('iVal').textContent=fmt(n.val)+' WC';$('iCur').textContent=`${n.cur} · ${fxv(n.fx)} WC · gold ${fxv(goldPrice(n))} ${n.cur}/bar`;$('iEco').textContent=`GDP ${fmt(n.gdp)} · #${gdpRank(n)}${n.id===G.top?' · world reserve':''}`;$('iGold').textContent=fmt(n.reserve)+' bars';
   $('iFood').textContent=`${fxv(foodPrice(n))} ${n.cur} a unit · ${fmt(n.food)} stored`;
   {let ab=0,cnt=0,big=null,bw=0;for(const q of G.nations){if(q===n||!q.alive)continue;const w=(q.fxh[n.id]||0)*n.fx;if(w>0){ab+=w;cnt++;if(w>bw){bw=w;big=q;}}}
    $('iAbroad').textContent=ab>0?`${fmt(ab)} WC by ${cnt} nation${cnt>1?'s':''} · most by ${big.id===ME?'you':big.name}`:'Nobody holds it';
@@ -6862,7 +7045,7 @@ function updateHUD(){
   const hv=$('sHappy');hv.textContent=Math.round(P.happiness);hv.style.color=P.happiness<25?TK.bad:P.happiness<40?TK.gold:'';
   $('sLand').textContent=pct(P.tiles/G.totalLand);
   const av=$('sAppr');av.textContent=Math.round(P.approval)+'%';av.style.color=P.approval<50?TK.bad:'';
-  $('bRealm').hidden=!(P.offers.length||(P.era<3&&canAfford(P,eraCost(P))));
+  $('bRealm').hidden=!(P.offers.length||(P.era<3&&canAfford(P,eraCost(P)))||(P.vote&&(campOpen(P)||P.opp>0)));
   $('speedGrp').hidden=!!NET.match;$('mpChip').hidden=!NET.match;
   if(NET.match){const hum=G.nations.filter(n=>n.human&&n.alive).length;$('mpText').textContent=`${NET.srvName} · ${hum} online`;}
 }
@@ -6892,6 +7075,8 @@ function updateRealm(){
    else if(P.starving||P.rate.food<-0.5)tip='Food is running out! Build farms, or switch rations to lean in the Treasury.';
    else if(h<35)tip='Your people are upset. Lower taxes or build trade centers to cheer them up.';
    else if(P.poverty>0.2)tip='Your money is weak and food costs too much. Buy gold or raise interest rates in the Treasury.';
+   else if(P.opp>0)tip='The opposition governs. Campaign in the Realm tab to win the snap election and take power back.';
+   else if(campOpen(P)&&(P.poll||50)<50)tip='Campaign season: you trail in the polls. Hold rallies and run ads in the Realm tab, and keep the economy growing.';
    else if(P.era<3&&canAfford(P,eraCost(P)))tip=`You can move into the ${ERAS[P.era+1].name} age now! Press the gold button below.`;
    else if(full)tip='Your homes are full. Build houses so more people can live here.';
    else if(P.era>=1&&!P.b.city)tip='Build a city. It holds 1 million people who pay taxes.';
@@ -6915,8 +7100,29 @@ function updateRealm(){
   $('apprVal').textContent=Math.round(P.approval)+'%';$('apprFill').style.width=clamp(P.approval,0,100)+'%';
   const vpop=Math.max(1,P.troops+P.workers);
   $('voteParts').innerHTML=[['Workers',P.vW,0.75*P.workers/vpop],['Merchants',P.vM,0.25],['Soldiers',P.vS,0.75*P.troops/vpop]].map(([k,v,w])=>`<li><span>${k} <span class="muted">· ${Math.round(w*100)}% of the vote</span></span><span class="pv ${v<50?'neg':'pos'}">${Math.round(v)}%</span></li>`).join('');
-  {const el=nextElection(),st=P.mandate>0?` Mandate: +8 happiness for ${Math.ceil(P.mandate)}s.`:P.crisis>0?` Caretaker cabinet for ${Math.ceil(P.crisis)}s: taxes capped at 10%, no money printing.`:'';
-   $('electHint').textContent=(G.phase!=='play'?'Elections begin in Year 5 and repeat every 4 years.':`Next election: Year ${el.year}, in ${mmss(el.wait)}. You need 50% of the vote.`)+(P.lastElect?` Last time you ${P.lastElect.won?'won':'lost'} with ${P.lastElect.pct}%.`:'')+st+' Workers care about happiness and food, merchants about the currency and trade, soldiers about winning land.';}
+  {const pol=polOf(P),L=campLbl(pol),play=G.phase==='play'&&P.alive&&!!P.vote,open=play&&(campOpen(P)||P.opp>0),c=P.cCd||{r:0,a:0,d:0},me=P.party===1?1:0,mine=pol.parties[me],rival=pol.parties[1-me];
+   const cap=x=>x.replace(/^a /,'A '),wait=play?voteWait(P):0,opensIn=Math.max(0,wait-CAMP_LEN);
+   $('presLbl').textContent=pol.office;
+   $('campExplain').textContent=pol.dem?`${pol.country}: a ${pol.vote} every ${pol.term} years. Voters reward a growing economy: grow it, then campaign in the last 2 minutes before each vote.`:`${pol.country}: ${pol.body} reviews its ${pol.office} every ${pol.term} years. Grow the economy and win them over to keep power.`;
+   const seg=$('ptySeg');seg.hidden=!pol.dem;$('ptyLbl').hidden=!pol.dem;
+   seg.querySelectorAll('button').forEach((b,k)=>{const t=pol.parties[k];if(b.textContent!==t)b.textContent=t;b.setAttribute('aria-pressed',String(k===me));b.disabled=open;});
+   const pv=Math.round(play?(P.poll||50):50);
+   $('pollLbl').textContent=pol.dem?(P.opp>0?'Snap election poll':'Poll'):'Support';
+   $('pollVal').textContent=play?`${pv}% · ${pv>=50?'leading':'trailing'}`:'–';
+   $('pollMe').style.width=pv+'%';$('pollThem').style.width=(100-pv)+'%';$('pollBar').setAttribute('aria-label',`You ${pv}%, ${rival} ${100-pv}%`);
+   $('pollMeL').textContent=P.opp>0?`You, in opposition · ${pv}%`:pol.dem?`${mine} (you) · ${pv}%`:`You · ${pv}%`;
+   $('pollThemL').textContent=`${cap(rival)} · ${100-pv}%`;
+   const g=play?econGrowth(P):0,gp=Math.round(g*100),mo=P.cMo||0,gk=play&&P.cB0;
+   $('campParts').innerHTML=[[P.opp>0?'Economy':'Economy since the last vote',gk?`${gp>=0?'+':'−'}${Math.abs(gp)}%`:'–',!gk?'':g>=0.25?'pos':g<0.05?'neg':''],['Approval',Math.round(P.approval)+'%',P.approval>=50?'pos':'neg'],['Campaign momentum',`${mo>=0?'+':'−'}${Math.abs(mo).toFixed(1)}`,mo>=0.5?'pos':mo<=-0.5?'neg':'']].map(([k,v,cl])=>`<li><span>${k}</span><span class="pv ${cl}">${v}</span></li>`).join('');
+   const btn=(id,label,dis,sub)=>{const b=$(id);b.disabled=dis;$(id+'L').textContent=label;$(id+'S').textContent=sub;};
+   const closed=!play?'After the war begins':`Opens in ${mmss(opensIn)}`,rc=rallyCost(P),ac=adsCost(P);
+   btn('cpRally',L.rally,!open||c.r>0||P.money<rc,!open?closed:c.r>0?`Ready in ${Math.ceil(c.r)}s`:`${fmt(rc)} ${P.cur} · +3`);
+   btn('cpAds',L.ads,!open||c.a>0||P.money<ac,!open?closed:c.a>0?`Ready in ${Math.ceil(c.a)}s`:`${fmt(ac)} ${P.cur} · +5`);
+   btn('cpDoor',L.door,!open||c.d>0,!open?closed:c.d>0?`Ready in ${Math.ceil(c.d)}s`:'Free · +1');
+   btn('cpDebate',L.debate,!open||!!P.cDeb,!open?closed:P.cDeb?'Done this campaign':'Once · +5 or −3');
+   btn('cpPromise',L.promise,!open||!!P.cPro,!open?closed:P.cPro?'Promised: tax −5 points if you win':'Once · +4 now, tax −5 points if you win');
+   const st=P.opp>0?` The opposition (${rival}) governs for ${mmss(P.opp)}: taxes capped at 10% and locked, no money printing, no new wars. Then a snap ${pol.dem?'election':'vote'}: campaign now to win power back.`:P.mandate>0?` Mandate: +8 happiness for ${Math.ceil(P.mandate)}s.`:P.crisis>0?` Caretaker cabinet for ${Math.ceil(P.crisis)}s: taxes capped at 10%, no money printing.`:'';
+   $('electHint').textContent=(!play?'Votes begin once the war for the map starts.':P.opp>0?'You are out of power.':`Next ${pol.vote}: Year ${P.vote}, in ${mmss(wait)}.${campOpen(P)?' Campaign season is open!':''} You need 50%: the economy counts most, then approval and your campaign.`)+(P.lastElect?` Last time you ${P.lastElect.won?'won':'lost'} with ${P.lastElect.pct}%.`:'')+st+' Workers care about happiness and food, merchants about the currency and trade, soldiers about winning land.';}
   $('cardList').innerHTML=P.cards.length?P.cards.map(id=>{const c=CARDS.find(x=>x.id===id);return `<span class="chip gold" title="${esc(c.text)}">${esc(c.name)}</span>`;}).join(''):'<span class="hint">None yet. Each new era and every other year, the council offers a decree.</span>';
 }
 const CITY_NAMES=['Aurelia','Novagrad','Solace','Meridian','Halcyon','Vantor','Kestrel','Orion','Lumen','Cascade','Zenith','Aston','Pyra','Sable','Corvina','Tessaly','Arcadia','Helix','Ostra','Valen','Quillon','Brightwater','Ironvale','Sunhold','Caldera','Verdant','Highmark','Saltmere'];
@@ -7033,6 +7239,7 @@ function updateTreasury(){
   const bcb=$('btnBuyCur');$('btnBuyCurS').textContent=`${fmt(sell*goldPrice(P))} ${P.cur} for ${fmt(sell)} bars`;bcb.disabled=!play||P.locked||sell<1;
   $('bkHint').textContent=P.locked?'Sanctions from the reserve-currency nation, or from three or more nations, lock you out of gold trading and currency exchange.':top?(G.topTemp?'Your currency is the temporary world reserve: the strongest one backed by 1,000+ gold bars or oil, until a currency backed by 50,000 gold bars and 30,000 oil takes over. ':'Your currency is the world reserve: the strongest one backed by 50,000+ gold bars and 30,000+ oil. ')+`If a nation attacks you, your currency drops 10-20%; city taxes, gold and oil shield ${Math.round(warShield(P)*100)}% of that right now. `+'Printing costs you only a third of the usual inflation and pushes the rest onto weaker, gold-poor nations, draining their food and pushing their people toward poverty and revolt. From Foreign exchange you can also short (▼) or prop up (▲) any other currency by 12% every 30 seconds.':P.rfx>=1.2?'Your currency is strong. Printing costs you less inflation and pushes the rest onto weaker, gold-poor nations, draining their food and pushing their people toward poverty and revolt.':`A standard print run is about 25 seconds of your output; 25%, 50% or 100% prints that share of your free gold + oil value, so 1,000 bars let you print what 1,000 bars are worth. Gold sets the trend: with 5,000+ bars your ${P.cur} rises about 1% a minute; with no gold or oil, or gold + oil worth less than the cash you hold, it slides step by step; spending money doesn't move it, and buying back with gold lifts it. When the world gold price rises, gold-poor currencies fall and gold-rich ones rise with it. Every print run weakens the ${P.cur} and raises the gold price (and building prices) in proportion to its size: printing 100% of your gold + oil value knocks about 30% off. Money printed beyond your backing is unbacked and keeps weakening it. Buying or selling bars leaves the gold price steady. Spending gold to buy back the ${P.cur} pumps it right away, but the boost fades over a minute or two because that gold no longer backs it; buying gold with ${P.cur} backs your money and strengthens the ${P.cur}, which brings its gold price back down. A 1 oz bar costs ${fxv(price)} ${P.cur} today. A 1 oz bar starts at 15,000. It rises when nations print unbacked money or your currency weakens and eases steadily as your currency strengthens. The strongest currency backed by 50,000 gold bars and 30,000 oil becomes the world reserve; until one gets there, the strongest with 1,000+ gold bars or oil is a temporary reserve.`;
   if(ae!==$('taxR')){$('taxR').value=Math.round(P.tax*100);$('taxV').textContent=Math.round(P.tax*100)+'%';}
+  $('taxR').disabled=P.opp>0;
   if(ae!==$('tarR')){$('tarR').value=Math.round(P.tariff*100);$('tarV').textContent=Math.round(P.tariff*100)+'%';}
   const hcost=Math.round(Math.max(0,P.tax-0.1)*130);
   $('taxHint').textContent=`${fmt(P.workers)} workers and ${fmt(P.urban||0)} city residents pay ${(P.inc.tax+P.inc.urban).toFixed(1)} ${P.cur}/s. Everyone is taxed, however many cities you build. ${hcost?'This rate costs '+hcost+' happiness.':'No happiness cost at 10% or below.'}${P.crisis>0?` Caretaker cabinet: taxes capped at 10% for ${Math.ceil(P.crisis)}s.`:''}`;
@@ -7203,7 +7410,7 @@ const TOUR=[
   {el:['#btnEra','#eraNext'],prep:()=>openTab('realm'),title:'Advance through four eras',
     body:()=>`<p>Medieval, Renaissance, Industrial, Modern. Each era unlocks stronger buildings and weapons. When you can pay the cost shown, press <b>Advance era</b>.</p><p>Each new era, and every two years, your council proposes three decrees. You pass one.</p>`},
   {el:['#nextTip'],box:el=>el.closest('.nextstep')||el,prep:()=>openTab('realm'),title:'Not sure what to do?',
-    body:()=>`<p>The <b>Next step</b> tip on the Realm tab always tells you what your empire needs right now.</p><p>The Realm tab also shows your happiness, your elections and the World Assembly. Keep happiness above 25 or rebels take land.</p>`},
+    body:()=>`<p>The <b>Next step</b> tip on the Realm tab always tells you what your empire needs right now.</p><p>The Realm tab also shows your happiness, your elections and the World Assembly. Keep happiness above 25 or rebels take land.</p><p>Your country votes on its real-world schedule. Voters reward a growing economy, and in the last 2 minutes before each vote you can campaign: rallies, ads, town halls, a debate and a promise. Lose, and the opposition governs for 3 minutes.</p>`},
   {el:['#pane-treasury .block','#pane-treasury'],prep:()=>openTab('treasury'),title:'Your central bank',
     body:()=>`<p>The <b>Treasury</b> tab is your central bank: buy and sell gold, print money, trade other currencies, borrow, and set taxes.</p><ul><li>With <b>5,000 gold bars</b> your currency rises on its own.</li><li>Printing more than your gold and oil cover weakens it.</li></ul>`},
   {el:['#econ'],title:'Currency markets',
