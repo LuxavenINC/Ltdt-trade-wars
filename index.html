@@ -557,19 +557,28 @@ body.home #econ{display:none}
 #candleBox{display:flex;flex-direction:column;gap:6px}
 #candleBox[hidden],#econ.min #candleBox{display:none}
 .cd-bar{display:flex;align-items:center;justify-content:space-between;gap:4px 8px;flex-wrap:wrap}
-#cdTf{flex:none;margin-left:auto;flex-wrap:wrap}
+#cdTf{flex:0 1 auto;margin-left:auto;flex-wrap:wrap;justify-content:flex-end;min-width:0}
 #cdTf button{padding-inline:6px}
 .cd-px{font:600 13px var(--f-num);color:var(--paper);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cd-px .up{color:var(--good)}.cd-px .dn{color:var(--bad)}
 .cd-px small{font:500 10.5px var(--f-ui);color:var(--muted)}
 #candleCv{width:100%;height:150px;display:block;touch-action:none;cursor:crosshair}
 .ohlc{display:flex;flex-wrap:wrap;gap:2px 9px;font:500 11px var(--f-num);color:var(--muted)}
-.ta-bar{display:flex;flex-direction:column;gap:4px}
-.ta-row{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none}.ta-row::-webkit-scrollbar{display:none}
-.ta-row button{flex:none;min-width:30px;min-height:30px;padding:3px 8px;background:var(--panel-2);border:1px solid var(--rule-hi);border-radius:3px;color:var(--paper);font:600 12px var(--f-ui);cursor:pointer;line-height:1}
-.ta-row button:hover{border-color:var(--holo)}
-.ta-row button[aria-pressed="true"]{background:rgba(94,227,242,.16);border-color:var(--holo);color:#bff6fc}
-@media (max-width:760px){.ta-row button{min-height:36px;min-width:36px}}
+.ta-bar{display:flex;flex-direction:column;gap:6px}
+.ta-main{display:grid;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:4px}
+.ta-btn{display:flex;align-items:center;justify-content:center;gap:5px;min-height:36px;padding:4px 6px;background:var(--panel-2);border:1px solid var(--rule-hi);border-radius:4px;color:var(--paper);font:600 12.5px var(--f-ui);cursor:pointer;min-width:0}
+.ta-btn .ta-l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ta-btn:hover{border-color:var(--holo)}
+.ta-btn[aria-pressed="true"],.ta-btn[aria-expanded="true"]{background:rgba(94,227,242,.16);border-color:var(--holo);color:#bff6fc}
+.ta-ic{font:600 13px var(--f-num);color:var(--holo);flex:none}
+.ta-menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:4px;padding:6px;border:1px solid var(--rule-hi);border-radius:4px;background:rgba(12,17,23,.7)}
+.ta-menu[hidden]{display:none}
+.ta-menu button{display:flex;align-items:center;gap:8px;min-height:38px;padding:4px 10px;background:var(--panel-2);border:1px solid var(--rule);border-radius:4px;color:var(--paper);font:500 12.5px var(--f-ui);text-align:left;cursor:pointer}
+.ta-menu button:hover{border-color:var(--holo)}
+.ta-menu button[aria-pressed="true"]{background:rgba(94,227,242,.16);border-color:var(--holo);color:#bff6fc}
+.ta-menu .ta-ic{width:18px;text-align:center}
+.ta-hint{margin:0;font-size:12px;color:var(--gold-hi)}
+@media (max-width:760px){.ta-btn{min-height:40px;font-size:12px}.ta-btn .ta-ic{display:none}.ta-menu button{min-height:42px}}
 #candleCv.drawing{cursor:crosshair;touch-action:none}
 .ohlc b{font-weight:500;color:var(--paper)}
 .ohlc .up{color:var(--good)}.ohlc .dn{color:var(--bad)}
@@ -1089,8 +1098,10 @@ em.hos{font-style:normal;font-weight:600}em.hos.h0{color:var(--good)}em.hos.h1{c
         <div class="cd-bar"><span class="cd-px" id="cdPx"></span><div class="seg mini" id="cdTf" role="group" aria-label="Candle size"><button type="button" data-tf="1" aria-pressed="false">1s</button><button type="button" data-tf="5" aria-pressed="false">5s</button><button type="button" data-tf="15" aria-pressed="true">15s</button><button type="button" data-tf="60" aria-pressed="false">1m</button><button type="button" data-tf="300" aria-pressed="false">5m</button><button type="button" data-tf="900" aria-pressed="false">15m</button><button type="button" data-tf="3600" aria-pressed="false">1h</button><button type="button" data-tf="14400" aria-pressed="false">4h</button><button type="button" data-tf="86400" aria-pressed="false">1D</button></div></div>
         <div class="cd-co" id="coPickRow" hidden><select id="coPick" aria-label="Company to chart"></select></div>
         <div class="ta-bar" id="taBar">
-          <div class="ta-row" role="group" aria-label="Drawing tools"><button type="button" data-tool="trend" aria-pressed="false" title="Trend line: tap two points">╱</button><button type="button" data-tool="ray" aria-pressed="false" title="Ray: tap two points; the line runs on to the right">↗</button><button type="button" data-tool="hline" aria-pressed="false" title="Horizontal line: tap a price">―</button><button type="button" data-tool="vline" aria-pressed="false" title="Vertical line: tap a time">│</button><button type="button" data-tool="rect" aria-pressed="false" title="Rectangle: tap two corners">▭</button><button type="button" data-tool="fib" aria-pressed="false" title="Fibonacci retracement: tap the start, then the end of a move">Fib</button><button type="button" data-tool="measure" aria-pressed="false" title="Measure: tap two points for the change and the number of bars">⇕</button><button type="button" data-ta="undo" title="Undo the last drawing">↶</button><button type="button" data-ta="clear" title="Clear every drawing on this chart">✕</button></div>
-          <div class="ta-row" role="group" aria-label="Indicators"><button type="button" data-ind="ma" aria-pressed="false" title="Simple moving average, 20 bars">MA</button><button type="button" data-ind="ema" aria-pressed="false" title="Exponential moving average, 50 bars">EMA</button><button type="button" data-ind="bb" aria-pressed="false" title="Bollinger Bands, 20 bars, 2 deviations">BB</button><button type="button" data-ind="vwap" aria-pressed="false" title="Volume-weighted average price">VWAP</button><button type="button" data-ind="vol" aria-pressed="false" title="Volume bars">Vol</button><button type="button" data-ind="rsi" aria-pressed="false" title="Relative strength index, 14 bars">RSI</button><button type="button" data-ind="macd" aria-pressed="false" title="MACD 12, 26, 9">MACD</button><button type="button" data-ind="of" aria-pressed="false" title="Order flow: buy minus sell volume (delta), cumulative delta (CVD) and the volume profile with its point of control">Order flow</button><button type="button" data-ind="smc" aria-pressed="false" title="Smart money concepts: break of structure (BOS), change of character (CHoCH), order blocks, fair value gaps, premium and discount">SMC</button></div>
+          <div class="ta-main" role="group" aria-label="Chart tools"><button type="button" class="ta-btn" data-menu="taDraw" aria-expanded="false" aria-pressed="false" id="taDrawBtn"><span class="ta-ic">✎</span><span class="ta-l">Draw</span></button><button type="button" class="ta-btn" data-menu="taInd" aria-expanded="false" aria-pressed="false" id="taIndBtn"><span class="ta-ic">∿</span><span class="ta-l">Indicators</span></button><button type="button" class="ta-btn" data-ind="of" aria-pressed="false" title="Order flow: buy minus sell volume (delta), cumulative delta (CVD) and the volume profile with its point of control"><span class="ta-ic">⇅</span><span class="ta-l">Order flow</span></button><button type="button" class="ta-btn" data-ind="smc" aria-pressed="false" title="Smart money concepts: break of structure (BOS), change of character (CHoCH), order blocks, fair value gaps, premium and discount"><span class="ta-ic">◈</span><span class="ta-l">Smart money</span></button></div>
+          <div class="ta-menu" id="taDraw" hidden><button type="button" data-tool="" aria-pressed="true"><span class="ta-ic">↖</span>Pointer</button><button type="button" data-tool="trend" aria-pressed="false"><span class="ta-ic">╱</span>Trend line</button><button type="button" data-tool="ray" aria-pressed="false"><span class="ta-ic">↗</span>Ray</button><button type="button" data-tool="hline" aria-pressed="false"><span class="ta-ic">―</span>Horizontal line</button><button type="button" data-tool="vline" aria-pressed="false"><span class="ta-ic">│</span>Vertical line</button><button type="button" data-tool="rect" aria-pressed="false"><span class="ta-ic">▭</span>Rectangle</button><button type="button" data-tool="fib" aria-pressed="false"><span class="ta-ic">≡</span>Fibonacci</button><button type="button" data-tool="measure" aria-pressed="false"><span class="ta-ic">⇕</span>Measure</button><button type="button" data-ta="undo"><span class="ta-ic">↶</span>Undo</button><button type="button" data-ta="clear"><span class="ta-ic">✕</span>Clear all</button></div>
+          <div class="ta-menu" id="taInd" hidden><button type="button" data-ind="ma" aria-pressed="false"><span class="ta-ic">∼</span>Moving average 20</button><button type="button" data-ind="ema" aria-pressed="false"><span class="ta-ic">∼</span>EMA 50</button><button type="button" data-ind="bb" aria-pressed="false"><span class="ta-ic">≋</span>Bollinger Bands</button><button type="button" data-ind="vwap" aria-pressed="false"><span class="ta-ic">⌇</span>VWAP</button><button type="button" data-ind="vol" aria-pressed="false"><span class="ta-ic">▁▃</span>Volume</button><button type="button" data-ind="rsi" aria-pressed="false"><span class="ta-ic">◔</span>RSI 14</button><button type="button" data-ind="macd" aria-pressed="false"><span class="ta-ic">⫶</span>MACD</button></div>
+          <p class="ta-hint" id="taHint" hidden></p>
         </div>
         <canvas id="candleCv" aria-label="Candlestick chart of your currency's exchange rate"></canvas>
       </div>
@@ -6754,6 +6765,7 @@ function drawCandles(){
   const pad=(hi-lo)*0.1;lo-=pad;hi+=pad;
   const Y=v=>top+(hi-v)/(hi-lo)*ph,X=i=>pw-(cs.length-i-0.5)*slot,last=cs[cs.length-1],first=cs[0];
   TA.geo={t0:first.t,tf:candleTf,X0:X(0),slot,pw,top,ph,lo,hi,n:cs.length};
+  {const n2=(TA.draws[taKey()]||[]).length;if(c.dataset.dn!==taKey()+n2){c.dataset.dn=taKey()+n2;taLabels();}}
   const tX=t=>X((t-first.t-candleTf/2)/candleTf);
   /* price grid on the right axis */
   x.lineWidth=1;x.textAlign='left';x.textBaseline='middle';
@@ -6854,7 +6866,15 @@ function drawCandles(){
 /* a point on the chart under the pointer: its time and price */
 function taPoint(e){const g=TA.geo;if(!g)return null;const cv=$('candleCv'),r=cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;if(px<0||px>g.pw||py<g.top||py>g.top+g.ph)return null;
   return {t:g.t0+g.tf/2+(px-g.X0)/g.slot*g.tf,p:g.hi-(py-g.top)/g.ph*(g.hi-g.lo)};}
-function taSetTool(t){TA.tool=TA.tool===t?'':t;TA.pend=null;document.querySelectorAll('#taBar [data-tool]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tool===TA.tool)));$('candleCv').classList.toggle('drawing',!!TA.tool);drawEcon();}
+const TA_NAME={trend:'Trend line',ray:'Ray',hline:'Horizontal line',vline:'Vertical line',rect:'Rectangle',fib:'Fibonacci',measure:'Measure'};
+const TA_HOW={trend:'tap two points',ray:'tap two points; it runs on to the right',hline:'tap a price',vline:'tap a time',rect:'tap two corners',fib:'tap the start, then the end of a move',measure:'tap two points'};
+function taSetTool(t){TA.tool=TA.tool===t?'':t;TA.pend=null;document.querySelectorAll('#taBar [data-tool]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tool===TA.tool)));$('candleCv').classList.toggle('drawing',!!TA.tool);taLabels();drawEcon();}
+function taMenu(id){for(const m of ['taDraw','taInd']){const open=m===id&&$(m).hidden;$(m).hidden=!open;document.querySelector(`#taBar [data-menu="${m}"]`).setAttribute('aria-expanded',String(open));}}
+function taLabels(){
+  const db=$('taDrawBtn');db.querySelector('.ta-l').textContent=TA.tool?TA_NAME[TA.tool]:'Draw';db.setAttribute('aria-pressed',String(!!TA.tool));
+  const k=['ma','ema','bb','vwap','vol','rsi','macd'].filter(q=>TA.ind[q]).length,ib=$('taIndBtn');ib.querySelector('.ta-l').textContent=k?`Indicators · ${k}`:'Indicators';ib.setAttribute('aria-pressed',String(k>0));
+  const n=(TA.draws[taKey()]||[]).length,hn=$('taHint');hn.hidden=!TA.tool;if(TA.tool)hn.textContent=`${TA_NAME[TA.tool]}: ${TA.pend?'now tap the second point':TA_HOW[TA.tool]} on the chart. Tap Draw, then Pointer, to stop.`;
+  document.querySelectorAll('#taDraw [data-ta]').forEach(b=>b.disabled=!n);}
 /* the line chart shows exchange rates, or each nation's food price in its own money */
 function econNow(n){return econView==='food'?foodPrice(n):econMode==='val'?n.val:n.fx;}
 function setEconView(v){
@@ -7580,12 +7600,14 @@ function buildStaticUI(){
    /* drawing: one tap for a horizontal or vertical line, two taps for everything else */
    cv.addEventListener('pointerdown',e=>{if(!TA.tool)return;const pt=taPoint(e);if(!pt)return;e.preventDefault();const key=taKey(),L=TA.draws[key]||(TA.draws[key]=[]);
      if(TA.tool==='hline'||TA.tool==='vline'){L.push({k:TA.tool,a:pt});taSetTool(TA.tool);return;}
-     if(!TA.pend){TA.pend={k:TA.tool,a:pt,b:null};drawEcon();return;}
+     if(!TA.pend){TA.pend={k:TA.tool,a:pt,b:null};taLabels();drawEcon();return;}
      L.push({k:TA.pend.k,a:TA.pend.a,b:pt});if(L.length>60)L.shift();taSetTool(TA.tool);});
    cv.addEventListener('pointermove',e=>{if(!TA.pend)return;const pt=taPoint(e);if(pt){TA.pend.b=pt;drawEcon();}});
-   document.querySelectorAll('#taBar [data-tool]').forEach(b=>b.onclick=()=>taSetTool(b.dataset.tool));
-   document.querySelectorAll('#taBar [data-ta]').forEach(b=>b.onclick=()=>{const L=TA.draws[taKey()]||[];if(b.dataset.ta==='undo')L.pop();else L.length=0;TA.pend=null;drawEcon();});
-   document.querySelectorAll('#taBar [data-ind]').forEach(b=>{b.setAttribute('aria-pressed',String(!!TA.ind[b.dataset.ind]));b.onclick=()=>{const k=b.dataset.ind;if(TA.ind[k])delete TA.ind[k];else TA.ind[k]=1;b.setAttribute('aria-pressed',String(!!TA.ind[k]));try{localStorage.setItem('ltdt-ta-ind',JSON.stringify(TA.ind));}catch(e){}drawEcon();};});
+   document.querySelectorAll('#taBar [data-menu]').forEach(b=>b.onclick=()=>taMenu(b.dataset.menu));
+   document.querySelectorAll('#taBar [data-tool]').forEach(b=>b.onclick=()=>{const t=b.dataset.tool;if(t!==TA.tool)taSetTool(t);taMenu('');});
+   document.querySelectorAll('#taBar [data-ta]').forEach(b=>b.onclick=()=>{const L=TA.draws[taKey()]||[];if(b.dataset.ta==='undo')L.pop();else L.length=0;TA.pend=null;taMenu('');taLabels();drawEcon();});
+   document.querySelectorAll('#taBar [data-ind]').forEach(b=>{b.setAttribute('aria-pressed',String(!!TA.ind[b.dataset.ind]));b.onclick=()=>{const k=b.dataset.ind;if(TA.ind[k])delete TA.ind[k];else TA.ind[k]=1;b.setAttribute('aria-pressed',String(!!TA.ind[k]));try{localStorage.setItem('ltdt-ta-ind',JSON.stringify(TA.ind));}catch(e){}taLabels();drawEcon();};});
+   taLabels();
    window.addEventListener('keydown',e=>{if(e.key==='Escape'&&TA.tool)taSetTool(TA.tool);});}
   setEconView(econView);
   /* phones: the folded market chip opens the full Markets screen instead of spreading a chart over the map */
