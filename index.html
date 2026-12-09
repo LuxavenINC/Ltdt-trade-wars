@@ -564,6 +564,13 @@ body.home #econ{display:none}
 .cd-px small{font:500 10.5px var(--f-ui);color:var(--muted)}
 #candleCv{width:100%;height:150px;display:block;touch-action:none;cursor:crosshair}
 .ohlc{display:flex;flex-wrap:wrap;gap:2px 9px;font:500 11px var(--f-num);color:var(--muted)}
+.ta-bar{display:flex;flex-direction:column;gap:4px}
+.ta-row{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none}.ta-row::-webkit-scrollbar{display:none}
+.ta-row button{flex:none;min-width:30px;min-height:30px;padding:3px 8px;background:var(--panel-2);border:1px solid var(--rule-hi);border-radius:3px;color:var(--paper);font:600 12px var(--f-ui);cursor:pointer;line-height:1}
+.ta-row button:hover{border-color:var(--holo)}
+.ta-row button[aria-pressed="true"]{background:rgba(94,227,242,.16);border-color:var(--holo);color:#bff6fc}
+@media (max-width:760px){.ta-row button{min-height:36px;min-width:36px}}
+#candleCv.drawing{cursor:crosshair;touch-action:none}
 .ohlc b{font-weight:500;color:var(--paper)}
 .ohlc .up{color:var(--good)}.ohlc .dn{color:var(--bad)}
 .fxline{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
@@ -1081,8 +1088,11 @@ em.hos{font-style:normal;font-weight:600}em.hos.h0{color:var(--good)}em.hos.h1{c
       <div id="candleBox" hidden>
         <div class="cd-bar"><span class="cd-px" id="cdPx"></span><div class="seg mini" id="cdTf" role="group" aria-label="Candle size"><button type="button" data-tf="1" aria-pressed="false">1s</button><button type="button" data-tf="5" aria-pressed="false">5s</button><button type="button" data-tf="15" aria-pressed="true">15s</button><button type="button" data-tf="60" aria-pressed="false">1m</button><button type="button" data-tf="300" aria-pressed="false">5m</button><button type="button" data-tf="900" aria-pressed="false">15m</button><button type="button" data-tf="3600" aria-pressed="false">1h</button><button type="button" data-tf="14400" aria-pressed="false">4h</button><button type="button" data-tf="86400" aria-pressed="false">1D</button></div></div>
         <div class="cd-co" id="coPickRow" hidden><select id="coPick" aria-label="Company to chart"></select></div>
+        <div class="ta-bar" id="taBar">
+          <div class="ta-row" role="group" aria-label="Drawing tools"><button type="button" data-tool="trend" aria-pressed="false" title="Trend line: tap two points">╱</button><button type="button" data-tool="ray" aria-pressed="false" title="Ray: tap two points; the line runs on to the right">↗</button><button type="button" data-tool="hline" aria-pressed="false" title="Horizontal line: tap a price">―</button><button type="button" data-tool="vline" aria-pressed="false" title="Vertical line: tap a time">│</button><button type="button" data-tool="rect" aria-pressed="false" title="Rectangle: tap two corners">▭</button><button type="button" data-tool="fib" aria-pressed="false" title="Fibonacci retracement: tap the start, then the end of a move">Fib</button><button type="button" data-tool="measure" aria-pressed="false" title="Measure: tap two points for the change and the number of bars">⇕</button><button type="button" data-ta="undo" title="Undo the last drawing">↶</button><button type="button" data-ta="clear" title="Clear every drawing on this chart">✕</button></div>
+          <div class="ta-row" role="group" aria-label="Indicators"><button type="button" data-ind="ma" aria-pressed="false" title="Simple moving average, 20 bars">MA</button><button type="button" data-ind="ema" aria-pressed="false" title="Exponential moving average, 50 bars">EMA</button><button type="button" data-ind="bb" aria-pressed="false" title="Bollinger Bands, 20 bars, 2 deviations">BB</button><button type="button" data-ind="vwap" aria-pressed="false" title="Volume-weighted average price">VWAP</button><button type="button" data-ind="vol" aria-pressed="false" title="Volume bars">Vol</button><button type="button" data-ind="rsi" aria-pressed="false" title="Relative strength index, 14 bars">RSI</button><button type="button" data-ind="macd" aria-pressed="false" title="MACD 12, 26, 9">MACD</button><button type="button" data-ind="of" aria-pressed="false" title="Order flow: buy minus sell volume (delta), cumulative delta (CVD) and the volume profile with its point of control">Order flow</button><button type="button" data-ind="smc" aria-pressed="false" title="Smart money concepts: break of structure (BOS), change of character (CHoCH), order blocks, fair value gaps, premium and discount">SMC</button></div>
+        </div>
         <canvas id="candleCv" aria-label="Candlestick chart of your currency's exchange rate"></canvas>
-        <div class="ohlc" id="ohlc"></div>
       </div>
     </div>
     <button type="button" id="zNorth" class="zb compass" aria-label="Turn the view to face north" title="Tap to face north" hidden><svg viewBox="0 0 20 20" id="zNorthSvg"><path d="M10 2.2l3.1 7.8H6.9z" fill="#ff6b5e" stroke="none"/><path d="M10 17.8l-3.1-7.8h6.2z" fill="currentColor" stroke="none" opacity=".7"/></svg></button>
@@ -6639,7 +6649,7 @@ function render3D(rdt,realDt){
 let HIST={t:[],v:[],f:[],p:[]},histT=-99,econMode='fx',econAcc=0,econTop=10,econHover=-1;
 function fxv(v){return !(v>0)?'–':v>=1000?fmt(v):v.toFixed(2);}
 function econShown(){const alive=G.nations.filter(n=>n.alive).sort((a,b)=>econMode==='val'?b.val-a.val:b.fx-a.fx),show=alive.slice(0,econTop),P=me();if(P&&P.alive&&!show.includes(P))show.push(P);return {alive,show};}
-function resetHist(){CNDC={};HIST={t:[],v:G?G.nations.map(()=>[]):[],f:G?G.nations.map(()=>[]):[],p:G?G.nations.map(()=>[]):[],gm:[],c:[],r:{food:[],wood:[],stone:[],oil:[]}};histT=-99;CND={base:[],min:[],cur:null,eps:0,lastT:-1};CNDG={base:[],cur:null,eps:0,lastT:-1};candleHover=-1;}
+function resetHist(){CNDC={};TA.draws={};TA.pend=null;HIST={t:[],v:G?G.nations.map(()=>[]):[],f:G?G.nations.map(()=>[]):[],p:G?G.nations.map(()=>[]):[],gm:[],c:[],r:{food:[],wood:[],stone:[],oil:[]}};histT=-99;CND={base:[],min:[],cur:null,eps:0,lastT:-1};CNDG={base:[],cur:null,eps:0,lastT:-1};candleHover=-1;}
 /* ---------- Candlestick chart of your own currency ----------
    one base candle per game second from your real exchange rate: open = last close, close = the rate now.
    Highs and lows also catch small market-noise prints around the real rate, so the wicks look like a live market. */
@@ -6651,11 +6661,14 @@ function sampleStore(S,v){
   if(G.time===S.lastT)return;S.lastT=G.time;
   const sec=Math.floor(G.time+1e-9);
   S.eps=S.eps*0.85+(Math.random()-0.5)*0.003;const pr=v*(1+S.eps);
+  /* volume follows how much the price moves (tick volume); delta is the buying minus the selling */
+  const lp=S.lp||pr,mvv=Math.abs(pr-lp)/Math.max(1e-12,lp),dv=mvv*2e4+0.3+Math.random()*0.5,dd=(pr>lp?1:pr<lp?-1:Math.random()-0.5)*dv*(0.35+0.65*Math.random());S.lp=pr;
   let c=S.cur;
   if(!c||c.t!==sec){if(c){const mB=S.maxB||21600,mM=S.maxM||20160;S.base.push(c);if(S.base.length>mB)S.base.splice(0,S.base.length-mB);
       const mk=Math.floor(c.t/60)*60,M=S.min||(S.min=[]);let m=M[M.length-1];
-      if(!m||m.t!==mk){M.push({t:mk,o:c.o,h:c.h,l:c.l,c:c.c});if(M.length>mM)M.splice(0,M.length-mM);}else{if(c.h>m.h)m.h=c.h;if(c.l<m.l)m.l=c.l;m.c=c.c;}}
-    const o=c?c.c:v;c=S.cur={t:sec,o,h:Math.max(o,v),l:Math.min(o,v),c:v};}
+      if(!m||m.t!==mk){M.push({t:mk,o:c.o,h:c.h,l:c.l,c:c.c,v:c.v||0,d:c.d||0});if(M.length>mM)M.splice(0,M.length-mM);}else{if(c.h>m.h)m.h=c.h;if(c.l<m.l)m.l=c.l;m.c=c.c;m.v=(m.v||0)+(c.v||0);m.d=(m.d||0)+(c.d||0);}}
+    const o=c?c.c:v;c=S.cur={t:sec,o,h:Math.max(o,v),l:Math.min(o,v),c:v,v:0,d:0};}
+  c.v=(c.v||0)+dv;c.d=(c.d||0)+dd;
   c.c=v;if(v>c.h)c.h=v;if(v<c.l)c.l=v;if(pr>c.h)c.h=pr;if(pr<c.l)c.l=pr;
 }
 function sampleCandles(){
@@ -6674,8 +6687,8 @@ function candleSeries(tf,n,S){
   const B=tf>=60&&S.min&&S.min.length?S.min:S.base,out=[],len=B.length+(S.cur?1:0);
   for(let i=len-1;i>=0;i--){
     const b=i===B.length?S.cur:B[i],k=Math.floor(b.t/tf)*tf;let c=out[out.length-1];
-    if(!c||c.t!==k){if(out.length>=n)break;c={t:k,o:b.o,h:b.h,l:b.l,c:b.c};out.push(c);}
-    else{c.o=b.o;if(b.h>c.h)c.h=b.h;if(b.l<c.l)c.l=b.l;}
+    if(!c||c.t!==k){if(out.length>=n)break;c={t:k,o:b.o,h:b.h,l:b.l,c:b.c,v:b.v||0,d:b.d||0};out.push(c);}
+    else{c.o=b.o;if(b.h>c.h)c.h=b.h;if(b.l<c.l)c.l=b.l;c.v+=b.v||0;c.d+=b.d||0;}
   }
   return out.reverse();
 }
@@ -6686,47 +6699,162 @@ function syncCoPick(){
   if(sel.dataset.k!==key){sel.dataset.k=key;sel.innerHTML=list.map(c=>`<option value="${c.id}">${esc(coTicker(c))} · ${esc(c.nm)} · ${esc(G.nations[c.o].name)}${c.o===ME?' (yours)':''}</option>`).join('');}
   const c=coChartCo();if(c&&document.activeElement!==sel&&+sel.value!==c.id)sel.value=String(c.id);
 }
+/* ---------- Chart tools (TradingView style): drawings, indicators, order flow and smart money concepts ----------
+   Drawings are pinned to a time and a price, so they stay put when you change the timeframe. Indicators are worked out
+   from the candles, with extra bars before the visible ones so averages start warmed up. */
+const TA_IND=['ma','ema','bb','vwap','vol','rsi','macd','of','smc'];
+let TA={tool:'',pend:null,ind:{},draws:{},geo:null};
+try{const v=JSON.parse(localStorage.getItem('ltdt-ta-ind')||'{}');for(const k of TA_IND)if(v[k])TA.ind[k]=1;}catch(e){}
+function taKey(){if(econView==='co'){const c=coChartCo();return 'co'+(c?c.id:-1);}return econView;}
+function taSma(a,n){const o=new Array(a.length).fill(NaN);let s=0;for(let i=0;i<a.length;i++){s+=a[i];if(i>=n)s-=a[i-n];if(i>=n-1)o[i]=s/n;}return o;}
+function taEma(a,n){const o=new Array(a.length).fill(NaN),k=2/(n+1);let e=NaN;for(let i=0;i<a.length;i++){const v=a[i];if(!isFinite(v))continue;e=isNaN(e)?v:e+(v-e)*k;o[i]=e;}return o;}
+function taRsi(a,n){const o=new Array(a.length).fill(NaN);let g=0,l=0;for(let i=1;i<a.length;i++){const d=a[i]-a[i-1],up=Math.max(0,d),dn=Math.max(0,-d);
+  if(i<=n){g+=up/n;l+=dn/n;if(i===n)o[i]=l===0?100:100-100/(1+g/l);}else{g=(g*(n-1)+up)/n;l=(l*(n-1)+dn)/n;o[i]=l===0?100:100-100/(1+g/l);}}return o;}
+/* smart money concepts: swing points (2 bars each side), breaks of structure (BOS) with the trend and changes of character (CHoCH)
+   against it, the order block (last opposite candle) behind each break, and fair value gaps (3-candle imbalances) until filled */
+function taSmc(cs){
+  const L=2,br=[],ob=[],fv=[];let sh=null,sl=null,tr=0;
+  for(let i=0;i<cs.length;i++){
+    const j=i-L;if(j>=L){let isH=true,isL=true;for(let q=j-L;q<=j+L;q++){if(q===j)continue;if(cs[q].h>=cs[j].h)isH=false;if(cs[q].l<=cs[j].l)isL=false;}if(isH)sh={i:j,p:cs[j].h,x:0};if(isL)sl={i:j,p:cs[j].l,x:0};}
+    const k=cs[i];
+    if(sh&&!sh.x&&k.c>sh.p){sh.x=1;br.push({a:sh.i,b:i,p:sh.p,dir:1,t:tr===-1?'CHoCH':'BOS'});tr=1;
+      for(let q=i-1;q>=Math.max(0,(sl?sl.i:sh.i)-1);q--)if(cs[q].c<cs[q].o){ob.push({i:q,top:cs[q].h,bot:cs[q].l,dir:1,end:-1});break;}}
+    if(sl&&!sl.x&&k.c<sl.p){sl.x=1;br.push({a:sl.i,b:i,p:sl.p,dir:-1,t:tr===1?'CHoCH':'BOS'});tr=-1;
+      for(let q=i-1;q>=Math.max(0,(sh?sh.i:sl.i)-1);q--)if(cs[q].c>cs[q].o){ob.push({i:q,top:cs[q].h,bot:cs[q].l,dir:-1,end:-1});break;}}
+    if(i>=2){if(k.l>cs[i-2].h)fv.push({i:i-1,top:k.l,bot:cs[i-2].h,dir:1,end:-1});else if(k.h<cs[i-2].l)fv.push({i:i-1,top:cs[i-2].l,bot:k.h,dir:-1,end:-1});}
+    for(const z of ob)if(z.end<0&&i>z.i+1&&(z.dir>0?k.l<z.bot:k.h>z.top))z.end=i;
+    for(const z of fv)if(z.end<0&&i>z.i+1&&(z.dir>0?k.l<=z.bot:k.h>=z.top))z.end=i;
+  }
+  return {br,ob:ob.slice(-6),fv:fv.filter(z=>z.end<0).slice(-6).concat(fv.filter(z=>z.end>=0).slice(-3))};
+}
 function drawCandles(){
-  const c=$('candleCv'),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
+  const c=$('candleCv');
+  /* RSI, MACD and order flow get their own panes: the chart grows taller to make room, so the price pane keeps its size */
+  {const nsub=(TA.ind.rsi?1:0)+(TA.ind.macd?1:0)+(TA.ind.of?1:0),sh=$('mkSheet'),key=nsub+'|'+innerWidth+'x'+innerHeight+'|'+(c.closest('.mk-slot')?1:0)+'|'+(sh.classList.contains('mk-docked')?1:0)+'|'+sh.style.getPropertyValue('--mkH');
+   if(c.dataset.hk!==key){c.style.height='';const bh=c.clientHeight;if(bh>0){c.dataset.hk=key;const ex=Math.max(44,Math.round(bh*0.3));c.dataset.sx=nsub?ex:0;if(nsub)c.style.height=(bh+nsub*ex)+'px';}}}
+  const w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
   if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);}
   const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);
-  const P=me(),gold=econView==='gold',coc=econView==='co'?coChartCo():null,cur=P?P.cur:'',AX=50,BT=16,top=5,pw=w-AX,ph=h-BT-top,slot=7,n=Math.max(8,Math.floor(pw/slot));
-  const cs=candleSeries(candleTf,n),tfl={1:'1s',5:'5s',15:'15s',60:'1m',300:'5m',900:'15m',3600:'1h',14400:'4h',86400:'1D'}[candleTf];
-  x.font=`500 9.5px ${FN}`;
-  if(cs.length<(candleTf>=60?1:2)){x.fillStyle=TK.muted;x.textAlign='center';x.textBaseline='middle';x.fillText(G.phase==='play'?'Collecting market data…':'Markets open when the war begins',w/2,h/2);$('cdPx').textContent=coc?`${coTicker(coc)} ${cpx(coPx(coc))} WC`:P?(gold?`Gold 1 oz ${cpx(goldPrice(P))} ${cur}`:`${cur} ${cpx(P.fx)}`):'';$('ohlc').textContent='';return;}
+  const P=me(),gold=econView==='gold',coc=econView==='co'?coChartCo():null,cur=P?P.cur:'',AX=50,BT=16,top=5,pw=w-AX,slot=7,n=Math.max(8,Math.floor(pw/slot));
+  const tfl={1:'1s',5:'5s',15:'15s',60:'1m',300:'5m',900:'15m',3600:'1h',14400:'4h',86400:'1D'}[candleTf],I=TA.ind;
+  const allC=candleSeries(candleTf,n+80),cs=allC.slice(-n),off=allC.length-cs.length;
+  x.font=`500 9.5px ${FN}`;TA.geo=null;
+  if(cs.length<(candleTf>=60?1:2)){x.fillStyle=TK.muted;x.textAlign='center';x.textBaseline='middle';x.fillText(G.phase==='play'?'Collecting market data…':'Markets open when the war begins',w/2,h/2);$('cdPx').textContent=coc?`${coTicker(coc)} ${cpx(coPx(coc))} WC`:P?(gold?`Gold 1 oz ${cpx(goldPrice(P))} ${cur}`:`${cur} ${cpx(P.fx)}`):'';return;}
+  /* panes: the price chart, then RSI, MACD and order flow underneath when they are on */
+  const subs=[];if(I.rsi)subs.push('rsi');if(I.macd)subs.push('macd');if(I.of)subs.push('of');
+  const ph0=h-BT-top,subH=subs.length?Math.max(30,+c.dataset.sx||Math.floor(ph0*0.2)):0,ph=Math.max(40,ph0-subs.length*subH);
+  const closes=allC.map(k=>k.c);
+  const ma=I.ma?taSma(closes,20):null,ema=I.ema?taEma(closes,50):null;
+  let bbU=null,bbL=null,bbM=null;if(I.bb){bbM=taSma(closes,20);bbU=[];bbL=[];for(let i=0;i<closes.length;i++){if(isNaN(bbM[i])){bbU.push(NaN);bbL.push(NaN);continue;}let v=0;for(let q=i-19;q<=i;q++)v+=(closes[q]-bbM[i])**2;const sd=Math.sqrt(v/20);bbU.push(bbM[i]+2*sd);bbL.push(bbM[i]-2*sd);}}
+  let vwap=null;if(I.vwap){vwap=[];let pv=0,vv=0;for(const k of cs){const vol=Math.max(1e-6,k.v||1);pv+=(k.h+k.l+k.c)/3*vol;vv+=vol;vwap.push(pv/vv);}}
   let lo=Infinity,hi=-Infinity;for(const k of cs){if(k.l<lo)lo=k.l;if(k.h>hi)hi=k.h;}
+  const inc=v=>{if(isFinite(v)){if(v<lo)lo=v;if(v>hi)hi=v;}};
+  for(let i=off;i<allC.length;i++){if(ma)inc(ma[i]);if(ema)inc(ema[i]);if(bbU){inc(bbU[i]);inc(bbL[i]);}}if(vwap)vwap.forEach(inc);
   if(hi-lo<hi*0.004){const m=(hi+lo)/2;hi=m*1.002;lo=m*0.998;}
   const pad=(hi-lo)*0.1;lo-=pad;hi+=pad;
   const Y=v=>top+(hi-v)/(hi-lo)*ph,X=i=>pw-(cs.length-i-0.5)*slot,last=cs[cs.length-1],first=cs[0];
+  TA.geo={t0:first.t,tf:candleTf,X0:X(0),slot,pw,top,ph,lo,hi,n:cs.length};
+  const tX=t=>X((t-first.t-candleTf/2)/candleTf);
   /* price grid on the right axis */
   x.lineWidth=1;x.textAlign='left';x.textBaseline='middle';
   for(let k=0;k<=4;k++){const v=lo+(hi-lo)*(k+0.5)/5,y=Math.round(Y(v))+0.5;x.strokeStyle='rgba(94,227,242,.08)';x.beginPath();x.moveTo(0,y);x.lineTo(pw,y);x.stroke();x.fillStyle=TK.muted;x.fillText(cpx(v),pw+6,y);}
   /* time grid along the bottom */
   const every=Math.max(1,Math.ceil(52/slot));x.textAlign='center';x.textBaseline='bottom';
-  cs.forEach((k,i)=>{if(Math.round(k.t/candleTf)%every)return;const px=Math.round(X(i))+0.5;x.strokeStyle='rgba(94,227,242,.06)';x.beginPath();x.moveTo(px,top);x.lineTo(px,top+ph);x.stroke();if(px>16&&px<pw-16){x.fillStyle=TK.muted;x.fillText(clockT(k.t),px,h-1);}});
-  x.strokeStyle='rgba(94,227,242,.18)';x.beginPath();x.moveTo(pw+0.5,top);x.lineTo(pw+0.5,top+ph);x.moveTo(0,top+ph+0.5);x.lineTo(pw,top+ph+0.5);x.stroke();
+  cs.forEach((k,i)=>{if(Math.round(k.t/candleTf)%every)return;const px=Math.round(X(i))+0.5;x.strokeStyle='rgba(94,227,242,.06)';x.beginPath();x.moveTo(px,top);x.lineTo(px,h-BT);x.stroke();if(px>16&&px<pw-16){x.fillStyle=TK.muted;x.fillText(clockT(k.t),px,h-1);}});
+  x.strokeStyle='rgba(94,227,242,.18)';x.beginPath();x.moveTo(pw+0.5,top);x.lineTo(pw+0.5,h-BT);x.moveTo(0,top+ph+0.5);x.lineTo(pw,top+ph+0.5);x.stroke();
+  x.save();x.beginPath();x.rect(0,top,pw,ph);x.clip();
+  /* smart money concepts: premium and discount, order blocks, fair value gaps, structure breaks */
+  let smc=null;if(I.smc){smc=taSmc(cs);
+    const rh=Math.max(...cs.map(k=>k.h)),rl=Math.min(...cs.map(k=>k.l)),eq=(rh+rl)/2;
+    x.fillStyle='rgba(255,107,107,.05)';x.fillRect(0,Y(rh),pw,Y(eq)-Y(rh));x.fillStyle='rgba(76,214,143,.05)';x.fillRect(0,Y(eq),pw,Y(rl)-Y(eq));
+    x.strokeStyle='rgba(234,240,246,.25)';x.setLineDash([2,4]);x.beginPath();x.moveTo(0,Math.round(Y(eq))+0.5);x.lineTo(pw,Math.round(Y(eq))+0.5);x.stroke();x.setLineDash([]);
+    x.font=`600 8.5px ${FN}`;x.textAlign='left';x.textBaseline='top';x.fillStyle='rgba(255,140,140,.75)';x.fillText('Premium',3,Y(rh)+2);x.textBaseline='bottom';x.fillStyle='rgba(110,224,160,.75)';x.fillText('Discount',3,Y(rl)-2);
+    for(const z of smc.ob){const x0=X(z.i)-slot/2,x1=z.end>=0?X(z.end)+slot/2:pw;x.fillStyle=z.dir>0?'rgba(76,214,143,.16)':'rgba(255,107,107,.16)';x.fillRect(x0,Y(z.top),x1-x0,Math.max(1,Y(z.bot)-Y(z.top)));
+      x.strokeStyle=z.dir>0?'rgba(76,214,143,.55)':'rgba(255,107,107,.55)';x.strokeRect(x0+0.5,Math.round(Y(z.top))+0.5,x1-x0-1,Math.max(1,Math.round(Y(z.bot)-Y(z.top))));
+      x.fillStyle=z.dir>0?'#6ee0a0':'#ff8c8c';x.textBaseline='top';x.fillText(z.dir>0?'Bull OB':'Bear OB',x0+2,Y(z.top)+1);}
+    for(const z of smc.fv){const x0=X(z.i)-slot/2,x1=z.end>=0?X(z.end)+slot/2:pw;x.fillStyle=z.dir>0?'rgba(94,227,242,.13)':'rgba(242,182,50,.13)';x.fillRect(x0,Y(z.top),x1-x0,Math.max(1,Y(z.bot)-Y(z.top)));
+      x.fillStyle=z.dir>0?'#8fe9f4':'#f2c25a';x.textBaseline='middle';x.fillText('FVG',x0+2,(Y(z.top)+Y(z.bot))/2);}
+    for(const b of smc.br){const xa=X(b.a),xb=X(b.b),y=Math.round(Y(b.p))+0.5;x.strokeStyle=b.dir>0?'#4cd68f':'#ff6b6b';x.setLineDash(b.t==='CHoCH'?[4,3]:[]);x.beginPath();x.moveTo(xa,y);x.lineTo(xb,y);x.stroke();x.setLineDash([]);
+      x.fillStyle=b.dir>0?'#6ee0a0':'#ff8c8c';x.textAlign='center';x.textBaseline=b.dir>0?'bottom':'top';x.fillText(b.t,(xa+xb)/2,b.dir>0?y-1:y+1);x.textAlign='left';}
+    x.font=`500 9.5px ${FN}`;}
+  /* order flow: the volume profile, with its point of control (the busiest price) */
+  if(I.of){const B=28,bins=new Array(B).fill(0);for(const k of cs){const v=k.v||0;if(!(v>0))continue;const b0=clamp(Math.floor((k.l-lo)/(hi-lo)*B),0,B-1),b1=clamp(Math.floor((k.h-lo)/(hi-lo)*B),0,B-1);for(let b=b0;b<=b1;b++)bins[b]+=v/(b1-b0+1);}
+    const mx=Math.max(...bins);if(mx>0){let poc=0;for(let b=0;b<B;b++)if(bins[b]>bins[poc])poc=b;const bh=ph/B;
+      for(let b=0;b<B;b++){const bw=bins[b]/mx*pw*0.22,y=top+ph-(b+1)*bh;x.fillStyle=b===poc?'rgba(242,182,50,.35)':'rgba(94,227,242,.13)';x.fillRect(pw-bw,y+0.5,bw,Math.max(1,bh-1));}
+      const py=Math.round(top+ph-(poc+0.5)*bh)+0.5;x.strokeStyle='rgba(242,182,50,.6)';x.setLineDash([6,3]);x.beginPath();x.moveTo(0,py);x.lineTo(pw,py);x.stroke();x.setLineDash([]);x.fillStyle='#f2c25a';x.font=`600 8.5px ${FN}`;x.textAlign='left';x.textBaseline='bottom';x.fillText('POC',3,py-1);x.font=`500 9.5px ${FN}`;}}
+  /* volume bars along the bottom of the price chart */
+  if(I.vol){const mv=Math.max(1e-9,...cs.map(k=>k.v||0)),vh=ph*0.18;cs.forEach((k,i)=>{const bh=(k.v||0)/mv*vh;x.fillStyle=k.c>=k.o?'rgba(76,214,143,.28)':'rgba(255,107,107,.28)';x.fillRect(Math.round(X(i))-2.5,top+ph-bh,5,bh);});}
   /* candles */
   cs.forEach((k,i)=>{
     const up=k.c>=k.o,col=up?TK.good:TK.bad,cx=Math.round(X(i))+0.5,yo=Y(k.o),yc=Y(k.c);
     x.strokeStyle=col;x.fillStyle=col;x.beginPath();x.moveTo(cx,Math.round(Y(k.h)));x.lineTo(cx,Math.round(Y(k.l)));x.stroke();
     const by=Math.min(yo,yc),bh=Math.max(1,Math.abs(yc-yo));x.fillRect(cx-2.5,by,5,bh);
   });
+  /* overlays: moving averages, Bollinger Bands, VWAP */
+  const line=(arr,o2,col,dash)=>{x.beginPath();let pen=false;for(let i=0;i<cs.length;i++){const v=arr[i+o2];if(!isFinite(v)){pen=false;continue;}const px=X(i),py=Y(v);if(!pen){x.moveTo(px,py);pen=true;}else x.lineTo(px,py);}x.strokeStyle=col;x.lineWidth=1.4;x.setLineDash(dash||[]);x.stroke();x.setLineDash([]);x.lineWidth=1;};
+  if(bbU){x.beginPath();let st=false;for(let i=0;i<cs.length;i++){const v=bbU[i+off];if(!isFinite(v))continue;if(!st){x.moveTo(X(i),Y(v));st=true;}else x.lineTo(X(i),Y(v));}for(let i=cs.length-1;i>=0;i--){const v=bbL[i+off];if(isFinite(v))x.lineTo(X(i),Y(v));}x.closePath();x.fillStyle='rgba(155,135,245,.08)';x.fill();
+    line(bbU,off,'rgba(155,135,245,.8)');line(bbL,off,'rgba(155,135,245,.8)');line(bbM,off,'rgba(155,135,245,.5)',[3,3]);}
+  if(ma)line(ma,off,'#f2b632');if(ema)line(ema,off,'#5ee3f2');if(vwap)line(vwap,0,'#e879f9',[5,3]);
+  /* your drawings */
+  const draws=TA.draws[taKey()]||[],list=TA.pend&&TA.pend.b?draws.concat([TA.pend]):draws;
+  for(const d of list){const ax=tX(d.a.t),ay=Y(d.a.p),bx=d.b?tX(d.b.t):ax,by=d.b?Y(d.b.p):ay;x.strokeStyle='#f2c25a';x.fillStyle='#f2c25a';x.lineWidth=1.4;
+    if(d.k==='trend'){x.beginPath();x.moveTo(ax,ay);x.lineTo(bx,by);x.stroke();}
+    else if(d.k==='ray'){const dx=bx-ax,dy=by-ay,tt=dx>0?(pw-ax)/dx:dx<0?-ax/dx:0;x.beginPath();x.moveTo(ax,ay);x.lineTo(dx?ax+dx*Math.max(1,tt):bx,dx?ay+dy*Math.max(1,tt):by);x.stroke();}
+    else if(d.k==='hline'){x.beginPath();x.moveTo(0,Math.round(ay)+0.5);x.lineTo(pw,Math.round(ay)+0.5);x.stroke();}
+    else if(d.k==='vline'){x.beginPath();x.moveTo(Math.round(ax)+0.5,top);x.lineTo(Math.round(ax)+0.5,top+ph);x.stroke();}
+    else if(d.k==='rect'){x.fillStyle='rgba(242,194,90,.12)';x.fillRect(Math.min(ax,bx),Math.min(ay,by),Math.abs(bx-ax),Math.abs(by-ay));x.strokeRect(Math.min(ax,bx),Math.min(ay,by),Math.abs(bx-ax),Math.abs(by-ay));}
+    else if(d.k==='fib'){const lv=[0,0.236,0.382,0.5,0.618,0.786,1],x0=Math.min(ax,bx);x.font=`500 8.5px ${FN}`;x.textAlign='left';x.textBaseline='bottom';
+      for(const L of lv){const pv=d.b.p+(d.a.p-d.b.p)*L,yy=Math.round(Y(pv))+0.5;x.strokeStyle=L===0.618||L===0.5?'rgba(242,194,90,.95)':'rgba(242,194,90,.55)';x.beginPath();x.moveTo(x0,yy);x.lineTo(pw,yy);x.stroke();x.fillStyle='#f2c25a';x.fillText(`${L} (${cpx(pv)})`,x0+2,yy-1);}
+      x.strokeStyle='rgba(242,194,90,.35)';x.setLineDash([3,3]);x.beginPath();x.moveTo(ax,ay);x.lineTo(bx,by);x.stroke();x.setLineDash([]);x.font=`500 9.5px ${FN}`;}
+    else if(d.k==='measure'){const up=d.b.p>=d.a.p,pc=(d.b.p-d.a.p)/d.a.p*100,bars=Math.round((d.b.t-d.a.t)/candleTf);x.fillStyle=up?'rgba(76,214,143,.15)':'rgba(255,107,107,.15)';x.fillRect(Math.min(ax,bx),Math.min(ay,by),Math.abs(bx-ax),Math.abs(by-ay));
+      x.strokeStyle=up?'#4cd68f':'#ff6b6b';x.beginPath();x.moveTo(ax,ay);x.lineTo(bx,by);x.stroke();const tx=`${pc>=0?'+':'−'}${Math.abs(pc).toFixed(2)}% · ${Math.abs(bars)} bars`;x.font=`600 9.5px ${FN}`;const tw=x.measureText(tx).width+8,lx=clamp((ax+bx)/2-tw/2,0,pw-tw),ly=Math.min(ay,by)-16;
+      x.fillStyle='#1b222b';x.fillRect(lx,Math.max(top,ly),tw,14);x.fillStyle=up?'#6ee0a0':'#ff8c8c';x.textAlign='left';x.textBaseline='middle';x.fillText(tx,lx+4,Math.max(top,ly)+7);x.font=`500 9.5px ${FN}`;}
+    x.lineWidth=1;}
+  if(TA.pend&&!TA.pend.b){const ax=tX(TA.pend.a.t),ay=Y(TA.pend.a.p);x.fillStyle='#f2c25a';x.beginPath();x.arc(ax,ay,3,0,Math.PI*2);x.fill();}
+  x.restore();
+  /* price tags for horizontal lines */
+  for(const d of draws)if(d.k==='hline'){const y=Math.round(Y(d.a.p))+0.5;if(y<top||y>top+ph)continue;x.fillStyle='#f2c25a';x.fillRect(pw+1,y-7,AX-1,14);x.fillStyle='#05080c';x.textAlign='left';x.textBaseline='middle';x.font=`600 9.5px ${FN}`;x.fillText(cpx(d.a.p),pw+5,y);x.font=`500 9.5px ${FN}`;}
   /* last price line and tag */
   const now=coc?coPx(coc):P&&P.alive?(gold?goldPrice(P):P.fx):last.c,lup=last.c>=last.o,ly=Math.round(Y(now))+0.5,lc=lup?TK.good:TK.bad;
   x.strokeStyle=lc;x.globalAlpha=0.7;x.setLineDash([3,3]);x.beginPath();x.moveTo(0,ly);x.lineTo(pw,ly);x.stroke();x.setLineDash([]);x.globalAlpha=1;
   x.fillStyle=lc;x.fillRect(pw+1,ly-7,AX-1,14);x.fillStyle=TK.void||'#05080c';x.textAlign='left';x.textBaseline='middle';x.font=`600 9.5px ${FN}`;x.fillText(cpx(now),pw+5,ly);x.font=`500 9.5px ${FN}`;
-  /* crosshair */
+  /* the panes underneath */
+  let sy=top+ph;
+  for(const sp of subs){const y0=sy+2,y1=sy+subH-2,H2=y1-y0;x.strokeStyle='rgba(94,227,242,.18)';x.beginPath();x.moveTo(0,sy+subH+0.5);x.lineTo(pw,sy+subH+0.5);x.stroke();
+    x.font=`600 8.5px ${FN}`;x.textAlign='left';x.textBaseline='top';x.fillStyle=TK.muted;
+    if(sp==='rsi'){const r=taRsi(closes,14),YY=v=>y0+(100-v)/100*H2;x.fillStyle='rgba(155,135,245,.07)';x.fillRect(0,YY(70),pw,YY(30)-YY(70));
+      x.strokeStyle='rgba(234,240,246,.2)';x.setLineDash([2,3]);for(const v of [70,30]){x.beginPath();x.moveTo(0,Math.round(YY(v))+0.5);x.lineTo(pw,Math.round(YY(v))+0.5);x.stroke();}x.setLineDash([]);
+      x.beginPath();let pen=false;for(let i=0;i<cs.length;i++){const v=r[i+off];if(!isFinite(v)){pen=false;continue;}if(!pen){x.moveTo(X(i),YY(v));pen=true;}else x.lineTo(X(i),YY(v));}x.strokeStyle='#9b87f5';x.lineWidth=1.3;x.stroke();x.lineWidth=1;
+      const lv=r[r.length-1];x.fillStyle=TK.muted;x.fillText(`RSI 14${isFinite(lv)?' · '+lv.toFixed(1):''}`,3,y0);x.textBaseline='middle';x.fillText('70',pw+6,YY(70));x.fillText('30',pw+6,YY(30));}
+    else if(sp==='macd'){const e1=taEma(closes,12),e2=taEma(closes,26),m=e1.map((v,i)=>v-e2[i]),sg=taEma(m,9),hs=m.map((v,i)=>v-sg[i]);let a=1e-12;for(let i=off;i<m.length;i++){a=Math.max(a,Math.abs(m[i]),Math.abs(sg[i]),Math.abs(hs[i]));}
+      const YY=v=>y0+H2/2-v/a*H2/2;x.strokeStyle='rgba(234,240,246,.15)';x.beginPath();x.moveTo(0,Math.round(YY(0))+0.5);x.lineTo(pw,Math.round(YY(0))+0.5);x.stroke();
+      for(let i=0;i<cs.length;i++){const v=hs[i+off];if(!isFinite(v))continue;x.fillStyle=v>=0?'rgba(76,214,143,.55)':'rgba(255,107,107,.55)';const yb=YY(0),yv=YY(v);x.fillRect(X(i)-2,Math.min(yb,yv),4,Math.max(1,Math.abs(yv-yb)));}
+      const l2=(arr,col)=>{x.beginPath();for(let i=0;i<cs.length;i++){const v=arr[i+off],px=X(i),py=YY(v);if(i)x.lineTo(px,py);else x.moveTo(px,py);}x.strokeStyle=col;x.lineWidth=1.2;x.stroke();x.lineWidth=1;};l2(m,'#5ee3f2');l2(sg,'#f2b632');
+      x.fillStyle=TK.muted;x.fillText('MACD 12 26 9',3,y0);}
+    else if(sp==='of'){/* order flow: delta per bar, and the cumulative delta (CVD) line */
+      let md=1e-9;for(const k of cs)md=Math.max(md,Math.abs(k.d||0));const YY=v=>y0+H2/2-v/md*H2/2*0.95;
+      x.strokeStyle='rgba(234,240,246,.15)';x.beginPath();x.moveTo(0,Math.round(YY(0))+0.5);x.lineTo(pw,Math.round(YY(0))+0.5);x.stroke();
+      cs.forEach((k,i)=>{const v=k.d||0;x.fillStyle=v>=0?'rgba(76,214,143,.65)':'rgba(255,107,107,.65)';const yb=YY(0),yv=YY(v);x.fillRect(X(i)-2.5,Math.min(yb,yv),5,Math.max(1,Math.abs(yv-yb)));});
+      let cv=0;const cvd=cs.map(k=>cv+=(k.d||0));const cmn=Math.min(...cvd),cmx=Math.max(...cvd),cr=Math.max(1e-9,cmx-cmn),YC=v=>y1-(v-cmn)/cr*H2;
+      x.beginPath();cvd.forEach((v,i)=>{if(i)x.lineTo(X(i),YC(v));else x.moveTo(X(i),YC(v));});x.strokeStyle='#f2c25a';x.lineWidth=1.3;x.stroke();x.lineWidth=1;
+      const ld=last.d||0;x.fillStyle=TK.muted;x.fillText(`Delta ${ld>=0?'+':'−'}${fmt(Math.abs(ld))} · CVD ${cv>=0?'+':'−'}${fmt(Math.abs(cv))}`,3,y0);}
+    sy+=subH;}
+  /* crosshair, and the hovered candle's open, high, low and close at the top of the chart */
   let sel=last;
-  if(candleHover>=0){const i=cs.findIndex(k=>k.t===candleHover);if(i>=0){sel=cs[i];const px=Math.round(X(i))+0.5;x.strokeStyle='rgba(234,240,246,.45)';x.setLineDash([3,3]);x.beginPath();x.moveTo(px,top);x.lineTo(px,top+ph);
+  if(candleHover>=0){const i=cs.findIndex(k=>k.t===candleHover);if(i>=0){sel=cs[i];const px=Math.round(X(i))+0.5;x.strokeStyle='rgba(234,240,246,.45)';x.setLineDash([3,3]);x.beginPath();x.moveTo(px,top);x.lineTo(px,h-BT);
       if(candleHY>=top&&candleHY<=top+ph){x.moveTo(0,Math.round(candleHY)+0.5);x.lineTo(pw,Math.round(candleHY)+0.5);}x.stroke();x.setLineDash([]);
       if(candleHY>=top&&candleHY<=top+ph){const v=hi-(candleHY-top)/ph*(hi-lo);x.fillStyle='#2a3340';x.fillRect(pw+1,candleHY-7,AX-1,14);x.fillStyle=TK.paper;x.textAlign='left';x.textBaseline='middle';x.fillText(cpx(v),pw+5,candleHY);}
-      const tl=clockT(sel.t),tw=x.measureText(tl).width+8,tx=clamp(px-tw/2,0,pw-tw);x.fillStyle='#2a3340';x.fillRect(tx,h-BT+1,tw,BT-1);x.fillStyle=TK.paper;x.textAlign='center';x.textBaseline='bottom';x.fillText(tl,tx+tw/2,h-1);}}
-  /* header price and the readout */
+      const tl=clockT(sel.t),tw=x.measureText(tl).width+8,tx=clamp(px-tw/2,0,pw-tw);x.fillStyle='#2a3340';x.fillRect(tx,h-BT+1,tw,BT-1);x.fillStyle=TK.paper;x.textAlign='center';x.textBaseline='bottom';x.fillText(tl,tx+tw/2,h-1);
+      const sc=(sel.c-sel.o)/sel.o*100,rd=`${tfl}  O ${cpx(sel.o)}  H ${cpx(sel.h)}  L ${cpx(sel.l)}  C ${cpx(sel.c)}  ${sc>=0?'+':'−'}${Math.abs(sc).toFixed(2)}%`;
+      x.font=`500 9px ${FN}`;const rw=Math.min(pw-4,x.measureText(rd).width+8);x.fillStyle='rgba(12,17,23,.85)';x.fillRect(2,top+1,rw,13);x.fillStyle=sc>=0?'#6ee0a0':'#ff8c8c';x.textAlign='left';x.textBaseline='middle';x.fillText(rd,6,top+7.5,rw-6);x.font=`500 9.5px ${FN}`;}}
+  /* header price */
   const ch_=(last.c-first.o)/first.o*100;
   $('cdPx').innerHTML=coc?`${esc(coTicker(coc))} <b>${cpx(now)}</b> <small>WC a share${P?` · ${cpx(now/P.fx)} ${esc(cur)}`:''}</small> <span class="${ch_>=0?'up':'dn'}">${ch_>=0?'▲ +':'▼ −'}${Math.abs(ch_).toFixed(2)}%</span>`:`${gold?'Gold':esc(cur)} <b>${cpx(now)}</b>${gold?` <small>${esc(cur)}/oz</small>`:''} <span class="${ch_>=0?'up':'dn'}">${ch_>=0?'▲ +':'▼ −'}${Math.abs(ch_).toFixed(2)}%</span>`;
-  const sc=(sel.c-sel.o)/sel.o*100;
-  $('ohlc').innerHTML=`<span>${tfl} · ${sel===last&&candleHover<0?'now':clockT(sel.t)}</span><span>O <b>${cpx(sel.o)}</b></span><span>H <b>${cpx(sel.h)}</b></span><span>L <b>${cpx(sel.l)}</b></span><span>C <b>${cpx(sel.c)}</b></span><span class="${sc>=0?'up':'dn'}">${sc>=0?'+':'−'}${Math.abs(sc).toFixed(2)}%</span>`;
 }
+/* a point on the chart under the pointer: its time and price */
+function taPoint(e){const g=TA.geo;if(!g)return null;const cv=$('candleCv'),r=cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;if(px<0||px>g.pw||py<g.top||py>g.top+g.ph)return null;
+  return {t:g.t0+g.tf/2+(px-g.X0)/g.slot*g.tf,p:g.hi-(py-g.top)/g.ph*(g.hi-g.lo)};}
+function taSetTool(t){TA.tool=TA.tool===t?'':t;TA.pend=null;document.querySelectorAll('#taBar [data-tool]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tool===TA.tool)));$('candleCv').classList.toggle('drawing',!!TA.tool);drawEcon();}
 /* the line chart shows exchange rates, or each nation's food price in its own money */
 function econNow(n){return econView==='food'?foodPrice(n):econMode==='val'?n.val:n.fx;}
 function setEconView(v){
@@ -7448,7 +7576,17 @@ function buildStaticUI(){
   try{let v=localStorage.getItem('ltdt-econview');if(v==='food')v='cm';if(v==='candle'||v==='gold'||v==='line'||v==='cos'||v==='cm'||v==='co')econView=v;const t=+localStorage.getItem('ltdt-candletf');if([1,5,15,60,300,900,3600,14400,86400].includes(t))candleTf=t;}catch(e){}
   document.querySelectorAll('#cdTf [data-tf]').forEach(b=>{b.setAttribute('aria-pressed',String(+b.dataset.tf===candleTf));b.onclick=()=>{candleTf=+b.dataset.tf;candleHover=-1;document.querySelectorAll('#cdTf [data-tf]').forEach(q=>q.setAttribute('aria-pressed',String(q===b)));try{localStorage.setItem('ltdt-candletf',String(candleTf));}catch(e){}drawEcon();};});
   {const cv=$('candleCv'),hov=e=>{if(!G||G.demo)return;const r=cv.getBoundingClientRect(),pw=r.width-50,px=e.clientX-r.left,n=Math.max(8,Math.floor(pw/7)),cs=candleSeries(candleTf,n);if(cs.length<2)return;const i=clamp(cs.length-1-Math.floor((pw-px)/7),0,cs.length-1);candleHover=cs[i].t;candleHY=e.clientY-r.top;drawEcon();};
-   cv.addEventListener('pointermove',hov);cv.addEventListener('pointerdown',hov);cv.addEventListener('pointerleave',()=>{candleHover=-1;candleHY=-1;drawEcon();});}
+   cv.addEventListener('pointermove',hov);cv.addEventListener('pointerdown',hov);cv.addEventListener('pointerleave',()=>{candleHover=-1;candleHY=-1;drawEcon();});
+   /* drawing: one tap for a horizontal or vertical line, two taps for everything else */
+   cv.addEventListener('pointerdown',e=>{if(!TA.tool)return;const pt=taPoint(e);if(!pt)return;e.preventDefault();const key=taKey(),L=TA.draws[key]||(TA.draws[key]=[]);
+     if(TA.tool==='hline'||TA.tool==='vline'){L.push({k:TA.tool,a:pt});taSetTool(TA.tool);return;}
+     if(!TA.pend){TA.pend={k:TA.tool,a:pt,b:null};drawEcon();return;}
+     L.push({k:TA.pend.k,a:TA.pend.a,b:pt});if(L.length>60)L.shift();taSetTool(TA.tool);});
+   cv.addEventListener('pointermove',e=>{if(!TA.pend)return;const pt=taPoint(e);if(pt){TA.pend.b=pt;drawEcon();}});
+   document.querySelectorAll('#taBar [data-tool]').forEach(b=>b.onclick=()=>taSetTool(b.dataset.tool));
+   document.querySelectorAll('#taBar [data-ta]').forEach(b=>b.onclick=()=>{const L=TA.draws[taKey()]||[];if(b.dataset.ta==='undo')L.pop();else L.length=0;TA.pend=null;drawEcon();});
+   document.querySelectorAll('#taBar [data-ind]').forEach(b=>{b.setAttribute('aria-pressed',String(!!TA.ind[b.dataset.ind]));b.onclick=()=>{const k=b.dataset.ind;if(TA.ind[k])delete TA.ind[k];else TA.ind[k]=1;b.setAttribute('aria-pressed',String(!!TA.ind[k]));try{localStorage.setItem('ltdt-ta-ind',JSON.stringify(TA.ind));}catch(e){}drawEcon();};});
+   window.addEventListener('keydown',e=>{if(e.key==='Escape'&&TA.tool)taSetTool(TA.tool);});}
   setEconView(econView);
   /* phones: the folded market chip opens the full Markets screen instead of spreading a chart over the map */
   $('econ').querySelector('.econ-t').addEventListener('click',()=>{if(window.matchMedia(PHONE_MQ).matches&&$('econ').classList.contains('min')&&$('mkSheet').hidden)openMarkets();});
