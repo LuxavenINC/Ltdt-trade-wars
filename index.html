@@ -1208,6 +1208,7 @@ em.hos{font-style:normal;font-weight:600}em.hos.h0{color:var(--good)}em.hos.h1{c
         <div class="rhead"><span class="ric"><svg><use href="#ic-city"/></svg></span><div><h4>Cities <b id="cityTot">0 residents</b></h4><p class="explain">Each city holds 1 million people and can grow to 3 million. Bigger cities pay more tax and protect your money.</p></div></div>
         <dl class="kv"><dt>City taxes</dt><dd id="cTax">0/s</dd><dt>Public works</dt><dd id="cPw">None</dd><dt>Currency shield</dt><dd id="cSh">None</dd></dl>
         <div class="clist" id="cityList"></div>
+        <div class="bk-acts"><button type="button" class="btn bk-wide" id="cityAll" hidden><span class="bk-l">Expand all cities</span><span class="bk-s"></span></button></div>
         <p class="hint" id="cityHint"></p>
       </div>
       <div class="block rcard">
@@ -3033,6 +3034,11 @@ function defaultLoan(n){
 /* cities hold 1 to 3 million residents */
 function cityMaxLvl(n){return [1,2,3,3][n.era];}
 function cityUpCost(n,b){const f=1-(n.pw||0);return {stone:Math.round(200*(b.lvl||1)*f),money:Math.round(600*(b.lvl||1)*n.pl*f)};}
+/* expand a city as far as it can go now (to 3 million from the Industrial era), as far as you can pay for */
+function cityToMax(A,t){let k=0,e=null;while(!(e=upgradeCity(A,t)))k++;return k>0?k:e;}
+function citiesToMax(A){let c=0,lv=0,e=null;for(const b of G.buildings){if(b.dead||b.type!=='city'||b.owner!==A.id)continue;const r=cityToMax(A,b.tile);if(typeof r==='number'){c++;lv+=r;}else if(!e)e=r;}
+  return c?{c,lv}:(e||'You have no cities to expand.');}
+function cityCostTo(n,b,to){const f=1-(n.pw||0);let st=0,mo=0;for(let l=b.lvl||1;l<to;l++){st+=Math.round(200*l*f);mo+=Math.round(600*l*n.pl*f);}return {stone:st,money:mo};}
 function upgradeCity(A,t){
   const bi=t>=0&&t<N?G.bld[t]:-1,b=bi>=0?G.buildings[bi]:null;
   if(!b||b.dead||b.type!=='city'||b.owner!==A.id)return 'Pick one of your cities.';
@@ -3131,6 +3137,8 @@ function applyCmd(s,type,a){
     case 'ln':if(A.alive&&G.phase==='play'){const x=takeLoan(A);r=typeof x==='string'?{msg:x,kind:'warn'}:{msg:`Borrowed ${fmt(x.amt)} WC: +${fmt(x.got)} ${A.cur}. Interest grows the debt until you repay it.`,kind:'good'};}break;
     case 'lr':if(A.alive&&G.phase==='play'){const x=repayLoan(A);r=typeof x==='string'?{msg:x,kind:'warn'}:{msg:`Repaid ${fmt(x.amt)} WC of debt for ${fmt(x.paid)} ${A.cur}.`,kind:'good'};}break;
     case 'rs':if(A.alive&&G.phase==='play'){const tg=a[0]==null?-1:a[0]|0,e=launchRaider(A,tg),T=tg>=0?G.nations[tg]:null;r=e?{msg:e,kind:'warn'}:{msg:`Raider warship launched${T?` against ${T.name}'s trade ships`:''}. It hunts for ${RAID_LIFE} seconds.`,kind:'good'};}break;
+    case 'cux':if(A.alive&&G.phase==='play'){const t=a[0]|0,x=cityToMax(A,t);r=typeof x==='string'?{msg:x,kind:'warn'}:{msg:`City expanded to hold ${G.buildings[G.bld[t]].lvl} million people.`,kind:'good',tile:t};}break;
+    case 'cuall':if(A.alive&&G.phase==='play'){const x=citiesToMax(A);r=typeof x==='string'?{msg:x,kind:'warn'}:{msg:`Expanded ${x.c} cit${x.c===1?'y':'ies'}: room for ${x.lv} million more people.`,kind:'good'};}break;
     case 'cu':if(A.alive&&G.phase==='play'){const t=a[0]|0,e=upgradeCity(A,t);r=e?{msg:e,kind:'warn'}:{msg:`City expanded to hold ${G.buildings[G.bld[t]].lvl} million people.`,kind:'good',tile:t};}break;
     case 'mm':{const X=natArg(a[0]),dir=(a[1]|0)<0?-1:1;if(A.alive&&G.phase==='play'){const x=manipulate(A,X,dir);r=typeof x==='string'?{msg:x,kind:'warn'}:{msg:`Your market desk ${dir<0?'shorted':'propped up'} the ${X.cur}: ${dir<0?'down':'up'} ${Math.round(x.k*100)}%.`,kind:'good'};}break;}
     case 'bc':if(A.alive&&G.phase==='play'){const x=buyCurrency(A);r=typeof x==='string'?{msg:x,kind:'warn'}:{msg:`Sold ${fmt(x.bars)} gold bars at ${x.price>=1000?fmt(x.price):x.price.toFixed(2)} ${A.cur} a bar and bought back ${fmt(x.amt)} ${A.cur}. The boost hits now and fades over the next minute or two, since that gold no longer backs the ${A.cur}. Your gold price dipped to ${fmt(goldPrice(A))} ${A.cur} a bar.${A.sCap>0?` But the world reserve's printing holds the ${A.cur} down: it climbs only as you add gold and oil, and is free once they reach ${fmt(A.sNeed)} bars, a tenth of what the reserve has printed.`:''}`,kind:A.sCap>0?'warn':'good'};}break;
@@ -3487,7 +3495,8 @@ function secondly(){
     /* its conqueror takes everything in its stores: money, gold, oil, food, wood, stone and its foreign currency */
     const got={money:Math.max(0,n.money),gold:Math.max(0,n.reserve),oil:Math.max(0,n.oil||0),food:Math.max(0,n.food),wood:Math.max(0,n.wood),stone:Math.max(0,n.stone)};
     if(k&&k.alive){k.money+=got.money*n.fx/k.fx;k.reserve+=got.gold;k.oil=(k.oil||0)+got.oil;k.food+=got.food;k.wood+=got.wood;k.stone+=got.stone;for(let j=0;j<NN;j++)if(j!==k.id)k.fxh[j]+=n.fxh[j];}
-    let gotCo=0;if(k&&k.alive)for(const c of G.cos||[])if(c.o===n.id){coMove(c,k);c.mood=55;gotCo++;}
+    /* its conqueror takes its companies, up to 4 in all; the rest move to the best nation with room. A company it founded itself closes */
+    let gotCo=0;if(k&&k.alive)for(const c of G.cos||[])if(c.o===n.id&&c.k!==-2){if(coCount(k.id)<CO_PER){coMove(c,k);c.mood=55;gotCo++;}else{const T=coBest(n.id);if(T)coMove(c,T);}}
     for(const c of G.cos||[])if(c.hold&&c.hold[n.id]){if(k&&k.alive)c.hold[k.id]=(c.hold[k.id]||0)+c.hold[n.id];delete c.hold[n.id];}
     n.money=0;n.reserve=0;n.oil=0;n.food=0;n.wood=0;n.stone=0;n.fxh.fill(0);n.debt=0;for(const q of ns)q.fxh[n.id]=0;for(const q of ns)setAlly(n.id,q.id,false);
     log(n.id,'Your empire has fallen.',`${n.name} has fallen${k?' to '+k.name:''}.`,n.human?'bad':'info');
@@ -3871,7 +3880,10 @@ function coInit(){
   for(const n of G.nations){if(!n.alive)continue;const k=coKey(n);if(k)(by[k]=by[k]||[]).push(n);}
   /* a player shares a country with an AI nation: the player gets its biggest company, then they take turns */
   for(const k in by)by[k].sort((a,b)=>(b.human?1:0)-(a.human?1:0)||a.id-b.id);
-  CO_DB.forEach((d,i)=>{const k=sub?(d[0]===sub[0]?d[5]:''):(d[6]?d[0]:'');if(!k||!by[k])return;const j=cnt[k]||0;cnt[k]=j+1;G.cos.push(mkCo(i,by[k][j%by[k].length].id));});
+  /* each nation keeps at most CO_PER (4) companies, its biggest; the company it founds itself is a 5th on top */
+  const own={},order=CO_DB.map((d,i)=>i).sort((a,b)=>{const ka=sub?(CO_DB[a][0]===sub[0]?CO_DB[a][5]:''):(CO_DB[a][6]?CO_DB[a][0]:''),kb=sub?(CO_DB[b][0]===sub[0]?CO_DB[b][5]:''):(CO_DB[b][6]?CO_DB[b][0]:'');return ka<kb?-1:ka>kb?1:CO_DB[b][3]-CO_DB[a][3]||a-b;});
+  for(const i of order){const d=CO_DB[i],k=sub?(d[0]===sub[0]?d[5]:''):(d[6]?d[0]:'');if(!k||!by[k])continue;const L=by[k];
+    for(let t=0;t<L.length;t++){const j=cnt[k]||0;cnt[k]=j+1;const n=L[j%L.length];if((own[n.id]||0)<CO_PER){own[n.id]=(own[n.id]||0)+1;G.cos.push(mkCo(i,n.id));break;}}}
   for(const n of G.nations)if(n.alive&&!G.cos.some(c=>c.o===n.id))G.cos.push(mkCo(-1,n.id,`${n.name} Development Corp`));
   const tot={},sz=c=>Math.max(10,c.usd);for(const c of G.cos)tot[c.o]=(tot[c.o]||0)+sz(c);for(const c of G.cos)c.w=sz(c)/tot[c.o];
 }
@@ -3884,7 +3896,10 @@ function coWant(n){
     [clamp(((n.pl||1)-1)*20,0,20)+20*(n.poverty||0)+(n.sCap>0?15:0),'steady the currency'],[n.happiness<35?10:0,'calm the unrest'],[n.opp>0?10:0,'restore a stable government']];
   f.sort((a,b)=>b[0]-a[0]);return f[0][0]>0?f[0][1]:'improve the business climate';
 }
-function coBest(ex){let best=null,bs=-1e9;for(const T of G.nations){if(!T.alive||!T.spawned||T.id===ex)continue;const v=coMoodTarget(T);if(v>bs){bs=v;best=T;}}return best;}
+const CO_PER=4;
+/* how many companies a nation has, not counting the one it founded itself */
+function coCount(id){let k=0;for(const c of G.cos||[])if(c.o===id&&c.k!==-2)k++;return k;}
+function coBest(ex){let best=null,bs=-1e9;for(const T of G.nations){if(!T.alive||!T.spawned||T.id===ex||coCount(T.id)>=CO_PER)continue;const v=coMoodTarget(T);if(v>bs){bs=v;best=T;}}return best;}
 function coMove(c,T){c.o=T.id;c.inv=0.6;c.mood=60;c.off=null;c.thr=0;c.cd=120;}
 function coOfferText(c,n){const o=c.off,g=Math.round(CO_GDP*c.w*0.5*100);
   return o.type==='invest'?`${c.nm} (CEO ${c.ceo}) wants to expand in your country: about +${Math.max(1,g)}% GDP and income. In return it asks for a 3-minute tax break (15% less income tax). Answer in the Realm tab.`
@@ -7414,7 +7429,8 @@ function buildStaticUI(){
   try{const v=+localStorage.getItem('ltdt-fxdump');if([10,25,50,100].includes(v))fxDumpPct=v;}catch(e){}
   document.querySelectorAll('#fxDumpAmt [data-d]').forEach(b=>{b.setAttribute('aria-pressed',String(+b.dataset.d===fxDumpPct));b.onclick=()=>{fxDumpPct=+b.dataset.d;document.querySelectorAll('#fxDumpAmt [data-d]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));try{localStorage.setItem('ltdt-fxdump',String(fxDumpPct));}catch(e){}updateUI();};});
   $('fxList').onclick=e=>{const b=e.target.closest('[data-fx]');if(!b)return;const id=+b.closest('.fxrow').dataset.id,f=b.dataset.fx;if(f==='b')issue('fb',id,fxPct);else if(f==='d')issue('fd',id,fxDumpPct);else issue('mm',id,f==='p'?1:-1);};
-  $('cityList').onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;const t=+b.closest('.crow').dataset.t;if(b.dataset.act==='up')issue('cu',t);else focusTile(t);};
+  $('cityList').onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;const t=+b.closest('.crow').dataset.t;if(b.dataset.act==='up')issue('cux',t);else focusTile(t);};
+  $('cityAll').onclick=()=>issue('cuall');
   $('siloList').onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;const t=+b.closest('.crow').dataset.t;if(b.dataset.act==='up')issue('su',t);else focusTile(t);};
   document.querySelectorAll('#warBar .wbtn').forEach(b=>{const k=b.dataset.w,x=b.querySelector('canvas').getContext('2d');x.setTransform(44/34,0,0,44/34,0,0);drawIcon(x,k,17,17,30,TK.bad);
     b.onclick=()=>{if(k==='raider'){issue('rs',-1);return;}if(k==='jet'||k==='heli')setMode(mode.k==='air'&&mode.kind===k?{k:'attack'}:{k:'air',kind:k});else setMode(mode.k==='nuke'&&mode.kind===k?{k:'attack'}:{k:'nuke',kind:k});};});
@@ -7956,8 +7972,13 @@ function updateCities(P){
     const bt=row.querySelector('[data-act="up"]'),info=row.querySelector('.cinfo'),ct=P.urban>0?P.inc.urban*res/P.urban:0,tl=` · tax +${ct.toFixed(ct<10?1:0)}/s`;
     if(lv>=CITY_MAX){info.textContent=`${fmt(res)} of 3M residents${tl} · full size`;bt.textContent='3M max';bt.disabled=true;}
     else if(lv>=mx){info.textContent=`${fmt(res)} of ${lv}M residents${tl}`;bt.textContent=`${ERAS[Math.min(3,P.era+1)].name} era`;bt.disabled=true;}
-    else{const c=cityUpCost(P,b);info.textContent=`${fmt(res)} of ${lv}M residents${tl} · next ${fmt(c.money)} ${P.cur}, ${fmt(c.stone)} stone`;bt.textContent=`Expand to ${lv+1}M`;bt.disabled=!canAfford(P,c)||G.phase!=='play';}
+    else{const c=cityCostTo(P,b,mx);info.textContent=`${fmt(res)} of ${lv}M residents${tl} · to ${mx}M: ${fmt(c.money)} ${P.cur}, ${fmt(c.stone)} stone`;bt.textContent=`Expand to ${mx}M`;bt.disabled=!canAfford(P,cityUpCost(P,b))||G.phase!=='play';}
   }
+  /* one button for every city */
+  {let n=0,st=0,mo=0,one=false;for(const b of list){const lv=b.lvl||1;if(lv>=Math.min(CITY_MAX,mx))continue;n++;const c=cityCostTo(P,b,mx);st+=c.stone;mo+=c.money;if(canAfford(P,cityUpCost(P,b)))one=true;}
+   const ab=$('cityAll');ab.hidden=!list.length;ab.disabled=!n||!one||G.phase!=='play';
+   ab.querySelector('.bk-l').textContent=n?`Expand all ${n} cit${n===1?'y':'ies'} to ${mx}M`:`All cities at ${Math.min(CITY_MAX,mx)}M`;
+   ab.querySelector('.bk-s').textContent=n?`${fmt(mo)} ${P.cur} and ${fmt(st)} stone for all of them; if you can't pay for all, as many as you can`:mx<CITY_MAX?`They grow to ${mx+1}M in the ${ERAS[Math.min(3,P.era+1)].name} era`:'Every city holds the 3 million maximum';}
   $('cityTot').textContent=`${fmt(tot)} residents`;
   $('cTax').textContent=`+${P.inc.urban.toFixed(P.inc.urban<10?1:0)} ${P.cur}/s`;
   $('cPw').textContent=P.pw>0.0005?`−${Math.round(P.pw*100)}% build costs · +${Math.round(P.pw*50)}% output`:'None';
