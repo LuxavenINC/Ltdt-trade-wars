@@ -525,6 +525,8 @@ body.home #econ{display:none}
 .econ-views button:nth-child(3){border-left:0}
 .econ-views button:nth-child(n+3){border-top:1px solid var(--rule-hi)}
 .econ-views button:nth-child(5){grid-column:1/-1;border-left:0}
+.econ-views button:nth-child(6){grid-column:1/-1;border-left:0;border-top:1px solid var(--rule-hi)}
+#econ>.econ-views{flex-shrink:0}
 .econ-note{margin:0;font-size:11px;line-height:1.35;color:var(--muted)}
 #econ.min .econ-note,#econ.cv .econ-note{display:none}
 #econ.cv{width:min(360px,calc(100% - 32px))}
@@ -864,6 +866,7 @@ body.home .compass{display:none}
   .mk-slot .econ-views button:nth-child(n+3){border-top:0}
   .mk-slot .econ-views button:nth-child(3){border-left:1px solid var(--rule-hi)}
   .mk-slot .econ-views button:nth-child(5){border-top:1px solid var(--rule-hi);border-left:0}
+  .mk-slot .econ-views button:nth-child(6){border-top:1px solid var(--rule-hi);border-left:0}
   .mk-slot .econ-views button{min-height:34px}
   .mk-slot #econCv{height:max(130px,calc(100vh - 150px))}
   .mk-slot #candleCv{height:max(140px,calc(100vh - 180px))}
@@ -1047,7 +1050,7 @@ em.hos{font-style:normal;font-weight:600}em.hos.h0{color:var(--good)}em.hos.h1{c
       <div class="econ-head"><span class="econ-t"><i></i>Currency markets</span>
         <div class="seg mini" role="group" aria-label="Currencies shown"><button type="button" data-top="10" aria-pressed="true">Top 10</button><button type="button" data-top="5" aria-pressed="false">Top 5</button></div>
         <button type="button" class="econ-min" id="econMin" aria-label="Minimise market chart">–</button></div>
-      <div class="seg mini econ-views" role="group" aria-label="Chart"><button type="button" data-view="line" aria-pressed="true">World · line</button><button type="button" data-view="candle" aria-pressed="false" id="cvBtn">My currency · candles</button><button type="button" data-view="gold" aria-pressed="false">Gold · candles</button><button type="button" data-view="food" aria-pressed="false">Food prices · line</button><button type="button" data-view="cos" aria-pressed="false">Company shares · line</button></div>
+      <div class="seg mini econ-views" role="group" aria-label="Chart"><button type="button" data-view="line" aria-pressed="true">World · line</button><button type="button" data-view="candle" aria-pressed="false" id="cvBtn">My currency · candles</button><button type="button" data-view="gold" aria-pressed="false">Gold · candles</button><button type="button" data-view="food" aria-pressed="false">Food prices · line</button><button type="button" data-view="cos" aria-pressed="false">Company shares · line</button><button type="button" data-view="cm" aria-pressed="false">Commodities · line</button></div>
       <canvas id="econCv" aria-label="Live chart of each nation's currency value in world credits"></canvas>
       <ol class="econ-leg" id="econLeg"></ol>
       <p class="econ-note" id="econNote" hidden>Price of 1 food in each nation's own money. A weak currency, poverty and empty granaries push it up.</p>
@@ -1273,6 +1276,14 @@ em.hos{font-style:normal;font-weight:600}em.hos.h0{color:var(--good)}em.hos.h1{c
         <p class="hint" id="stHint"></p>
       </div>
       <div class="block">
+        <div class="eyebrow">Import and export <b id="cmTot"></b></div>
+        <div class="fxamt"><span>Amount</span><div class="seg mini" id="cmQty" role="group" aria-label="Amount in each trade"><button type="button" data-q="100" aria-pressed="true">100</button><button type="button" data-q="1000" aria-pressed="false">1K</button><button type="button" data-q="10000" aria-pressed="false">10K</button><button type="button" data-q="100000" aria-pressed="false">100K</button></div></div>
+        <div class="sthead"><span></span><span>Resource</span><span>Price WC</span><span>You have</span><span></span></div>
+        <div class="stlist" id="cmList"></div>
+        <div class="bk-acts"><button type="button" class="btn ghost bk-wide" id="cmSur"><span class="bk-l">Sell all surplus</span><span class="bk-s" id="cmSurS"></span></button></div>
+        <p class="hint" id="cmHint">Import what you lack and export what you make too much of, at world prices. Food gets dear when the world's granaries run low and in winter; oil rises with war. Selling surplus keeps half your granaries, two minutes of wood and stone, and 15,000 oil. Oil also backs your currency, so selling it weakens your money a little.</p>
+      </div>
+      <div class="block">
         <div class="eyebrow">Who holds each currency <b id="frTot"></b></div>
         <p class="fr-mine" id="frMine"></p>
         <div class="frhead"><span></span><span>Currency</span><span>Held abroad</span><span>Dump risk</span></div>
@@ -1317,6 +1328,7 @@ em.hos{font-style:normal;font-weight:600}em.hos.h0{color:var(--good)}em.hos.h1{c
           <tr><td>Factories</td><td class="n" id="iFactory">0</td></tr>
           <tr><td>City residents</td><td class="n" id="iUrban">0</td></tr>
           <tr><td>Car sales</td><td class="n" id="iCars">0</td></tr>
+          <tr><td>Restaurants</td><td class="n" id="iDiner">0</td></tr>
           <tr><td>Oil exports</td><td class="n" id="iOil">0</td></tr>
           <tr><td>Sea trade and raider prizes (1-min average)</td><td class="n" id="iTrade">0</td></tr>
           <tr class="total"><td>Total</td><td class="n" id="iTotal">0</td></tr>
@@ -1518,6 +1530,7 @@ const BLD={
   city:{name:'City',era:1,cost:{stone:160,money:320},desc:'Fills a 3×3 city block. Holds 1 million residents, expandable to 3 million. Residents pay city taxes that fund public works and shield your currency. Also houses 4,500 workers and soldiers, +0.6 gold bars/s'},
   factory:{name:'Factory',era:2,cost:{stone:220,money:600},desc:'+30% taxes and markets, +8 money/s'},
   oilrig:{name:'Oil Rig',era:2,cost:{stone:140,money:350},desc:'Desert or coast. Pumps +1.2 oil per second. Stores up to 30,000 oil to back your currency; oil beyond that is exported'},
+  diner:{name:'Restaurant',era:1,cost:{wood:100,stone:60,money:400},desc:'Within 4 tiles of your city. Sells meals: 3 food/s into +8 money/s, +1 happiness. Forms your own food company on the stock exchange'},
   carplant:{name:'Car Plant',era:2,cost:{stone:220,money:600},desc:'Turns 0.6 oil/s into electric hover-cars: +9 money/s, +2 happiness'},
   silo:{name:'Missile Silo',era:3,cost:{stone:600,money:100000},desc:'Unlocks atom and hydrogen bombs. Each launch fires a barrage of 10 bombs per silo level; upgrade a silo up to level 5 for 50. The first silo costs 100,000, the next 250,000, then 500,000, 1M, 2.5M and so on'},
   goldmine:{name:'Gold Mine',era:1,cost:{stone:300,money:1000000},desc:'Digs 100 gold bars every second, or 200 once your council passes the Deep Gold Shafts decree in the Modern era. The first mine costs 1M, the next 2.5M, then 5M, 10M, 25M and so on'},
@@ -1956,6 +1969,7 @@ function canBuildAt(n,type,i){
   if(type==='farm'&&G.terr[i]===MOUNT)return 'Farms cannot go on mountains.';
   if(type==='oilrig'&&G.terr[i]!==DESERT&&!G.coast[i])return 'Oil rigs need desert or coastline.';
   if(type==='gov'&&n.b.gov>0)return 'You already have a seat of government.';
+  if(type==='diner'&&!G.buildings.some(b=>!b.dead&&b.type==='city'&&b.owner===n.id&&Math.abs(b.tile%W-i%W)<=4&&Math.abs(((b.tile/W)|0)-((i/W)|0))<=4))return 'Restaurants go within 4 tiles of one of your cities.';
   if(type==='goldendome'&&n.b.goldendome>=GOLD_FULL&&!((n.wG||0)>0))return `Your ${GOLD_FULL} Golden Domes already give your golden shield full power.`;
   if(G.bld[i]>=0)return 'There is already a building here.';
   /* buildings can sit right next to each other; a city fills the 3x3 block around its centre tile */
@@ -2603,22 +2617,25 @@ function economy(n,dt){
   n.support+=inc.urban*Math.min(n.fx,n.fxB||n.fx)*0.25*dt;
   const oilP=(B.oilrig||0)*1.2*prod,oilNeed=(B.carplant||0)*0.6,run=oilNeed>0?Math.min(1,(n.oil/dt+oilP)/oilNeed):0;
   inc.cars=(B.carplant||0)*9*run*fm*prod*nom;n.cars+=(B.carplant||0)*0.6*run*dt;
+  /* restaurants sell meals: they use surplus food, or food from granaries more than a quarter full */
+  const dinNeed=(B.diner||0)*3,dinRun=dinNeed>0?(n.food>n.foodCap*0.25?1:clamp((foodP-foodC)/dinNeed,0,1)):0;
+  inc.diner=(B.diner||0)*8*dinRun*fm*prod*nom;n.dinRun=dinRun;
   n.oil+=(oilP-oilNeed*run)*dt;inc.oil=0;if(n.oil>RES_OIL){inc.oil=(n.oil-RES_OIL)/dt*1.5*nom;n.oil=RES_OIL;}
   n.rate.oil=oilP-oilNeed*run;
   n.gp+=(1-n.gp)*Math.min(1,0.004*dt);
   if(n.coBreak>0){inc.tax*=0.85;inc.urban*=0.85;}
-  const moneyP=(inc.tax+inc.market+inc.factory+inc.urban+inc.cars+inc.oil)*(n.asmSan?0.5:1)*(n.coMul||1);
+  const moneyP=(inc.tax+inc.market+inc.factory+inc.urban+inc.cars+inc.oil+inc.diner)*(n.asmSan?0.5:1)*(n.coMul||1);
   const resP=(0.15+B.city*0.6+n.cnt[DESERT]*0.004)*(1+n.era*0.1)*ai+(B.goldmine||0)*(n.mods.goldMine||100)+(B.gov?150:0);
   n.gdpBoost=(n.gdpBoost||0)*(1-Math.min(1,0.004*dt));
-  n.gdp=(n.workers*0.006+B.market*5+B.factory*8+B.port*3+B.city*4+wr/1e6*2.5+(B.oilrig||0)*3+(B.carplant||0)*6*run)*prod+n.gdpBoost;n.gdp*=n.coMul||1;
-  n.food+=(foodP-foodC)*dt;n.wood+=woodP*dt;n.stone+=stoneP*dt;n.money+=moneyP*dt;n.reserve+=resP*dt;
+  n.gdp=(n.workers*0.006+B.market*5+B.factory*8+B.port*3+B.city*4+wr/1e6*2.5+(B.oilrig||0)*3+(B.carplant||0)*6*run+(B.diner||0)*2*dinRun)*prod+n.gdpBoost;n.gdp*=n.coMul||1;
+  n.food+=(foodP-foodC-dinNeed*dinRun)*dt;n.wood+=woodP*dt;n.stone+=stoneP*dt;n.money+=moneyP*dt;n.reserve+=resP*dt;
   if(n.poverty>0)n.food-=n.food*n.poverty*0.01*dt;
   n.tradeRate+=(n.tradeAcc/dt-n.tradeRate)*(dt/30);n.tradeAcc=0;
   n.portFlow+=(n.goldAcc/dt-n.portFlow)*(dt/30);n.goldAcc=0;
   n.portFood=(n.portFood||0)+((n.foodAcc||0)/dt-(n.portFood||0))*(dt/30);n.foodAcc=0;
   n.tarRate=(n.tarRate||0)+((n.tarAcc||0)/dt-(n.tarRate||0))*(dt/30);n.tarAcc=0;
-  n.rate.food=foodP-foodC+n.portFood;n.rate.wood=woodP;n.rate.stone=stoneP;n.rate.money=moneyP+n.tradeRate;n.rate.reserve=resP+n.portFlow;
-  n.foodIn=foodP;n.foodOut=foodC;
+  n.rate.food=foodP-foodC-dinNeed*dinRun+n.portFood;n.rate.wood=woodP;n.rate.stone=stoneP;n.rate.money=moneyP+n.tradeRate;n.rate.reserve=resP+n.portFlow;
+  n.foodIn=foodP;n.foodOut=foodC+dinNeed*dinRun;
   if(n.printCd>0)n.printCd-=dt;if(n.manipCd>0)n.manipCd-=dt;
   n.starving=false;
   if(n.food<=0){n.food=0;if(foodP<foodC)n.starving=true;}
@@ -2626,7 +2643,7 @@ function economy(n,dt){
   const hp=n.hParts;
   hp.base=72;hp.tax=-Math.max(0,tx-0.1)*130;hp.rations=RATION_HAPPY[n.rations];hp.markets=Math.min(15,B.market*3);
   hp.inflation=n.pl>1?-Math.min(25,(n.pl-1)*14):Math.min(5,(1-n.pl)*8);hp.poverty=-n.poverty*25;
-  hp.council=n.mods.happy;hp.reserve=n.sCap>0&&n.sNeed>0?-50*(1-clamp(backingBars(n)/n.sNeed,0,1))*clamp((n.sHold||0)/RES_HOLD,0,1):0;hp.famine=n.starving?-30:0;hp.winter=s===3?-4:0;hp.betrayal=n.traitor>0?-15:0;hp.politics=n.mandate>0?8:n.crisis>0?-6:0;hp.cars=Math.min(10,(B.carplant||0)*2*run);hp.gov=B.gov?10:0;
+  hp.council=n.mods.happy;hp.reserve=n.sCap>0&&n.sNeed>0?-50*(1-clamp(backingBars(n)/n.sNeed,0,1))*clamp((n.sHold||0)/RES_HOLD,0,1):0;hp.famine=n.starving?-30:0;hp.dining=Math.min(6,(B.diner||0)*dinRun);hp.winter=s===3?-4:0;hp.betrayal=n.traitor>0?-15:0;hp.politics=n.mandate>0?8:n.crisis>0?-6:0;hp.cars=Math.min(10,(B.carplant||0)*2*run);hp.gov=B.gov?10:0;
   let h=0;for(const k in hp)h+=hp[k];h=clamp(h,0,100);n.hTarget=h;
   n.happiness+=(h-n.happiness)*Math.min(1,0.12*dt);
   let g;
@@ -2998,6 +3015,8 @@ function applyCmd(s,type,a){
     case 'cp':r=campaignAct(A,String(a[0]));break;
     case 'co':{const c=(G.cos||[])[a[0]|0];if(c&&c.o===A.id&&c.off)r=coAnswer(A,c,a[1]===1);break;}
     case 'st':r=coTrade(A,a[0]|0,clamp(a[1]|0,-10,10));break;
+    case 'cm':{const q=clamp(Math.round(+a[1]||0),-1e9,1e9);if(q)r=cmTrade(A,String(a[0]),q);break;}
+    case 'cmsur':r=cmSurplus(A);break;
     case 'bk':r=bankAct(A,a[0]|0,String(a[1]));break;
     case 'pty':{if(A.pk==null||!A.vote)polInit(A);const p=polOf(A),v=a[0]===1?1:0;
       if(!p.dem)r={msg:`${p.country} has no party race: ${p.body} decides who leads.`,kind:'info'};
@@ -3091,6 +3110,7 @@ function aiBuild(n){
   if(B.market<3+n.era*2)add('market',2);
   if(n.coastTiles>0&&B.port<2+n.era)add('port',3);
   if(B.factory<2)add('factory',2);
+  if(n.era>=1&&B.city>0&&(B.diner||0)<Math.min(B.city*2,3+n.era*3))add('diner',1);
   if(n.era>=2){if((B.oilrig||0)<1+n.era&&(n.coastTiles>0||n.cnt[DESERT]>0))add('oilrig',2);if((B.carplant||0)<Math.min((B.oilrig||0)*2,1+n.era))add('carplant',2);}
   if(B.silo<1&&G.diff.nuke>0)add('silo',1.2);
   if(B.defense<Math.floor(n.tiles/260))add('defense',1);
@@ -3098,8 +3118,15 @@ function aiBuild(n){
   if(!aff.length)return;
   let tot=0;for(const o of aff)tot+=o[1];
   let r=R()*tot,pick=aff[0][0];for(const o of aff){r-=o[1];if(r<=0){pick=o[0];break;}}
-  const tile=pick==='port'||(pick==='oilrig'&&n.coastSample>=0)?n.coastSample:n.sample;
+  const tile=pick==='diner'?dinerSpot(n):pick==='port'||(pick==='oilrig'&&n.coastSample>=0)?n.coastSample:n.sample;
   if(tile>=0)build(n,pick,tile);
+}
+/* an AI opens its restaurants on free land within 4 tiles of one of its cities */
+function dinerSpot(n){
+  const cs=G.buildings.filter(b=>!b.dead&&b.type==='city'&&b.owner===n.id);if(!cs.length)return -1;
+  const c=cs[Math.floor(R()*cs.length)],cx=c.tile%W,cy=(c.tile/W)|0;
+  for(let k=0;k<12;k++){const x=cx+Math.floor(R()*9)-4,y=cy+Math.floor(R()*9)-4;if(x<0||y<0||x>=W||y>=H)continue;const i=y*W+x;if(!canBuildAt(n,'diner',i))return i;}
+  return -1;
 }
 /* AIs grow more aggressive the longer the war runs: every 15 minutes after the peace treaty ends, Medium AIs get 10% more aggressive and Hard
    AIs 20% (up to double on Medium and triple on Hard) */
@@ -3379,7 +3406,7 @@ function secondly(){
     if(n.mandate>0)n.mandate=Math.max(0,n.mandate-1);
     if(G.phase==='play')campTick(n);
   }
-  if(G.phase==='play')coTick();
+  if(G.phase==='play'){coTick();cmTick();}
   for(const n of ns)if(n.alive&&n.human&&n.poverty>0.2&&n.povLog<G.time-90){n.povLog=G.time;log(n.id,`Poverty is spreading: the ${n.cur} buys too little food and prices are ${n.pl.toFixed(1)}× normal. Buy back your currency with gold, raise interest rates or cut taxes before the people revolt.`,null,'bad');}
   if(G.phase==='play'&&G.peaceT>0&&!G.peaceOver&&G.time>=G.peaceT){G.peaceOver=true;log(-1,null,'The peace treaty has expired. Nations may now attack each other.','warn',true);}
   for(const n of ns){
@@ -3881,6 +3908,63 @@ function bankAct(A,cid,kind){
   }
   return null;
 }
+/* ---------- Commodities: food, wood, stone and oil trade on one world market, priced in world credits ----------
+   Prices follow world stocks (food gets dear when the world's granaries run low, and in winter), wars (oil) and the push of
+   buying and selling, with a little noise. Anyone can import or export; "sell surplus" sells what a country does not need. */
+/* base prices match the price board at the start: food 2.50, wood 1.50, stone 2.00 WC; a barrel of oil is worth 1/60 of a gold bar */
+const CM_RES=['food','wood','stone','oil'],CM_BASE={food:2.5,wood:1.5,stone:2,oil:125},CM_DEPTH={food:80000,wood:300000,stone:250000,oil:10000};
+function cmBase(r){return r==='oil'?(G.gpx||GOLD_PX)*FX0/60:CM_BASE[r];}
+function cmInit(){G.cm={};for(const r of CM_RES)G.cm[r]={px:cmBase(r),prem:0,d:1};}
+function cmPx(r){const m=G.cm&&G.cm[r];return m?m.px*(1+(m.prem||0)):cmBase(r);}
+/* trading moves the price: buying pushes it up, selling pushes it down, more in thin markets (oil). A trade fills at the
+   average price along the way, so buying and selling straight back always loses the spread */
+function cmFill(r,q){const m=G.cm[r],p0=m.prem||0;m.prem=clamp(p0+clamp(q/CM_DEPTH[r],-0.25,0.25),-0.5,1);return m.px*(1+(p0+m.prem)/2);}
+/* what a country keeps when it sells its surplus: half its granaries, half its oil tanks (15,000), two minutes of wood and stone */
+function cmKeep(n,r){return r==='food'?n.foodCap*0.5:r==='oil'?RES_OIL/2:Math.max(2000,(n.rate[r]||0)*120);}
+function cmTrade(A,r,q){
+  if(!CM_RES.includes(r)||!A.alive)return null;
+  if(G.phase!=='play')return {msg:'The commodity market opens when the war for the map begins.',kind:'info'};
+  if(A.locked)return {msg:'Sanctions lock you out of the markets.',kind:'warn'};
+  if(!G.cm)cmInit();
+  if(q>0){
+    const room=r==='food'?Math.max(0,A.foodCap-A.food):r==='oil'?Math.max(0,RES_OIL-A.oil):Infinity;q=Math.min(q,Math.floor(room));
+    if(q<1)return {msg:r==='food'?'Your granaries are full.':'Your oil tanks are full.',kind:'warn'};
+    const px=cmPx(r)*1.03,can=Math.floor(Math.max(0,A.money)*A.fx/px);if(can<1)return {msg:`1 ${r} costs ${fmt(px/A.fx)} ${A.cur}.`,kind:'warn'};
+    q=Math.min(q,can);let pay=cmFill(r,q)*1.03*q/A.fx;if(pay>A.money&&pay>0){q=Math.max(1,Math.floor(q*A.money/pay));pay=Math.min(pay,Math.max(0,A.money));}A.money-=pay;A[r]+=q;mv(A,'cmb'+r,`imported ${r}`,'good');
+    return {msg:`You imported ${fmt(q)} ${r} for ${fmt(pay)} ${A.cur}.`,kind:'good'};
+  }
+  q=Math.min(-q,Math.floor(A[r]));if(q<1)return {msg:`You have no ${r} to sell.`,kind:'info'};
+  const got=cmFill(r,-q)*0.97*q/A.fx;A[r]-=q;A.money+=got;mv(A,'cms'+r,`exported ${r}`,'mv');
+  return {msg:`You exported ${fmt(q)} ${r} for ${fmt(got)} ${A.cur}.`,kind:'good'};
+}
+function cmSurplus(A){
+  if(!A.alive)return null;
+  if(G.phase!=='play')return {msg:'The commodity market opens when the war for the map begins.',kind:'info'};
+  if(A.locked)return {msg:'Sanctions lock you out of the markets.',kind:'warn'};
+  if(!G.cm)cmInit();
+  let got=0;const sold=[];
+  for(const r of CM_RES){const q=Math.floor(A[r]-cmKeep(A,r));if(q<1)continue;const g=cmFill(r,-q)*0.97*q/A.fx;A[r]-=q;A.money+=g;got+=g;sold.push(`${fmt(q)} ${r}`);}
+  if(!sold.length)return {msg:'No surplus to sell: you keep half your granaries, two minutes of wood and stone, and 15,000 oil.',kind:'info'};
+  mv(A,'cmsur','sold surplus resources','mv');
+  return {msg:`You exported ${sold.join(', ')} for ${fmt(got)} ${A.cur}.`,kind:'good'};
+}
+function aiCommodities(n){
+  if(n.food<n.foodCap*0.15&&n.rate.food<0)cmTrade(n,'food',Math.round(n.foodCap*0.3));
+  else if(n.food>n.foodCap*0.9)cmTrade(n,'food',-Math.round(n.food*0.3));
+  for(const r of ['wood','stone']){if(n[r]>20000)cmTrade(n,r,-Math.round(n[r]*0.12));else if(n[r]<100)cmTrade(n,r,300);}
+}
+function cmTick(){
+  if(!G.cm)cmInit();
+  let fs=0,fc=0,alive=0;for(const n of G.nations){if(!n.alive)continue;alive++;fs+=n.food;fc+=n.foodCap||1;}
+  const war=Math.min(1,G.attacks.filter(x=>x.t>=0).length/Math.max(1,alive));
+  for(const r of CM_RES){const m=G.cm[r],b=cmBase(r);
+    /* slow swings in world demand, so every market has good and bad years */
+    m.d=clamp((m.d||1)+(1-(m.d||1))*0.004+(R()-0.5)*0.03,0.7,1.5);let tg=b*m.d;
+    if(r==='food')tg*=(0.6+1.2*(1-clamp(fs/Math.max(1,fc),0,1)))*(G.season===3?1.2:1);
+    if(r==='oil')tg*=1+0.6*war;
+    m.px+=(tg-m.px)*0.02;m.px*=1+(R()-0.5)*0.012;m.px=clamp(m.px,b*0.3,b*4);m.prem=(m.prem||0)*0.97;}
+  for(const n of G.nations)if(!n.human&&n.alive&&n.spawned){n.cmT=(n.cmT==null?20+n.id*2:n.cmT)-1;if(n.cmT<=0){n.cmT=20+Math.floor(R()*20);aiCommodities(n);}}
+}
 /* every second: moods, deals, threats, loans and each nation's company boost */
 function coTick(){
   if(!G.cos)coInit();
@@ -3888,6 +3972,7 @@ function coTick(){
     if(!n.human&&n.alive&&n.spawned){n.stT=(n.stT==null?30+n.id*3:n.stT)-1;if(n.stT<=0){n.stT=25+Math.floor(R()*25);aiStocks(n);}}}
   for(const c of G.cos){
     let n=ns[c.o];
+    if(c.k===-2&&(!n||!n.alive)){c.w=0;continue;}   /* a founded restaurant chain closes with its country */
     if(!n||!n.alive){const T=coBest(-1);if(!T)continue;coMove(c,T);n=T;}
     c.mood+=(clamp(coMoodTarget(n)+Math.min(10,((c.hold&&c.hold[n.id])||0)*0.5),0,100)-c.mood)*0.02;
     /* the share price: fair value, market noise, the push of trading; holders earn dividends */
@@ -3896,10 +3981,15 @@ function coTick(){
     if(c.owe>0){c.oweT--;if(c.oweT<=0)coRepay(c,n);}
     if(c.off){c.off.t--;if(c.off.t<=0){c.off=null;c.mood=Math.max(0,c.mood-2);if(n.human)log(n.id,`${c.nm}'s offer ran out.`,null,'info');}}
     if(c.thr>0){c.thr--;if(c.mood>45){c.thr=0;if(n.human)log(n.id,`${c.nm} is satisfied and keeps its investment in your country.`,null,'good');}else if(c.thr<=0)coPull(c,n);}
-    if(c.cd>0)c.cd--;else if(!c.off&&!(c.thr>0)){c.cd=150+Math.floor(R()*120);coEvent(c,n);}
+    if(c.cd>0)c.cd--;else if(c.k!==-2&&!c.off&&!(c.thr>0)){c.cd=150+Math.floor(R()*120);coEvent(c,n);}
     n.coMul+=CO_GDP*c.w*c.inv;
   }
   for(const n of ns)if(n.coMul>1.6)n.coMul=1.6;
+  /* a nation's restaurants form its own food company: the government keeps 60% of the shares, the rest trade on the exchange */
+  for(const n of ns){if(!n.alive||!(n.b.diner>0)||n.myCo!=null)continue;
+    const c=mkCo(-2,n.id,`${n.name} Foods`);c.k=-2;c.sec='Restaurants';c.usd=-2;c.home=n.id;c.w=0.03;c.hold={[n.id]:60};G.cos.push(c);n.myCo=c.id;
+    if(n.human)log(n.id,`Your restaurants now form ${c.nm}, a company your government owns 60% of. Its shares trade on the stock exchange in the Treasury.`,null,'good');}
+  for(const c of G.cos)if(c.k===-2&&ns[c.o]&&ns[c.o].alive){const H=ns[c.o],k=H.b.diner||0;c.w=clamp(0.03*k,0.01,0.25);c.has=`${k} restaurant${k===1?'':'s'} serving meals`;}
 }
 function holdElections(){
   let kept=0,out=0;
@@ -3969,7 +4059,7 @@ function serialize(){
     attacks:G.attacks.map(a=>a.lm!=null?{a:a.a,t:a.t,troops:a.troops,lm:a.lm}:{a:a.a,t:a.t,troops:a.troops}),boats:G.boats.map(b=>Object.assign({},b)),air:G.air.map(a=>Object.assign({},a)),reqs:G.reqs,
     time:G.time,tick:G.tick,phase:G.phase,spawnLeft:G.spawnLeft,season:G.season,year:G.year,cardYear:G.cardYear,peaceT:G.peaceT,peaceOver:G.peaceOver,top:G.top,topTemp:G.topTemp,gpx:G.gpx,rpB:G.rpB||0,
     rel:Array.from(G.rel),ally:Array.from(G.ally),sanc:Array.from(G.sanc),log:G.log.slice(-60),over:G.over,asm:G.asm?JSON.parse(JSON.stringify(G.asm)):null,asmN:G.asmN||0,
-    cos:G.cos?JSON.parse(JSON.stringify(G.cos)):null,
+    cos:G.cos?JSON.parse(JSON.stringify(G.cos)):null,cm:G.cm?JSON.parse(JSON.stringify(G.cm)):null,
     villages:(G.villages||[]).filter(v=>v.alive).map(v=>Object.assign({},v,{tl:v.tl.filter(t=>G.vil[t]===v.id)}))};
 }
 function restore(s){
@@ -3981,7 +4071,7 @@ function restore(s){
   G.attacks=s.attacks.map(a=>{const o={a:a.a,t:a.t,troops:a.troops,idle:0,cands:[],score:[]};if(a.lm!=null)o.lm=a.lm;return o;});
   G.boats=s.boats||[];G.air=s.air||[];G.ships=[];G.raids=[];G.reqs=s.reqs||[];if(s.road){G.road.set(s.road);G.roadN=s.roadN||1;}
   for(const k of ['time','tick','phase','spawnLeft','season','year','cardYear','peaceT','peaceOver','top','topTemp','gpx','over'])G[k]=s[k];G.rpB=s.rpB||0;
-  G.cos=s.cos||null;
+  G.cos=s.cos||null;G.cm=s.cm||null;
   G.rel.set(s.rel);G.ally.set(s.ally);G.sanc.set(s.sanc);G.log=s.log||[];G.asm=s.asm||null;G.asmN=s.asmN||0;
   G.diff=DIFF[s.opts.difficulty]||DIFF.normal;
   /* villages: as saved (a war saved before villages existed has none) */
@@ -4090,6 +4180,7 @@ function drawIcon(c,type,x,y,s,ring){
     case 'silo':c.moveTo(-k*0.42,k*0.9);c.lineTo(-k*0.42,-k*0.35);c.quadraticCurveTo(0,-k*1.25,k*0.42,-k*0.35);c.lineTo(k*0.42,k*0.9);c.closePath();c.fill();break;
     case 'raider':c.moveTo(-k,k*0.15);c.lineTo(k*1.05,k*0.15);c.lineTo(k*0.6,k*0.7);c.lineTo(-k*0.75,k*0.7);c.closePath();c.fill();c.fillRect(-k*0.45,-k*0.3,k*0.6,k*0.45);c.fillRect(-k*0.25,-k*0.62,k*0.25,k*0.35);c.moveTo(k*0.2,0);c.lineTo(k*0.9,-k*0.35);c.stroke();break;
     case 'oilrig':c.moveTo(-k*0.55,k*0.9);c.lineTo(0,-k*0.95);c.lineTo(k*0.55,k*0.9);c.moveTo(-k*0.3,k*0.25);c.lineTo(k*0.3,k*0.25);c.moveTo(-k*0.9,k*0.9);c.lineTo(k*0.9,k*0.9);c.stroke();c.beginPath();c.arc(0,-k*0.95,k*0.2,0,Math.PI*2);c.fill();break;
+    case 'diner':c.arc(0,-k*0.05,k*0.85,Math.PI,0);c.closePath();c.fill();c.beginPath();c.moveTo(-k*0.85,k*0.3);c.lineTo(k*0.85,k*0.3);c.stroke();c.beginPath();c.rect(-k*0.85,k*0.55,k*1.7,k*0.3);c.fill();break;
     case 'carplant':c.moveTo(-k,k*0.45);c.lineTo(-k,k*0.05);c.lineTo(-k*0.45,-k*0.1);c.lineTo(-k*0.2,-k*0.5);c.lineTo(k*0.35,-k*0.5);c.lineTo(k*0.65,-k*0.1);c.lineTo(k,k*0.05);c.lineTo(k,k*0.45);c.closePath();c.fill();break;
     case 'goldmine':c.moveTo(-k*0.95,k*0.85);c.lineTo(-k*0.6,k*0.2);c.lineTo(k*0.6,k*0.2);c.lineTo(k*0.95,k*0.85);c.closePath();c.fill();c.beginPath();c.moveTo(-k*0.55,-k*0.05);c.lineTo(k*0.35,-k*0.95);c.moveTo(-k*0.1,-k*0.98);c.quadraticCurveTo(k*0.55,-k*0.85,k*0.8,-k*0.3);c.stroke();break;
     case 'gov':c.moveTo(-k,-k*0.32);c.lineTo(0,-k);c.lineTo(k,-k*0.32);c.closePath();c.fill();c.fillRect(-k,k*0.62,k*2,k*0.28);for(let j=0;j<4;j++)c.fillRect(-k*0.86+j*k*0.5,-k*0.2,k*0.22,k*0.82);break;
@@ -4305,6 +4396,14 @@ function drawSprite(b,sx,sy,u,n,t){
       ctx.fillStyle=`rgba(94,227,242,${0.55+0.45*Math.sin(t*3+b.tile)})`;ctx.beginPath();ctx.arc(sx,top,u*0.06,0,Math.PI*2);ctx.fill();
       ctx.save();ctx.translate(sx+u*0.34,sy+u*0.12);ctx.rotate(Math.sin(t*2+b.tile)*0.35);ctx.fillStyle=c;ctx.fillRect(-u*0.24,-u*0.035,u*0.48,u*0.07);ctx.restore();
       box(sx-u*0.38,sy+u*0.4,u*0.22,u*0.22,u*0.1,['#1c2128','#11151a','#2a313a']);ctx.fillStyle=TK.holo;ctx.fillRect(sx-u*0.48,sy+u*0.3,u*0.2,u*0.025);break;}
+    case 'diner':{
+      shadow(sx,sy+u*0.36,u*0.5,u*0.14);
+      box(sx,sy+u*0.34,u*0.74,u*0.3,u*0.16,['#e9e4da','#b9b2a4','#f5f1ea']);
+      {const tp=sy+u*0.04;poly([sx-u*0.42,tp,sx-u*0.34,tp-u*0.12,sx+u*0.34,tp-u*0.12,sx+u*0.42,tp],'#d63b2f');
+       for(let k=0;k<4;k++){ctx.fillStyle=k%2?'#f5f1ea':'#d63b2f';ctx.fillRect(sx-u*0.37+k*u*0.185,tp,u*0.185,u*0.06);}}
+      ctx.fillStyle=`rgba(255,226,150,${0.7+0.3*Math.sin(t*2+b.tile)})`;ctx.fillRect(sx-u*0.28,sy+u*0.16,u*0.56,u*0.1);
+      ctx.fillStyle='#5c6672';ctx.fillRect(sx+u*0.38,sy-u*0.5,u*0.04,u*0.72);
+      ctx.fillStyle='#f2b632';ctx.beginPath();ctx.arc(sx+u*0.4,sy-u*0.56,u*0.13,0,Math.PI*2);ctx.fill();ctx.fillStyle=c;ctx.beginPath();ctx.arc(sx+u*0.4,sy-u*0.56,u*0.06,0,Math.PI*2);ctx.fill();break;}
     case 'carplant':{
       shadow(sx,sy+u*0.38,u*0.58,u*0.15);
       box(sx,sy+u*0.34,u*0.9,u*0.34,u*0.18,CHROME);const tp=sy;
@@ -5783,6 +5882,8 @@ function buildings3D(){
         break;}
       case 'factory':put(B.box,nb++,x,h,z,0.9,0.36,0.6,0,STL);for(let k=0;k<3;k++)put(B.cone,nc++,x-0.3+k*0.3,h+0.36,z,0.32,0.2,0.62,Math.PI/4,n.css);put(B.cyl,ny++,x+0.32,h,z+0.22,0.14,1.1,0.14,0,'#8f98a4');put(B.cyl,ny++,x+0.1,h,z+0.24,0.11,0.85,0.11,0,'#7a8591');put(B.cyl,ny++,x+0.32,h+1.1,z+0.22,0.16,0.05,0.16,0,'#b23b2e');break;
       case 'oilrig':put(B.box,nb++,x,h,z,0.8,0.08,0.8,0,STL);put(B.cone,nc++,x,h+0.08,z,0.5,1.4,0.5,Math.PI/4,'#8f98a4');put(B.dome,nd++,x,h+1.48,z,0.14,0.14,0.14,0,'#5ee3f2');put(B.cyl,ny++,x+0.3,h,z+0.25,0.22,0.3,0.22,0,'#1c2128');break;
+      case 'diner':put(B.box,nb++,x,h,z,0.72,0.3,0.55,0,'#ece7dc');put(B.box,nb++,x,h+0.3,z,0.8,0.05,0.62,0,'#d63b2f');put(B.box,nb++,x,h+0.08,z+0.28,0.5,0.12,0.02,0,'#ffe29a');
+        put(B.cyl,ny++,x+0.38,h,z+0.3,0.04,0.75,0.04,0,'#5c6672');put(B.dome,nd++,x+0.38,h+0.75,z+0.3,0.14,0.14,0.14,0,'#f2b632');break;
       case 'carplant':put(B.box,nb++,x,h,z,1.0,0.35,0.6,0,CHR);put(B.box,nb++,x,h+0.35,z,1.02,0.04,0.62,0,'#5ee3f2');put(B.cone,nc++,x,h+0.39,z,1.1,0.18,0.7,Math.PI/4,n.css);put(B.box,nb++,x+0.2,h,z+0.45,0.32,0.09,0.18,0,n.css);break;
       case 'goldmine':put(B.box,nb++,x-0.25,h,z,0.06,1.3,0.06,0,STL);put(B.box,nb++,x+0.05,h,z,0.06,1.3,0.06,0,STL);put(B.box,nb++,x-0.1,h+0.6,z,0.36,0.05,0.05,0,STL);put(B.box,nb++,x-0.1,h+1.3,z,0.44,0.06,0.16,0,STL);put(B.cyl,ny++,x-0.1,h+1.36,z,0.3,0.04,0.3,0,'#3c444e');
         put(B.box,nb++,x+0.4,h,z+0.2,0.42,0.3,0.36,0,'#8d7a5e');put(B.cone,nc++,x+0.4,h+0.3,z+0.2,0.62,0.22,0.52,Math.PI/4,n.css);put(B.box,nb++,x-0.1,h,z+0.05,0.26,0.16,0.22,0,'#2a2420');
@@ -5822,7 +5923,7 @@ function walkSolids(b,tx,ty){
   const S=V3.solids,cx=tx+0.5,cy=ty+0.5,box=(ox,oy,hw,hd)=>S.push([cx+ox-hw,cy+oy-hd,cx+ox+hw,cy+oy+hd]);
   switch(b.type){
     case 'market':box(0,0,0.43,0.43);break;case 'defense':box(0,0,0.16,0.16);break;case 'mill':box(0.15,-0.1,0.25,0.22);break;
-    case 'factory':box(0,0,0.46,0.31);break;case 'oilrig':box(0,0,0.4,0.4);break;case 'carplant':box(0,0,0.5,0.3);break;
+    case 'factory':box(0,0,0.46,0.31);break;case 'oilrig':box(0,0,0.4,0.4);break;case 'carplant':box(0,0,0.5,0.3);break;case 'diner':box(0,0,0.36,0.28);break;
     case 'goldmine':box(0.4,0.2,0.21,0.18);box(-0.1,0,0.2,0.05);break;case 'silo':box(0,0,0.45,0.45);break;case 'goldendome':box(0,0,0.8,0.8);break;
     case 'irondome':box(-0.1,0.05,0.6,0.2);break;case 'farm':box(0.92,-0.42,0.21,0.18);box(0.92,0.12,0.1,0.1);break;
     case 'port':{const d=b._wd||[0,0];box(-d[0]*0.1,-d[1]*0.1,0.25,0.25);break;}
@@ -6323,7 +6424,7 @@ function render3D(rdt,realDt){
 let HIST={t:[],v:[],f:[],p:[]},histT=-99,econMode='fx',econAcc=0,econTop=10,econHover=-1;
 function fxv(v){return !(v>0)?'–':v>=1000?fmt(v):v.toFixed(2);}
 function econShown(){const alive=G.nations.filter(n=>n.alive).sort((a,b)=>econMode==='val'?b.val-a.val:b.fx-a.fx),show=alive.slice(0,econTop),P=me();if(P&&P.alive&&!show.includes(P))show.push(P);return {alive,show};}
-function resetHist(){HIST={t:[],v:G?G.nations.map(()=>[]):[],f:G?G.nations.map(()=>[]):[],p:G?G.nations.map(()=>[]):[],gm:[],c:[]};histT=-99;CND={base:[],cur:null,eps:0,lastT:-1};CNDG={base:[],cur:null,eps:0,lastT:-1};candleHover=-1;}
+function resetHist(){HIST={t:[],v:G?G.nations.map(()=>[]):[],f:G?G.nations.map(()=>[]):[],p:G?G.nations.map(()=>[]):[],gm:[],c:[],r:{food:[],wood:[],stone:[],oil:[]}};histT=-99;CND={base:[],cur:null,eps:0,lastT:-1};CNDG={base:[],cur:null,eps:0,lastT:-1};candleHover=-1;}
 /* ---------- Candlestick chart of your own currency ----------
    one base candle per game second from your real exchange rate: open = last close, close = the rate now.
    Highs and lows also catch small market-noise prints around the real rate, so the wicks look like a live market. */
@@ -6397,9 +6498,9 @@ function drawCandles(){
 /* the line chart shows exchange rates, or each nation's food price in its own money */
 function econNow(n){return econView==='food'?foodPrice(n):econMode==='val'?n.val:n.fx;}
 function setEconView(v){
-  econView=v==='candle'||v==='gold'||v==='food'||v==='cos'?v:'line';const box=$('econ'),cv=econView==='candle'||econView==='gold';box.classList.toggle('cv',cv);$('candleBox').hidden=!cv;candleHover=-1;
-  {const t=box.querySelector('.econ-t');if(t&&t.lastChild)t.lastChild.textContent=econView==='food'?'Food prices':econView==='cos'?'Company shares':'Currency markets';$('econNote').hidden=econView!=='food'&&econView!=='cos';
-   $('econNote').textContent=econView==='cos'?'Share price of each company in world credits (WC): your country\'s companies plus the world\'s most valuable. Buy and sell shares in the Treasury.':'Price of 1 food in each nation\'s own money. A weak currency, poverty and empty granaries push it up.';}
+  econView=v==='candle'||v==='gold'||v==='food'||v==='cos'||v==='cm'?v:'line';const box=$('econ'),cv=econView==='candle'||econView==='gold';box.classList.toggle('cv',cv);$('candleBox').hidden=!cv;candleHover=-1;
+  {const t=box.querySelector('.econ-t');if(t&&t.lastChild)t.lastChild.textContent=econView==='food'?'Food prices':econView==='cos'?'Company shares':econView==='cm'?'Commodities':'Currency markets';$('econNote').hidden=econView!=='food'&&econView!=='cos'&&econView!=='cm';
+   $('econNote').textContent=econView==='cm'?'How the world prices of food, wood, stone and oil have moved (in %); the list gives each price in world credits (WC). Import and export them in the Treasury.':econView==='cos'?'Share price of each company in world credits (WC): your country\'s companies plus the world\'s most valuable. Buy and sell shares in the Treasury.':'Price of 1 food in each nation\'s own money. A weak currency, poverty and empty granaries push it up.';}
   document.querySelectorAll('#econ [data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===econView)));
   try{localStorage.setItem('ltdt-econview',econView);}catch(e){}drawEcon();updateEconLegend();
 }
@@ -6409,15 +6510,18 @@ function sampleHist(){
   HIST.t.push(G.time);
   G.nations.forEach((n,k)=>{HIST.v[k].push(n.alive?n.val:NaN);HIST.f[k].push(n.alive?n.fx:NaN);if(HIST.p[k])HIST.p[k].push(n.alive?foodPrice(n):NaN);});
   if(HIST.gm){const P=me();HIST.gm.push(P&&P.alive?goldPrice(P):NaN);}
+  /* world commodity prices */
+  {HIST.r=HIST.r||{};const L=HIST.t.length;for(const r of CM_RES){let a=HIST.r[r];if(!a)a=HIST.r[r]=new Array(L-1).fill(NaN);a.push(G.cm&&G.phase==='play'?cmPx(r):NaN);}}
   /* company share prices, one series per company, lined up with HIST.t */
   if(G.cos){HIST.c=HIST.c||[];const L=HIST.t.length;G.cos.forEach((c,k)=>{let a=HIST.c[k];if(!a)a=HIST.c[k]=new Array(L-1).fill(NaN);const H=G.nations[c.o];a.push(H&&H.alive?coPx(c):NaN);});}
-  if(HIST.t.length>150){HIST.t.shift();for(const a of HIST.v)a.shift();for(const a of HIST.f)a.shift();for(const a of HIST.p)a.shift();if(HIST.c)for(const a of HIST.c)if(a)a.shift();if(HIST.gm&&HIST.gm.length>150)HIST.gm.shift();}
+  if(HIST.t.length>150){HIST.t.shift();for(const a of HIST.v)a.shift();for(const a of HIST.f)a.shift();for(const a of HIST.p)a.shift();if(HIST.c)for(const a of HIST.c)if(a)a.shift();if(HIST.r)for(const k in HIST.r)HIST.r[k].shift();if(HIST.gm&&HIST.gm.length>150)HIST.gm.shift();}
 }
 function drawEcon(){
   const box=$('econ');if(!G||G.demo||box.classList.contains('min'))return;
   {const P=me(),b=$('cvBtn');if(P&&b.dataset.cur!==P.cur){b.dataset.cur=P.cur;b.textContent=`${P.cur} · candles`;}}
   if(econView==='candle'||econView==='gold'){drawCandles();return;}
   if(econView==='cos'){drawCoChart();return;}
+  if(econView==='cm'){drawCmChart();return;}
   const c=$('econCv'),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
   if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);}
   const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);
@@ -6474,8 +6578,34 @@ function drawCoChart(){
   x.fillStyle=TK.muted;x.font=`500 9.5px ${FN}`;x.textAlign='right';x.textBaseline='top';x.fillText(lab(qAt(1)),w,1);x.textBaseline='bottom';x.fillText(lab(qAt(h-1)),w,h-1);
   x.textBaseline='middle';for(let k=1;k<4;k++){const y=Math.round(h*k/4);x.fillText(lab(qAt(y)),w,y);}
 }
+function drawCmChart(){
+  const c=$('econCv'),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
+  if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);}
+  const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);
+  x.strokeStyle='rgba(94,227,242,.1)';x.lineWidth=1;for(let k=1;k<4;k++){const y=Math.round(h*k/4)+0.5;x.beginPath();x.moveTo(0,y);x.lineTo(w,y);x.stroke();}
+  const L=HIST.t.length;
+  if(L<2||!HIST.r||!G.cm){x.fillStyle=TK.muted;x.font=`500 11px ${FN}`;x.textAlign='center';x.textBaseline='middle';x.fillText(G.phase==='play'?'Collecting market data…':'Markets open when the war begins',w/2,h/2);return;}
+  /* oil costs far more than food, so every line shows its change in % since the start of the chart */
+  const f0={};for(const r of CM_RES){const sr=HIST.r[r]||[];f0[r]=sr.find(v=>v>0)||0;}
+  const pc=(r,v)=>(v/f0[r]-1)*100;
+  let lo=Infinity,hi=-Infinity;for(const r of CM_RES)if(f0[r]>0)for(const v of HIST.r[r])if(v>0){const p=pc(r,v);if(p<lo)lo=p;if(p>hi)hi=p;}
+  if(!isFinite(lo))return;if(hi-lo<2){hi+=1;lo-=1;}const pad=(hi-lo)*0.1;lo-=pad;hi+=pad;
+  const pw=w-40,X=i=>i/(L-1)*pw,Y=v=>h-4-(v-lo)/(hi-lo)*(h-8);
+  if(lo<0&&hi>0){x.strokeStyle='rgba(94,227,242,.28)';x.beginPath();x.moveTo(0,Math.round(Y(0))+0.5);x.lineTo(pw,Math.round(Y(0))+0.5);x.stroke();}
+  for(const r of CM_RES){const sr=HIST.r[r];if(!sr||!(f0[r]>0))continue;x.beginPath();let pen=false;for(let i=0;i<L;i++){const v=sr[i];if(!(v>0)){pen=false;continue;}if(!pen){x.moveTo(X(i),Y(pc(r,v)));pen=true;}else x.lineTo(X(i),Y(pc(r,v)));}
+    x.strokeStyle=r==='oil'?'#7f93a8':CM_COL[r];x.lineWidth=1.8;x.stroke();}
+  if(econHover>=0&&econHover<L){const hx=Math.round(X(econHover))+0.5;x.strokeStyle='rgba(94,227,242,.55)';x.setLineDash([3,3]);x.beginPath();x.moveTo(hx,0);x.lineTo(hx,h);x.stroke();x.setLineDash([]);}
+  const pl=v=>`${v>=0?'+':'−'}${Math.abs(v).toFixed(Math.abs(hi-lo)<10?1:0)}%`;
+  x.fillStyle=TK.muted;x.font=`500 9.5px ${FN}`;x.textAlign='right';x.textBaseline='top';x.fillText(pl(hi),w,1);x.textBaseline='bottom';x.fillText(pl(lo),w,h-1);
+  x.textBaseline='middle';for(let k=1;k<4;k++){const y=Math.round(h*k/4);x.fillText(pl(lo+(h-4-y)/(h-8)*(hi-lo)),w,y);}
+}
 function updateEconLegend(){
   if(!G||G.demo||$('econ').classList.contains('min'))return;
+  if(econView==='cm'){const L=HIST.t.length,back=Math.max(0,L-31),P=me();
+    $('econLeg').innerHTML=CM_RES.map((r,i)=>{const sr=HIST.r&&HIST.r[r],hv=econHover>=0&&econHover<L-1?sr&&sr[econHover]:null,now=hv>0?hv:cmPx(r),old=sr&&sr[hv>0?Math.max(0,econHover-30):back];
+      let d='<span class="d"></span>';if(old>0&&L>3){const chg=(now-old)/old*100;d=`<span class="d ${chg<0?'neg':'pos'}">${chg>=0?'+':'−'}${Math.abs(chg).toFixed(1)}%</span>`;}
+      return `<li><span class="rk">${i+1}</span><span class="sw" style="background:${r==='oil'?'#7f93a8':CM_COL[r]}"></span><span class="nm">${CM_NAME[r]}${P?` · you have ${fmt(Math.floor(P[r]||0))}`:''}</span><span class="v" title="World price of 1 ${r} in WC">${now.toFixed(2)}</span>${d}</li>`;}).join('');
+    return;}
   if(econView==='cos'){const show=coShown(),L=HIST.t.length,back=Math.max(0,L-31);
     $('econLeg').innerHTML=show.map((co,i)=>{const H=G.nations[co.o],sr=HIST.c&&HIST.c[co.id],hv=econHover>=0&&econHover<L-1?sr&&sr[econHover]:null,now=hv>0?hv:coPx(co),old=sr&&sr[hv>0?Math.max(0,econHover-30):back];
       let d='<span class="d"></span>';if(old>0&&L>3){const chg=(now-old)/old*100;d=`<span class="d ${chg<0?'neg':'pos'}">${chg>=0?'+':'−'}${Math.abs(chg).toFixed(1)}%</span>`;}
@@ -6964,6 +7094,9 @@ function updateAsm(){
 function bindAsm(){
   ['Rally','Ads','Door','Debate','Promise'].forEach(k=>{$('cp'+k).onclick=()=>issue('cp',k.toLowerCase());});
   $('coList').onclick=e=>{const k=e.target.closest('button[data-bk]');if(k){issue('bk',+k.closest('.co').dataset.id,k.dataset.bk);return;}const b=e.target.closest('button[data-co]');if(b)issue('co',+b.dataset.co,+b.dataset.ok);};
+  $('cmList').onclick=e=>{const b=e.target.closest('button[data-cm]');if(!b)return;issue('cm',b.closest('.strow').dataset.r,b.dataset.cm==='b'?cmQty:-cmQty);};
+  $('cmSur').onclick=()=>issue('cmsur');
+  document.querySelectorAll('#cmQty button').forEach(b=>b.onclick=()=>{cmQty=+b.dataset.q;document.querySelectorAll('#cmQty button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const P=me();if(P)updateCommodities(P);});
   $('stList').onclick=e=>{const b=e.target.closest('button[data-st]');if(!b)return;const id=+b.closest('.strow').dataset.id;issue('st',id,b.dataset.st==='b'?stQty:-stQty);};
   document.querySelectorAll('#stView button').forEach(b=>b.onclick=()=>{stView=b.dataset.sv;document.querySelectorAll('#stView button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const P=me();if(P)updateStocks(P);});
   document.querySelectorAll('#stQty button').forEach(b=>b.onclick=()=>{stQty=+b.dataset.q;document.querySelectorAll('#stQty button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const P=me();if(P)updateStocks(P);});
@@ -7057,7 +7190,7 @@ function buildStaticUI(){
   document.querySelectorAll('#econ [data-top]').forEach(b=>{b.setAttribute('aria-pressed',String(+b.dataset.top===econTop));b.onclick=()=>{econTop=+b.dataset.top;document.querySelectorAll('#econ [data-top]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));try{localStorage.setItem('ltdt-econtop',String(econTop));}catch(e){}drawEcon();updateEconLegend();};});
   {const cv=$('econCv'),hov=e=>{if(!G||G.demo)return;const L=HIST.t.length;if(L<2)return;const r=cv.getBoundingClientRect(),pw=r.width-36,px=e.clientX-r.left;econHover=clamp(Math.round(px/pw*(L-1)),0,L-1);drawEcon();updateEconLegend();};cv.addEventListener('pointermove',hov);cv.addEventListener('pointerdown',hov);cv.addEventListener('pointerleave',()=>{econHover=-1;drawEcon();updateEconLegend();});}
   document.querySelectorAll('#econ [data-view]').forEach(b=>b.onclick=()=>setEconView(b.dataset.view));
-  try{const v=localStorage.getItem('ltdt-econview');if(v==='candle'||v==='gold'||v==='line'||v==='food'||v==='cos')econView=v;const t=+localStorage.getItem('ltdt-candletf');if([5,15,60,300].includes(t))candleTf=t;}catch(e){}
+  try{const v=localStorage.getItem('ltdt-econview');if(v==='candle'||v==='gold'||v==='line'||v==='food'||v==='cos'||v==='cm')econView=v;const t=+localStorage.getItem('ltdt-candletf');if([5,15,60,300].includes(t))candleTf=t;}catch(e){}
   document.querySelectorAll('#cdTf [data-tf]').forEach(b=>{b.setAttribute('aria-pressed',String(+b.dataset.tf===candleTf));b.onclick=()=>{candleTf=+b.dataset.tf;candleHover=-1;document.querySelectorAll('#cdTf [data-tf]').forEach(q=>q.setAttribute('aria-pressed',String(q===b)));try{localStorage.setItem('ltdt-candletf',String(candleTf));}catch(e){}drawEcon();};});
   {const cv=$('candleCv'),hov=e=>{if(!G||G.demo)return;const r=cv.getBoundingClientRect(),pw=r.width-50,px=e.clientX-r.left,n=Math.max(8,Math.floor(pw/7)),cs=candleSeries(candleTf,n);if(cs.length<2)return;const i=clamp(cs.length-1-Math.floor((pw-px)/7),0,cs.length-1);candleHover=cs[i].t;candleHY=e.clientY-r.top;drawEcon();};
    cv.addEventListener('pointermove',hov);cv.addEventListener('pointerdown',hov);cv.addEventListener('pointerleave',()=>{candleHover=-1;candleHY=-1;drawEcon();});}
@@ -7504,7 +7637,7 @@ function updateRealm(){
    $('nextTip').textContent=tip;
    $('eraPips').innerHTML=[0,1,2,3].map(k=>`<i class="${k<=P.era?'on':''}"></i>`).join('');}
   $('happyVal').textContent=`${Math.round(P.happiness)} → ${Math.round(P.hTarget)}`;$('happyFill').style.width=clamp(P.happiness,0,100)+'%';
-  const L={base:'Baseline',tax:'Income tax',rations:'Rations',markets:'Trade centers',inflation:'Prices (inflation)',reserve:'Reserve printing (no gold cover)',council:'Council decrees',famine:'Famine',winter:'Winter',betrayal:'Betrayal',politics:'Election result',poverty:'Poverty (food prices)',cars:'Electric cars',gov:'Seat of government'};
+  const L={base:'Baseline',tax:'Income tax',rations:'Rations',markets:'Trade centers',inflation:'Prices (inflation)',reserve:'Reserve printing (no gold cover)',council:'Council decrees',famine:'Famine',dining:'Restaurants',winter:'Winter',betrayal:'Betrayal',politics:'Election result',poverty:'Poverty (food prices)',cars:'Electric cars',gov:'Seat of government'};
   $('happyParts').innerHTML=Object.entries(P.hParts).filter(([k,v])=>k==='base'||Math.abs(v)>=0.5).map(([k,v])=>`<li><span>${L[k]||k}</span><span class="pv ${v<0?'neg':k==='base'?'':'pos'}">${k==='base'?'':v>0?'+':'−'}${Math.round(Math.abs(v))}</span></li>`).join('');
   $('happyHint').textContent=P.happiness<25?'Your people are in open revolt. Provinces will break away until happiness rises above 25.':P.happiness<40?'Discontent is spreading. Below 25, provinces revolt.':'Happy citizens grow faster and work harder.';
   $('stFood').textContent=`${fmt(P.food)} / ${fmt(P.foodCap)}`;
@@ -7540,8 +7673,8 @@ function updateRealm(){
    btn('cpPromise',L.promise,!open||!!P.cPro,!open?closed:P.cPro?'Promised: tax −5 points if you win':'Once · +4 now, tax −5 points if you win');
    const st=P.opp>0?` The opposition (${rival}) governs for ${mmss(P.opp)}: taxes capped at 10% and locked, no money printing, no new wars. Then a snap ${pol.dem?'election':'vote'}: campaign now to win power back.`:P.mandate>0?` Mandate: +8 happiness for ${Math.ceil(P.mandate)}s.`:P.crisis>0?` Caretaker cabinet for ${Math.ceil(P.crisis)}s: taxes capped at 10%, no money printing.`:'';
    $('electHint').textContent=(!play?'Votes begin once the war for the map starts.':P.opp>0?'You are out of power.':`Next ${pol.vote}: Year ${P.vote}, in ${mmss(wait)}.${campOpen(P)?' Campaign season is open!':''} You need 50%: the economy counts most, then approval and your campaign.`)+(P.lastElect?` Last time you ${P.lastElect.won?'won':'lost'} with ${P.lastElect.pct}%.`:'')+st+' Workers care about happiness and food, merchants about the currency and trade, soldiers about winning land.';}
-  {const list=(G.cos||[]).filter(c=>c.o===P.id),box=$('coList'),key=list.map(c=>c.id+(c.off?c.off.type:'')+(c.thr>0?'t':'')).join(',');
-   const val=c=>c.usd>0?`≈ $${c.usd>=1000?(c.usd/1000).toFixed(2)+'T':c.usd+'B'}`:c.usd===0?'State-owned':'Local firm';
+  {const list=(G.cos||[]).filter(c=>c.o===P.id),box=$('coList'),key=list.map(c=>c.id+(c.off?c.off.type:'')+(c.thr>0?'t':'')+(c.k===-2?c.has:'')).join(',');
+   const val=c=>c.usd>0?`≈ $${c.usd>=1000?(c.usd/1000).toFixed(2)+'T':c.usd+'B'}`:c.usd===0?'State-owned':c.usd===-2?'Founded by you':'Local firm';
    if(box.dataset.k!==key){box.dataset.k=key;
      box.innerHTML=list.length?list.map(c=>`<div class="co" data-id="${c.id}"><div class="co-h"><b class="co-n">${esc(c.nm)}</b><span class="co-v">${val(c)}</span></div><div class="co-s">${esc(c.sec)} · CEO ${esc(c.ceo)}</div><div class="co-has">Owns ${esc(c.has)}</div><div class="co-m"><span>Mood</span><div class="meter"><div></div></div><span class="co-mv"></span></div><div class="co-i"></div><div class="co-px"></div>${/Bank/.test(c.sec)?`<div class="cp-acts co-bank"><button type="button" class="btn ghost" data-bk="loan"><span class="bk-l">Borrow</span><span class="bk-s"></span></button><button type="button" class="btn ghost" data-bk="credit"><span class="bk-l">Bank credit</span><span class="bk-s"></span></button></div>`:''}${c.off?`<div class="co-off"><p class="co-ot"></p><div class="co-acts"><button type="button" class="btn" data-co="${c.id}" data-ok="1">Accept</button><button type="button" class="btn ghost" data-co="${c.id}" data-ok="0">Decline</button></div></div>`:''}${c.thr>0?'<div class="co-thr"></div>':''}</div>`).join(''):'<p class="hint">Your companies arrive when the war for the map begins.</p>';}
    for(const c of list){const el=box.querySelector(`.co[data-id="${c.id}"]`);if(!el)continue;const m=Math.round(c.mood),mood=m>=62?'Happy':m<=30?'Angry':'Neutral';
@@ -7579,7 +7712,23 @@ function updateCities(P){
 }
 /* phone screens: portrait up to 760px wide, or any phone turned sideways */
 const PHONE_MQ='(max-width:760px),(orientation:landscape) and (max-height:520px)';
-let fxRowEls=[],fxRowsFor=null,fxPct=20,printPct=0,fxDumpPct=100,stView='mine',stQty=1;
+let fxRowEls=[],fxRowsFor=null,fxPct=20,printPct=0,fxDumpPct=100,stView='mine',stQty=1,cmQty=100;
+const CM_COL={food:'#7fbf4d',wood:'#a8774a',stone:'#9aa3ad',oil:'#3a4652'},CM_NAME={food:'Food',wood:'Wood',stone:'Stone',oil:'Oil'};
+function updateCommodities(P){
+  const box=$('cmList');if(!box)return;const play=G.phase==='play';
+  if(!box.dataset.k){box.dataset.k='1';box.innerHTML=CM_RES.map(r=>`<div class="strow" data-r="${r}"><span class="sw" style="background:${CM_COL[r]}"></span><span class="nm"><b>${CM_NAME[r]}</b><small></small></span><span class="num px"></span><span class="num own"></span><span class="acts"><button type="button" class="btn sm" data-cm="b">Buy</button><button type="button" class="btn ghost sm" data-cm="s">Sell</button></span></div>`).join('');}
+  const L=HIST.t.length,back=Math.max(0,L-31);let sur=0;
+  for(const r of CM_RES){const el=box.querySelector(`.strow[data-r="${r}"]`),px=cmPx(r),have=Math.floor(P[r]||0),rt=(P.rate&&P.rate[r])||0,old=HIST.r&&HIST.r[r]&&HIST.r[r][back];
+    el.querySelector('.nm small').textContent=`${rt>=0?'+':'−'}${fmt(Math.abs(rt))}/s${r==='food'?` · granaries ${fmt(P.foodCap)}`:''}`;
+    const chg=old>0&&L>3?(px-old)/old*100:null;el.querySelector('.px').innerHTML=`${px.toFixed(2)}<small class="${chg==null?'':chg<0?'neg':'pos'}">${chg==null?'':(chg>=0?'+':'−')+Math.abs(chg).toFixed(1)+'%'}</small>`;
+    el.querySelector('.px').title=`1 ${r} = ${fmt(px/P.fx)} ${P.cur}`;el.querySelector('.own').textContent=fmt(have);
+    const [bb,sb]=el.querySelectorAll('button'),room=r==='food'?P.foodCap-P.food:r==='oil'?RES_OIL-P.oil:Infinity;
+    bb.disabled=!play||P.locked||room<1||P.money*P.fx<px*1.03;sb.disabled=!play||P.locked||have<1;
+    bb.title=`Import ${fmt(Math.min(cmQty,room))} ${r} for about ${fmt(px*1.03*Math.min(cmQty,room)/P.fx)} ${P.cur}`;sb.title=`Export ${fmt(Math.min(cmQty,have))} ${r} for about ${fmt(px*0.97*Math.min(cmQty,have)/P.fx)} ${P.cur}`;
+    const q=Math.floor((P[r]||0)-cmKeep(P,r));if(q>0)sur+=q*px*0.97/P.fx;}
+  $('cmSur').disabled=!play||P.locked||sur<1;$('cmSurS').textContent=sur>=1?`About ${fmt(sur)} ${P.cur} for what you don't need`:'No surplus right now';
+  $('cmTot').textContent=play?'world prices':'';
+}
 function updateStocks(P){
   const box=$('stList');if(!box)return;const play=G.phase==='play',all=(G.cos||[]).filter(c=>{const H=G.nations[c.o];return H&&H.alive;});
   let list=stView==='mine'?all.filter(c=>c.o===ME):stView==='held'?all.filter(c=>c.hold&&c.hold[ME]>0):all.slice();
@@ -7700,7 +7849,7 @@ function updateTreasury(){
   $('rationHint').textContent=`${RATION_NAME[P.rations]} rations: citizens eat ${Math.round(RATION_MULT[P.rations]*100)}% of normal, ${rh?(rh>0?'+':'−')+Math.abs(rh)+' happiness':'no mood change'}. Food: ${fmtRate(P.rate.food)}.`;
   const inc=P.inc;
   $('iTax').textContent=inc.tax.toFixed(1);$('iMarket').textContent=inc.market.toFixed(1);$('iFactory').textContent=inc.factory.toFixed(1);
-  $('iUrban').textContent=inc.urban.toFixed(1);$('iCars').textContent=(inc.cars||0).toFixed(1);$('iOil').textContent=(inc.oil||0).toFixed(1);updateForex(P);updateStocks(P);updateLoans(P);
+  $('iUrban').textContent=inc.urban.toFixed(1);$('iCars').textContent=(inc.cars||0).toFixed(1);$('iDiner').textContent=(inc.diner||0).toFixed(1);$('iOil').textContent=(inc.oil||0).toFixed(1);updateForex(P);updateStocks(P);updateCommodities(P);updateLoans(P);
   updateReserves(P);$('iTrade').textContent=P.tradeRate.toFixed(1);$('iTotal').textContent=P.rate.money.toFixed(1);$('iRes').textContent=P.rate.reserve.toFixed(2);
 }
 /* bombs per launch: 10 per level of your best silo */
@@ -7863,7 +8012,7 @@ const TOUR=[
   {el:['#nextTip'],box:el=>el.closest('.nextstep')||el,prep:()=>openTab('realm'),title:'Not sure what to do?',
     body:()=>`<p>The <b>Next step</b> tip on the Realm tab always tells you what your empire needs right now.</p><p>The Realm tab also shows your happiness, your elections and the World Assembly. Keep happiness above 25 or rebels take land.</p><p>Your country votes on its real-world schedule. Voters reward a growing economy, and in the last 2 minutes before each vote you can campaign: rallies, ads, town halls, a debate and a promise. Lose, and the opposition governs for 3 minutes.</p><p>Your country's big companies add up to 30% to your GDP and income. Keep taxes low and the country peaceful and stable, and they offer deals; anger them and they pull their money out.</p>`},
   {el:['#pane-treasury .block','#pane-treasury'],prep:()=>openTab('treasury'),title:'Your central bank',
-    body:()=>`<p>The <b>Treasury</b> tab is your central bank: buy and sell gold, print money, trade other currencies, borrow, and set taxes.</p><ul><li>With <b>5,000 gold bars</b> your currency rises on its own.</li><li>Printing more than your gold and oil cover weakens it.</li><li>The <b>Stock exchange</b> sells shares of every country's companies: owners earn dividends, and your banks can lend you money or create credit.</li></ul>`},
+    body:()=>`<p>The <b>Treasury</b> tab is your central bank: buy and sell gold, print money, trade other currencies, borrow, and set taxes.</p><ul><li>With <b>5,000 gold bars</b> your currency rises on its own.</li><li>Printing more than your gold and oil cover weakens it.</li><li>The <b>Stock exchange</b> sells shares of every country's companies: owners earn dividends, and your banks can lend you money or create credit.</li><li><b>Import and export</b> food, wood, stone and oil at world prices, or sell your surplus. Restaurants near your cities turn food into money and form your own food company.</li></ul>`},
   {el:['#econ'],title:'Currency markets',
     body:()=>`<p>This chart tracks every currency. Buy a rival’s currency, then <b>dump</b> it later to sink theirs and lift yours.</p><p>The strongest currency, backed by plenty of gold and oil, becomes the world reserve.</p>`},
   {el:['#pane-nations','[data-tab="nations"]'],prep:()=>openTab('nations'),title:'Other nations',
