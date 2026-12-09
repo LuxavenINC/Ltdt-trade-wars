@@ -328,6 +328,7 @@ table.ledger tr.total td{border-bottom:0;font-weight:600;color:var(--gold)}
 .co-staff .btn{min-height:40px}
 .co-fi{margin:0;font-size:12px;color:var(--muted)}
 .co-val{margin:0;font-size:12.5px;color:var(--paper)}
+.co-dem{margin:0;font-size:12px;color:var(--muted)}.co-dem.warn{color:var(--gold-hi)}.co-dem.bad{color:var(--bad)}
 .co-name{display:flex;gap:8px;align-items:center}
 .co-name input{flex:1;min-width:0;font:600 14px var(--f-ui);padding:8px 10px;min-height:40px;background:var(--panel-2);color:var(--paper);border:1px solid var(--rule-hi);border-radius:4px}
 .co-name input:focus{border-color:var(--gold);outline:none}
@@ -552,7 +553,8 @@ body.home #econ{display:none}
 #candleBox{display:flex;flex-direction:column;gap:6px}
 #candleBox[hidden],#econ.min #candleBox{display:none}
 .cd-bar{display:flex;align-items:center;justify-content:space-between;gap:4px 8px;flex-wrap:wrap}
-#cdTf{flex:none;margin-left:auto}
+#cdTf{flex:none;margin-left:auto;flex-wrap:wrap}
+#cdTf button{padding-inline:6px}
 .cd-px{font:600 13px var(--f-num);color:var(--paper);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cd-px .up{color:var(--good)}.cd-px .dn{color:var(--bad)}
 .cd-px small{font:500 10.5px var(--f-ui);color:var(--muted)}
@@ -1068,12 +1070,12 @@ em.hos{font-style:normal;font-weight:600}em.hos.h0{color:var(--good)}em.hos.h1{c
       <div class="econ-head"><span class="econ-t"><i></i>Currency markets</span>
         <div class="seg mini" role="group" aria-label="Currencies shown"><button type="button" data-top="10" aria-pressed="true">Top 10</button><button type="button" data-top="5" aria-pressed="false">Top 5</button></div>
         <button type="button" class="econ-min" id="econMin" aria-label="Minimise market chart">–</button></div>
-      <div class="seg mini econ-views" role="group" aria-label="Chart"><button type="button" data-view="line" aria-pressed="true">World · line</button><button type="button" data-view="candle" aria-pressed="false" id="cvBtn">My currency · candles</button><button type="button" data-view="gold" aria-pressed="false">Gold · candles</button><button type="button" data-view="food" aria-pressed="false">Food prices · line</button><button type="button" data-view="cos" aria-pressed="false">Company shares · line</button><button type="button" data-view="cm" aria-pressed="false">Commodities · line</button></div>
+      <div class="seg mini econ-views" role="group" aria-label="Chart"><button type="button" data-view="line" aria-pressed="true">World · line</button><button type="button" data-view="candle" aria-pressed="false" id="cvBtn">My currency · candles</button><button type="button" data-view="gold" aria-pressed="false">Gold · candles</button><button type="button" data-view="cos" aria-pressed="false">Company shares · line</button><button type="button" data-view="cm" aria-pressed="false">Commodities · line</button></div>
       <canvas id="econCv" aria-label="Live chart of each nation's currency value in world credits"></canvas>
       <ol class="econ-leg" id="econLeg"></ol>
       <p class="econ-note" id="econNote" hidden>Price of 1 food in each nation's own money. A weak currency, poverty and empty granaries push it up.</p>
       <div id="candleBox" hidden>
-        <div class="cd-bar"><span class="cd-px" id="cdPx"></span><div class="seg mini" id="cdTf" role="group" aria-label="Candle size"><button type="button" data-tf="5" aria-pressed="false">5s</button><button type="button" data-tf="15" aria-pressed="true">15s</button><button type="button" data-tf="60" aria-pressed="false">1m</button><button type="button" data-tf="300" aria-pressed="false">5m</button></div></div>
+        <div class="cd-bar"><span class="cd-px" id="cdPx"></span><div class="seg mini" id="cdTf" role="group" aria-label="Candle size"><button type="button" data-tf="1" aria-pressed="false">1s</button><button type="button" data-tf="5" aria-pressed="false">5s</button><button type="button" data-tf="15" aria-pressed="true">15s</button><button type="button" data-tf="60" aria-pressed="false">1m</button><button type="button" data-tf="300" aria-pressed="false">5m</button><button type="button" data-tf="900" aria-pressed="false">15m</button><button type="button" data-tf="3600" aria-pressed="false">1h</button><button type="button" data-tf="14400" aria-pressed="false">4h</button><button type="button" data-tf="86400" aria-pressed="false">1D</button></div></div>
         <canvas id="candleCv" aria-label="Candlestick chart of your currency's exchange rate"></canvas>
         <div class="ohlc" id="ohlc"></div>
       </div>
@@ -1473,7 +1475,7 @@ em.hos{font-style:normal;font-weight:600}em.hos.h0{color:var(--good)}em.hos.h1{c
     <div class="mk-head"><h3 id="mkTitle">Markets</h3><span class="mk-sub" id="mkSub"></span><button type="button" class="btn sm" id="mkTrade" title="Open the Treasury tab to buy currencies and buy back your own">Trade</button><button type="button" class="btn ghost sm" id="mkClose">Close</button></div>
     <div class="mk-board" id="mkBoard"></div>
     <div class="mk-slot" id="mkSlot"></div>
-    <p class="hint">Tap the chart buttons for every currency, your own currency's candles, gold candles or food prices. Changes are over the last minute. The full price table for every nation is on the Treasury tab.</p>
+    <p class="hint">Tap the chart buttons for every currency, your own currency's candles, gold candles, company shares or commodities (with your food price at home). Changes are over the last minute. The full price table for every nation is on the Treasury tab.</p>
   </div>
 </section>
 
@@ -2660,7 +2662,13 @@ function economy(n,dt){
   const dinNeed=(B.diner||0)*3*fPr,dinRun=dinNeed>0?(n.food>n.foodCap*0.25?1:clamp((foodP-foodC)/dinNeed,0,1)):0;
   /* staff add up to 60% more meals; keeping profit in the company (low dividends) adds up to 10%, paying out half takes 10%; wages cost 0.004 each a second */
   n.dWage=dStaff*0.004*nom;
-  inc.diner=(B.diner||0)*8*dinRun*fm*prod*nom*fPr*(1+0.6*dSr)*(1+0.5*(0.3-fPay))*(B.hq?1.1:1)-n.dWage;n.dinRun=dinRun;
+  /* meal prices: 8 is normal. Dearer meals earn more on each sale but fewer people buy them, and the meals nobody buys are wasted
+     (half their value lost). Held at 2,000 or more, customers drift away until, after about two years, nobody comes */
+  const mp=fco&&fco.mp>8?fco.mp:8,mm=mp/8;
+  if(fco){let ft=fco.fat||0;ft+=(mp>=2000?1/240:mp>=500?(mp-500)/1500/480:-1/180)*dt;fco.fat=clamp(ft,0,1);}
+  const dem=Math.pow(mm,-0.7)*(1-(fco?fco.fat||0:0)),dBase=(B.diner||0)*8*dinRun*fm*prod*nom*fPr*(1+0.6*dSr)*(1+0.5*(0.3-fPay))*(B.hq?1.1:1);
+  n.dDem=dem;n.dMm=mm;
+  inc.diner=dBase*mm*dem-dBase*0.5*(1-dem)-n.dWage;n.dinRun=dinRun;
   n.oil+=(oilP-oilNeed*run)*dt;inc.oil=0;if(n.oil>RES_OIL){inc.oil=(n.oil-RES_OIL)/dt*1.5*nom;n.oil=RES_OIL;}
   n.rate.oil=oilP-oilNeed*run;
   n.gp+=(1-n.gp)*Math.min(1,0.004*dt);
@@ -2691,7 +2699,7 @@ function economy(n,dt){
   const hp=n.hParts;
   hp.base=72;hp.tax=-Math.max(0,tx-0.1)*130;hp.rations=RATION_HAPPY[n.rations];hp.markets=Math.min(15,B.market*3);
   hp.inflation=n.pl>1?-Math.min(25,(n.pl-1)*14):Math.min(5,(1-n.pl)*8);hp.poverty=-n.poverty*25;
-  hp.council=n.mods.happy;hp.reserve=n.sCap>0&&n.sNeed>0?-50*(1-clamp(backingBars(n)/n.sNeed,0,1))*clamp((n.sHold||0)/RES_HOLD,0,1):0;hp.famine=n.starving?-30:0;hp.foodpx=-clamp((foodShort(n)-1.3)*20,0,35);hp.dining=Math.min(6,(B.diner||0)*dinRun);hp.winter=s===3?-4:0;hp.betrayal=n.traitor>0?-15:0;hp.politics=n.mandate>0?8:n.crisis>0?-6:0;hp.cars=Math.min(10,(B.carplant||0)*2*run);hp.gov=B.gov?10:0;
+  hp.council=n.mods.happy;hp.reserve=n.sCap>0&&n.sNeed>0?-50*(1-clamp(backingBars(n)/n.sNeed,0,1))*clamp((n.sHold||0)/RES_HOLD,0,1):0;hp.famine=n.starving?-30:0;hp.foodpx=-clamp((foodShort(n)-1.3)*20,0,35);hp.dining=Math.min(6,(B.diner||0)*dinRun)*Math.min(1,dem);hp.mealpx=-clamp(4*Math.log2(mm),0,30)*Math.min(1,0.25+(B.diner||0)/20);hp.winter=s===3?-4:0;hp.betrayal=n.traitor>0?-15:0;hp.politics=n.mandate>0?8:n.crisis>0?-6:0;hp.cars=Math.min(10,(B.carplant||0)*2*run);hp.gov=B.gov?10:0;
   let h=0;for(const k in hp)h+=hp[k];h=clamp(h,0,100);n.hTarget=h;
   n.happiness+=(h-n.happiness)*Math.min(1,0.12*dt);
   let g;
@@ -3957,6 +3965,8 @@ function coTrade(A,cid,q){
 /* run your food company: production 50-150%, hire or lay off staff 500 at a time, pay out 10-50% of profit as dividends */
 function foodCoAct(A,cid,what,v){
   const c=(G.cos||[])[cid];if(!c||c.k!==-2||c.o!==A.id||!A.alive)return null;
+  if(what==='price'){const p=+v<=8?8:clamp(Math.round(+v),100,3000);if(p===(c.mp||8))return null;const up=p>(c.mp||8);c.mp=p;mv(A,'fcm',`set meal prices at ${c.nm} to ${fmt(p)} ${A.cur}`,'mv');
+    return {msg:p===8?`${c.nm} is back to normal meal prices (8 ${A.cur}). Customers return as they forget the high prices.`:`${c.nm} now charges ${fmt(p)} ${A.cur} a meal.${up?' Each sale earns more but fewer people buy, and your citizens are unhappy.':''}${p>=2000?' At 2,000 or more customers drift away; after about two years nobody comes.':''}`,kind:p>=2000?'warn':'good'};}
   if(what==='prod'){const p=clamp(Math.round((+v||100)/25)*25,50,500)/100;if(p===(c.pr||1))return null;c.pr=p;mv(A,'fcp',`set ${c.nm}'s production to ${Math.round(p*100)}%`,'mv');
     return {msg:`${c.nm} now runs at ${Math.round(p*100)}% production: its restaurants use ${fmt((A.b.diner||0)*3*p)} food a second.`,kind:'good'};}
   if(what==='pay'){const p=clamp(Math.round((+v||30)/10)*10,10,50)/100,o=coPay(c);if(p===o)return null;c.pay=p;c.mood=clamp(c.mood+(p>o?2:-2),0,100);mv(A,'fcd',`set ${c.nm}'s dividends to ${Math.round(p*100)}% of profit`,'mv');
@@ -6605,7 +6615,7 @@ function render3D(rdt,realDt){
 let HIST={t:[],v:[],f:[],p:[]},histT=-99,econMode='fx',econAcc=0,econTop=10,econHover=-1;
 function fxv(v){return !(v>0)?'–':v>=1000?fmt(v):v.toFixed(2);}
 function econShown(){const alive=G.nations.filter(n=>n.alive).sort((a,b)=>econMode==='val'?b.val-a.val:b.fx-a.fx),show=alive.slice(0,econTop),P=me();if(P&&P.alive&&!show.includes(P))show.push(P);return {alive,show};}
-function resetHist(){HIST={t:[],v:G?G.nations.map(()=>[]):[],f:G?G.nations.map(()=>[]):[],p:G?G.nations.map(()=>[]):[],gm:[],c:[],r:{food:[],wood:[],stone:[],oil:[]}};histT=-99;CND={base:[],cur:null,eps:0,lastT:-1};CNDG={base:[],cur:null,eps:0,lastT:-1};candleHover=-1;}
+function resetHist(){HIST={t:[],v:G?G.nations.map(()=>[]):[],f:G?G.nations.map(()=>[]):[],p:G?G.nations.map(()=>[]):[],gm:[],c:[],r:{food:[],wood:[],stone:[],oil:[]}};histT=-99;CND={base:[],min:[],cur:null,eps:0,lastT:-1};CNDG={base:[],cur:null,eps:0,lastT:-1};candleHover=-1;}
 /* ---------- Candlestick chart of your own currency ----------
    one base candle per game second from your real exchange rate: open = last close, close = the rate now.
    Highs and lows also catch small market-noise prints around the real rate, so the wicks look like a live market. */
@@ -6616,7 +6626,10 @@ function sampleStore(S,v){
   const sec=Math.floor(G.time+1e-9);
   S.eps=S.eps*0.85+(Math.random()-0.5)*0.003;const pr=v*(1+S.eps);
   let c=S.cur;
-  if(!c||c.t!==sec){if(c){S.base.push(c);if(S.base.length>21600)S.base.splice(0,S.base.length-21600);}const o=c?c.c:v;c=S.cur={t:sec,o,h:Math.max(o,v),l:Math.min(o,v),c:v};}
+  if(!c||c.t!==sec){if(c){S.base.push(c);if(S.base.length>21600)S.base.splice(0,S.base.length-21600);
+      const mk=Math.floor(c.t/60)*60,M=S.min||(S.min=[]);let m=M[M.length-1];
+      if(!m||m.t!==mk){M.push({t:mk,o:c.o,h:c.h,l:c.l,c:c.c});if(M.length>20160)M.splice(0,M.length-20160);}else{if(c.h>m.h)m.h=c.h;if(c.l<m.l)m.l=c.l;m.c=c.c;}}
+    const o=c?c.c:v;c=S.cur={t:sec,o,h:Math.max(o,v),l:Math.min(o,v),c:v};}
   c.c=v;if(v>c.h)c.h=v;if(v<c.l)c.l=v;if(pr>c.h)c.h=pr;if(pr<c.l)c.l=pr;
 }
 function sampleCandles(){
@@ -6625,7 +6638,8 @@ function sampleCandles(){
 }
 function candleSeries(tf,n,S){
   S=S||(econView==='gold'?CNDG:CND);
-  const out=[],B=S.base,len=B.length+(S.cur?1:0);
+  /* a minute or longer: build from the minute store, which reaches back two weeks */
+  const B=tf>=60&&S.min&&S.min.length?S.min:S.base,out=[],len=B.length+(S.cur?1:0);
   for(let i=len-1;i>=0;i--){
     const b=i===B.length?S.cur:B[i],k=Math.floor(b.t/tf)*tf;let c=out[out.length-1];
     if(!c||c.t!==k){if(out.length>=n)break;c={t:k,o:b.o,h:b.h,l:b.l,c:b.c};out.push(c);}
@@ -6640,9 +6654,9 @@ function drawCandles(){
   if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);}
   const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);
   const P=me(),gold=econView==='gold',cur=P?P.cur:'',AX=50,BT=16,top=5,pw=w-AX,ph=h-BT-top,slot=7,n=Math.max(8,Math.floor(pw/slot));
-  const cs=candleSeries(candleTf,n),tfl={5:'5s',15:'15s',60:'1m',300:'5m'}[candleTf];
+  const cs=candleSeries(candleTf,n),tfl={1:'1s',5:'5s',15:'15s',60:'1m',300:'5m',900:'15m',3600:'1h',14400:'4h',86400:'1D'}[candleTf];
   x.font=`500 9.5px ${FN}`;
-  if(cs.length<2){x.fillStyle=TK.muted;x.textAlign='center';x.textBaseline='middle';x.fillText(G.phase==='play'?'Collecting market data…':'Markets open when the war begins',w/2,h/2);$('cdPx').textContent=P?(gold?`Gold 1 oz ${cpx(goldPrice(P))} ${cur}`:`${cur} ${cpx(P.fx)}`):'';$('ohlc').textContent='';return;}
+  if(cs.length<(candleTf>=60?1:2)){x.fillStyle=TK.muted;x.textAlign='center';x.textBaseline='middle';x.fillText(G.phase==='play'?'Collecting market data…':'Markets open when the war begins',w/2,h/2);$('cdPx').textContent=P?(gold?`Gold 1 oz ${cpx(goldPrice(P))} ${cur}`:`${cur} ${cpx(P.fx)}`):'';$('ohlc').textContent='';return;}
   let lo=Infinity,hi=-Infinity;for(const k of cs){if(k.l<lo)lo=k.l;if(k.h>hi)hi=k.h;}
   if(hi-lo<hi*0.004){const m=(hi+lo)/2;hi=m*1.002;lo=m*0.998;}
   const pad=(hi-lo)*0.1;lo-=pad;hi+=pad;
@@ -6681,7 +6695,7 @@ function econNow(n){return econView==='food'?foodPrice(n):econMode==='val'?n.val
 function setEconView(v){
   econView=v==='candle'||v==='gold'||v==='food'||v==='cos'||v==='cm'?v:'line';const box=$('econ'),cv=econView==='candle'||econView==='gold';box.classList.toggle('cv',cv);$('candleBox').hidden=!cv;candleHover=-1;
   {const t=box.querySelector('.econ-t');if(t&&t.lastChild)t.lastChild.textContent=econView==='food'?'Food prices':econView==='cos'?'Company shares':econView==='cm'?'Commodities':'Currency markets';$('econNote').hidden=econView!=='food'&&econView!=='cos'&&econView!=='cm';
-   $('econNote').textContent=econView==='cm'?'How the world prices of food, wood, stone and oil have moved (in %); the list gives each price in world credits (WC). Import and export them in the Treasury.':econView==='cos'?'Share price of each company in world credits (WC): your country\'s companies plus the world\'s most valuable. Buy and sell shares in the Treasury.':'Price of 1 food in each nation\'s own money. A weak currency, poverty and empty granaries push it up.';}
+   $('econNote').textContent=econView==='cm'?'How the world prices of food, wood, stone and oil and your food price at home (dashed) have moved, in %; the list gives each price. Import and export them in the Treasury.':econView==='cos'?'Share price of each company in world credits (WC): your country\'s companies plus the world\'s most valuable. Buy and sell shares in the Treasury.':'Price of 1 food in each nation\'s own money. A weak currency, poverty and empty granaries push it up.';}
   document.querySelectorAll('#econ [data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===econView)));
   try{localStorage.setItem('ltdt-econview',econView);}catch(e){}drawEcon();updateEconLegend();
 }
@@ -6767,14 +6781,17 @@ function drawCmChart(){
   const L=HIST.t.length;
   if(L<2||!HIST.r||!G.cm){x.fillStyle=TK.muted;x.font=`500 11px ${FN}`;x.textAlign='center';x.textBaseline='middle';x.fillText(G.phase==='play'?'Collecting market data…':'Markets open when the war begins',w/2,h/2);return;}
   /* oil costs far more than food, so every line shows its change in % since the start of the chart */
-  const f0={};for(const r of CM_RES){const sr=HIST.r[r]||[];f0[r]=sr.find(v=>v>0)||0;}
+  const f0={},hf=HIST.p&&HIST.p[ME]||[],h0=hf.find(v=>v>0)||0;for(const r of CM_RES){const sr=HIST.r[r]||[];f0[r]=sr.find(v=>v>0)||0;}
   const pc=(r,v)=>(v/f0[r]-1)*100;
   let lo=Infinity,hi=-Infinity;for(const r of CM_RES)if(f0[r]>0)for(const v of HIST.r[r])if(v>0){const p=pc(r,v);if(p<lo)lo=p;if(p>hi)hi=p;}
+  if(h0>0)for(const v of hf)if(v>0){const p=(v/h0-1)*100;if(p<lo)lo=p;if(p>hi)hi=p;}
   if(!isFinite(lo))return;if(hi-lo<2){hi+=1;lo-=1;}const pad=(hi-lo)*0.1;lo-=pad;hi+=pad;
   const pw=w-40,X=i=>i/(L-1)*pw,Y=v=>h-4-(v-lo)/(hi-lo)*(h-8);
   if(lo<0&&hi>0){x.strokeStyle='rgba(94,227,242,.28)';x.beginPath();x.moveTo(0,Math.round(Y(0))+0.5);x.lineTo(pw,Math.round(Y(0))+0.5);x.stroke();}
   for(const r of CM_RES){const sr=HIST.r[r];if(!sr||!(f0[r]>0))continue;x.beginPath();let pen=false;for(let i=0;i<L;i++){const v=sr[i];if(!(v>0)){pen=false;continue;}if(!pen){x.moveTo(X(i),Y(pc(r,v)));pen=true;}else x.lineTo(X(i),Y(pc(r,v)));}
     x.strokeStyle=r==='oil'?'#7f93a8':CM_COL[r];x.lineWidth=1.8;x.stroke();}
+  if(h0>0){x.beginPath();let pen=false;const off=L-hf.length;for(let i=0;i<hf.length;i++){const v=hf[i];if(!(v>0)){pen=false;continue;}const X2=X(i+off),Y2=Y((v/h0-1)*100);if(!pen){x.moveTo(X2,Y2);pen=true;}else x.lineTo(X2,Y2);}
+    x.setLineDash([5,4]);x.strokeStyle=TK.gold;x.lineWidth=1.8;x.stroke();x.setLineDash([]);}
   if(econHover>=0&&econHover<L){const hx=Math.round(X(econHover))+0.5;x.strokeStyle='rgba(94,227,242,.55)';x.setLineDash([3,3]);x.beginPath();x.moveTo(hx,0);x.lineTo(hx,h);x.stroke();x.setLineDash([]);}
   const pl=v=>`${v>=0?'+':'−'}${Math.abs(v).toFixed(Math.abs(hi-lo)<10?1:0)}%`;
   x.fillStyle=TK.muted;x.font=`500 9.5px ${FN}`;x.textAlign='right';x.textBaseline='top';x.fillText(pl(hi),w,1);x.textBaseline='bottom';x.fillText(pl(lo),w,h-1);
@@ -6785,7 +6802,10 @@ function updateEconLegend(){
   if(econView==='cm'){const L=HIST.t.length,back=Math.max(0,L-31),P=me();
     $('econLeg').innerHTML=CM_RES.map((r,i)=>{const sr=HIST.r&&HIST.r[r],hv=econHover>=0&&econHover<L-1?sr&&sr[econHover]:null,now=hv>0?hv:cmPx(r),old=sr&&sr[hv>0?Math.max(0,econHover-30):back];
       let d='<span class="d"></span>';if(old>0&&L>3){const chg=(now-old)/old*100;d=`<span class="d ${chg<0?'neg':'pos'}">${chg>=0?'+':'−'}${Math.abs(chg).toFixed(1)}%</span>`;}
-      return `<li><span class="rk">${i+1}</span><span class="sw" style="background:${r==='oil'?'#7f93a8':CM_COL[r]}"></span><span class="nm">${CM_NAME[r]}${P?` · you have ${fmt(Math.floor(P[r]||0))}`:''}</span><span class="v" title="World price of 1 ${r} in WC">${now.toFixed(2)}</span>${d}</li>`;}).join('');
+      return `<li><span class="rk">${i+1}</span><span class="sw" style="background:${r==='oil'?'#7f93a8':CM_COL[r]}"></span><span class="nm">${CM_NAME[r]}${P?` · you have ${fmt(Math.floor(P[r]||0))}`:''}</span><span class="v" title="World price of 1 ${r} in WC">${now.toFixed(2)}</span>${d}</li>`;}).join('')+(()=>{
+      if(!P)return '';const sr=HIST.p&&HIST.p[ME],hv=econHover>=0&&econHover<L-1?sr&&sr[econHover]:null,now=hv>0?hv:foodPrice(P),old=sr&&sr[hv>0?Math.max(0,econHover-30):back];
+      let d='<span class="d"></span>';if(old>0&&L>3){const chg=(now-old)/old*100;d=`<span class="d ${chg<0?'pos':'neg'}">${chg>=0?'+':'−'}${Math.abs(chg).toFixed(1)}%</span>`;}
+      return `<li><span class="rk">5</span><span class="sw" style="background:${TK.gold}"></span><span class="nm me">Food at home · ${esc(P.cur)} a unit</span><span class="v" title="Your food price at home, in ${esc(P.cur)}">${fxv(now)}</span>${d}</li>`;})();
     return;}
   if(econView==='cos'){const show=coShown(),L=HIST.t.length,back=Math.max(0,L-31);
     $('econLeg').innerHTML=show.map((co,i)=>{const H=G.nations[co.o],sr=HIST.c&&HIST.c[co.id],hv=econHover>=0&&econHover<L-1?sr&&sr[econHover]:null,now=hv>0?hv:coPx(co),old=sr&&sr[hv>0?Math.max(0,econHover-30):back];
@@ -7274,11 +7294,13 @@ function updateAsm(){
 }
 function bindAsm(){
   ['Rally','Ads','Door','Debate','Promise'].forEach(k=>{$('cp'+k).onclick=()=>issue('cp',k.toLowerCase());});
-  $('coList').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.co-name input')){const co=e.target.closest('.co');issue('fcn',+co.dataset.id,e.target.value);e.target.blur();}});
+  $('coList').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.co-mp input')){const co=e.target.closest('.co'),v=+e.target.value;if(v>0){issue('fc',+co.dataset.id,'price',Math.max(100,Math.min(3000,v)));e.target.value='';e.target.blur();}return;}
+    if(e.key==='Enter'&&e.target.matches('.co-name input')){const co=e.target.closest('.co');issue('fcn',+co.dataset.id,e.target.value);e.target.blur();}});
   $('coList').onclick=e=>{const k=e.target.closest('button[data-bk]');if(k){issue('bk',+k.closest('.co').dataset.id,k.dataset.bk);return;}
     const fv=e.target.closest('button[data-fcv]');if(fv){issue('fc',+fv.closest('.co').dataset.id,fv.closest('[data-fcw]').dataset.fcw,+fv.dataset.fcv);return;}
     const fh=e.target.closest('button[data-fch]');if(fh){issue('fc',+fh.closest('.co').dataset.id,'hire',+fh.dataset.fch*fcHire);return;}
     const fq=e.target.closest('button[data-fcqv]');if(fq){fcHire=+fq.dataset.fcqv;fq.closest('[data-fcq]').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===fq)));if(me())updateRealm();return;}
+    const fm2=e.target.closest('button[data-fcm]');if(fm2){const co=fm2.closest('.co'),inp=co.querySelector('.co-mp input'),v=+inp.value;if(v>0){issue('fc',+co.dataset.id,'price',Math.max(100,Math.min(3000,v)));inp.value='';inp.blur();}return;}
     const fn=e.target.closest('button[data-fcn]');if(fn){const co=fn.closest('.co');issue('fcn',+co.dataset.id,co.querySelector('.co-name input').value);co.querySelector('.co-name input').blur();return;}const b=e.target.closest('button[data-co]');if(b)issue('co',+b.dataset.co,+b.dataset.ok);};
   $('cmList').onclick=e=>{const b=e.target.closest('button[data-cm]');if(!b)return;issue('cm',b.closest('.strow').dataset.r,b.dataset.cm==='b'?cmQty:-cmQty);};
   $('cmSur').onclick=()=>issue('cmsur');
@@ -7381,7 +7403,7 @@ function buildStaticUI(){
   document.querySelectorAll('#econ [data-top]').forEach(b=>{b.setAttribute('aria-pressed',String(+b.dataset.top===econTop));b.onclick=()=>{econTop=+b.dataset.top;document.querySelectorAll('#econ [data-top]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));try{localStorage.setItem('ltdt-econtop',String(econTop));}catch(e){}drawEcon();updateEconLegend();};});
   {const cv=$('econCv'),hov=e=>{if(!G||G.demo)return;const L=HIST.t.length;if(L<2)return;const r=cv.getBoundingClientRect(),pw=r.width-36,px=e.clientX-r.left;econHover=clamp(Math.round(px/pw*(L-1)),0,L-1);drawEcon();updateEconLegend();};cv.addEventListener('pointermove',hov);cv.addEventListener('pointerdown',hov);cv.addEventListener('pointerleave',()=>{econHover=-1;drawEcon();updateEconLegend();});}
   document.querySelectorAll('#econ [data-view]').forEach(b=>b.onclick=()=>setEconView(b.dataset.view));
-  try{const v=localStorage.getItem('ltdt-econview');if(v==='candle'||v==='gold'||v==='line'||v==='food'||v==='cos'||v==='cm')econView=v;const t=+localStorage.getItem('ltdt-candletf');if([5,15,60,300].includes(t))candleTf=t;}catch(e){}
+  try{let v=localStorage.getItem('ltdt-econview');if(v==='food')v='cm';if(v==='candle'||v==='gold'||v==='line'||v==='cos'||v==='cm')econView=v;const t=+localStorage.getItem('ltdt-candletf');if([1,5,15,60,300,900,3600,14400,86400].includes(t))candleTf=t;}catch(e){}
   document.querySelectorAll('#cdTf [data-tf]').forEach(b=>{b.setAttribute('aria-pressed',String(+b.dataset.tf===candleTf));b.onclick=()=>{candleTf=+b.dataset.tf;candleHover=-1;document.querySelectorAll('#cdTf [data-tf]').forEach(q=>q.setAttribute('aria-pressed',String(q===b)));try{localStorage.setItem('ltdt-candletf',String(candleTf));}catch(e){}drawEcon();};});
   {const cv=$('candleCv'),hov=e=>{if(!G||G.demo)return;const r=cv.getBoundingClientRect(),pw=r.width-50,px=e.clientX-r.left,n=Math.max(8,Math.floor(pw/7)),cs=candleSeries(candleTf,n);if(cs.length<2)return;const i=clamp(cs.length-1-Math.floor((pw-px)/7),0,cs.length-1);candleHover=cs[i].t;candleHY=e.clientY-r.top;drawEcon();};
    cv.addEventListener('pointermove',hov);cv.addEventListener('pointerdown',hov);cv.addEventListener('pointerleave',()=>{candleHover=-1;candleHY=-1;drawEcon();});}
@@ -7828,7 +7850,7 @@ function updateRealm(){
    $('nextTip').textContent=tip;
    $('eraPips').innerHTML=[0,1,2,3].map(k=>`<i class="${k<=P.era?'on':''}"></i>`).join('');}
   $('happyVal').textContent=`${Math.round(P.happiness)} → ${Math.round(P.hTarget)}`;$('happyFill').style.width=clamp(P.happiness,0,100)+'%';
-  const L={base:'Baseline',tax:'Income tax',rations:'Rations',markets:'Trade centers',inflation:'Prices (inflation)',reserve:'Reserve printing (no gold cover)',council:'Council decrees',famine:'Famine',foodpx:'Food prices (shortage)',dining:'Restaurants',winter:'Winter',betrayal:'Betrayal',politics:'Election result',poverty:'Poverty (food prices)',cars:'Electric cars',gov:'Seat of government'};
+  const L={base:'Baseline',tax:'Income tax',rations:'Rations',markets:'Trade centers',inflation:'Prices (inflation)',reserve:'Reserve printing (no gold cover)',council:'Council decrees',famine:'Famine',foodpx:'Food prices (shortage)',dining:'Restaurants',mealpx:'Meal prices',winter:'Winter',betrayal:'Betrayal',politics:'Election result',poverty:'Poverty (food prices)',cars:'Electric cars',gov:'Seat of government'};
   $('happyParts').innerHTML=Object.entries(P.hParts).filter(([k,v])=>k==='base'||Math.abs(v)>=0.5).map(([k,v])=>`<li><span>${L[k]||k}</span><span class="pv ${v<0?'neg':k==='base'?'':'pos'}">${k==='base'?'':v>0?'+':'−'}${Math.round(Math.abs(v))}</span></li>`).join('');
   $('happyHint').textContent=P.happiness<25?'Your people are in open revolt. Provinces will break away until happiness rises above 25.':P.happiness<40?'Discontent is spreading. Below 25, provinces revolt.':'Happy citizens grow faster and work harder.';
   $('stFood').textContent=`${fmt(P.food)} / ${fmt(P.foodCap)}`;
@@ -7866,9 +7888,9 @@ function updateRealm(){
    $('electHint').textContent=(!play?'Votes begin once the war for the map starts.':P.opp>0?'You are out of power.':`Next ${pol.vote}: Year ${P.vote}, in ${mmss(wait)}.${campOpen(P)?' Campaign season is open!':''} You need 50%: the economy counts most, then approval and your campaign.`)+(P.lastElect?` Last time you ${P.lastElect.won?'won':'lost'} with ${P.lastElect.pct}%.`:'')+st+' Workers care about happiness and food, merchants about the currency and trade, soldiers about winning land.';}
   {const list=(G.cos||[]).filter(c=>c.o===P.id),box=$('coList'),key=list.map(c=>c.id+(c.off?c.off.type:'')+(c.thr>0?'t':'')+(c.k===-2?c.has+c.nm:'')).join(',');
    const val=c=>c.usd>0?`≈ $${c.usd>=1000?(c.usd/1000).toFixed(2)+'T':c.usd+'B'}`:c.usd===0?'State-owned':c.usd===-2?'Founded by you':'Local firm';
-   const typing=document.activeElement&&box.contains(document.activeElement)&&document.activeElement.matches('.co-name input');
+   const typing=document.activeElement&&box.contains(document.activeElement)&&document.activeElement.matches('.co-name input,.co-mp input');
    if(box.dataset.k!==key&&!typing){box.dataset.k=key;
-     box.innerHTML=list.length?list.map(c=>`<div class="co" data-id="${c.id}"><div class="co-h"><b class="co-n">${esc(c.nm)}</b><span class="co-v">${val(c)}</span></div><div class="co-s">${esc(c.sec)} · CEO ${esc(c.ceo)}</div><div class="co-has">Owns ${esc(c.has)}</div><div class="co-m"><span>Mood</span><div class="meter"><div></div></div><span class="co-mv"></span></div><div class="co-i"></div><div class="co-px"></div>${/Bank/.test(c.sec)?`<div class="cp-acts co-bank"><button type="button" class="btn ghost" data-bk="loan"><span class="bk-l">Borrow</span><span class="bk-s"></span></button><button type="button" class="btn ghost" data-bk="credit"><span class="bk-l">Bank credit</span><span class="bk-s"></span></button></div>`:''}${c.off?`<div class="co-off"><p class="co-ot"></p><div class="co-acts"><button type="button" class="btn" data-co="${c.id}" data-ok="1">Accept</button><button type="button" class="btn ghost" data-co="${c.id}" data-ok="0">Decline</button></div></div>`:''}${c.thr>0?'<div class="co-thr"></div>':''}${c.k===-2?`<div class="co-ctl"><div class="co-name"><input type="text" maxlength="32" value="${esc(c.nm)}" aria-label="Company name" spellcheck="false"><button type="button" class="btn ghost sm" data-fcn="1">Rename</button></div><p class="co-val"></p><div class="fxamt"><span>Production</span><div class="seg mini co-prod" data-fcw="prod">${[50,100,150,200,300,400,500].map(v=>`<button type="button" data-fcv="${v}" aria-pressed="false">${v}%</button>`).join('')}</div></div><div class="fxamt"><span>Dividends</span><div class="seg mini" data-fcw="pay">${[10,20,30,40,50].map(v=>`<button type="button" data-fcv="${v}" aria-pressed="false">${v}%</button>`).join('')}</div></div><div class="fxamt"><span>Hire</span><div class="seg mini" data-fcq>${[[500,'500'],[5000,'5K'],[25000,'25K'],[100000,'100K']].map(([v,l])=>`<button type="button" data-fcqv="${v}" aria-pressed="${v===fcHire}">${l}</button>`).join('')}</div></div><div class="co-staff"><span class="co-st"></span><button type="button" class="btn sm" data-fch="1">Hire</button><button type="button" class="btn ghost sm" data-fch="-1">Lay off</button></div><p class="co-fi"></p></div>`:''}</div>`).join(''):'<p class="hint">Your companies arrive when the war for the map begins.</p>';}
+     box.innerHTML=list.length?list.map(c=>`<div class="co" data-id="${c.id}"><div class="co-h"><b class="co-n">${esc(c.nm)}</b><span class="co-v">${val(c)}</span></div><div class="co-s">${esc(c.sec)} · CEO ${esc(c.ceo)}</div><div class="co-has">Owns ${esc(c.has)}</div><div class="co-m"><span>Mood</span><div class="meter"><div></div></div><span class="co-mv"></span></div><div class="co-i"></div><div class="co-px"></div>${/Bank/.test(c.sec)?`<div class="cp-acts co-bank"><button type="button" class="btn ghost" data-bk="loan"><span class="bk-l">Borrow</span><span class="bk-s"></span></button><button type="button" class="btn ghost" data-bk="credit"><span class="bk-l">Bank credit</span><span class="bk-s"></span></button></div>`:''}${c.off?`<div class="co-off"><p class="co-ot"></p><div class="co-acts"><button type="button" class="btn" data-co="${c.id}" data-ok="1">Accept</button><button type="button" class="btn ghost" data-co="${c.id}" data-ok="0">Decline</button></div></div>`:''}${c.thr>0?'<div class="co-thr"></div>':''}${c.k===-2?`<div class="co-ctl"><div class="co-name"><input type="text" maxlength="32" value="${esc(c.nm)}" aria-label="Company name" spellcheck="false"><button type="button" class="btn ghost sm" data-fcn="1">Rename</button></div><p class="co-val"></p><div class="fxamt"><span>Meal price</span><div class="seg mini co-prod" data-fcw="price">${[[8,'8'],[100,'100'],[250,'250'],[500,'500'],[1000,'1K'],[2000,'2K'],[3000,'3K']].map(([v,l])=>`<button type="button" data-fcv="${v}" aria-pressed="false">${l}</button>`).join('')}</div></div><div class="co-name co-mp"><input type="number" min="100" max="3000" step="50" inputmode="numeric" aria-label="Meal price from 100 to 3,000" placeholder="Any price, 100 to 3,000"><button type="button" class="btn ghost sm" data-fcm="1">Set price</button></div><p class="co-dem"></p><div class="fxamt"><span>Production</span><div class="seg mini co-prod" data-fcw="prod">${[50,100,150,200,300,400,500].map(v=>`<button type="button" data-fcv="${v}" aria-pressed="false">${v}%</button>`).join('')}</div></div><div class="fxamt"><span>Dividends</span><div class="seg mini" data-fcw="pay">${[10,20,30,40,50].map(v=>`<button type="button" data-fcv="${v}" aria-pressed="false">${v}%</button>`).join('')}</div></div><div class="fxamt"><span>Hire</span><div class="seg mini" data-fcq>${[[500,'500'],[5000,'5K'],[25000,'25K'],[100000,'100K']].map(([v,l])=>`<button type="button" data-fcqv="${v}" aria-pressed="${v===fcHire}">${l}</button>`).join('')}</div></div><div class="co-staff"><span class="co-st"></span><button type="button" class="btn sm" data-fch="1">Hire</button><button type="button" class="btn ghost sm" data-fch="-1">Lay off</button></div><p class="co-fi"></p></div>`:''}</div>`).join(''):'<p class="hint">Your companies arrive when the war for the map begins.</p>';}
    for(const c of list){const el=box.querySelector(`.co[data-id="${c.id}"]`);if(!el)continue;const m=Math.round(c.mood),mood=m>=62?'Happy':m<=30?'Angry':'Neutral';
      el.className='co'+(m<=30?' sad':m<62?' meh':'');el.querySelector('.meter>div').style.width=m+'%';el.querySelector('.co-mv').textContent=`${mood} ${m}`;
      el.querySelector('.co-i').textContent=`Investment ${Math.round(c.inv*100)}% · adds ${(CO_GDP*c.w*c.inv*100).toFixed(1)}% to GDP and income${c.owe>0?` · loan due in ${mmss(c.oweT)}`:''}`;
@@ -7880,6 +7902,10 @@ function updateRealm(){
      const th=el.querySelector('.co-thr');if(th)th.textContent=`Threatens to pull its investment out unless you ${c.want}. ${Math.ceil(c.thr)}s left.`;
      if(c.k===-2){const pr=Math.round((c.pr||1)*100),pay=Math.round(coPay(c)*100),k=P.b.diner||0,cap=k*500,st=Math.round(P.dStaff||0),hold=coHeld(c);
        el.querySelectorAll('[data-fcw="prod"] button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.fcv===pr)));
+       {const mp=c.mp||8,dem=P.dDem==null?1:P.dDem,fat=c.fat||0,hpm=P.hParts&&P.hParts.mealpx||0;
+        el.querySelectorAll('[data-fcw="price"] button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.fcv===mp)));
+        const de=el.querySelector('.co-dem');de.className='co-dem'+(fat>0.5||hpm<=-15?' bad':mp>8?' warn':'');
+        de.textContent=`Meals cost ${fmt(mp)} ${P.cur}${mp===8?' (normal)':` (${(mp/8).toFixed(mp<80?1:0)}× normal)`}. Customers buy ${Math.round(Math.min(1,dem)*100)}% of the meals you cook${mp>8?'; the rest are wasted':''}.${fat>0.005?` ${Math.round(fat*100)}% of customers have walked away over the high prices${mp>=2000?' and more leave every second':mp<500?' and they slowly come back':''}.`:''}${hpm<-0.5?` Happiness ${Math.round(hpm)}.`:''}`;}
        el.querySelectorAll('[data-fcw="pay"] button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.fcv===pay)));
        const cap2=Math.min(100000,cap),hq=!!P.b.hq,val=coPx(c)*CO_SH;
        el.querySelector('.co-v').textContent=`Worth ${fmt(val)} WC`;
