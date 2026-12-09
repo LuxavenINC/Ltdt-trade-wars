@@ -321,6 +321,12 @@ table.ledger tr.total td{border-bottom:0;font-weight:600;color:var(--gold)}
 .ntoff{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--gold-lo);border-radius:4px;background:var(--gold-soft);font-size:13px}
 .ntoff span{flex:1 1 100%}
 .ntoff .btn{min-height:40px}
+.co-ctl{display:flex;flex-direction:column;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--rule)}
+.co-ctl .seg button{min-height:36px}
+.co-staff{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}
+.co-staff .co-st{flex:1 1 100%;color:var(--muted)}
+.co-staff .btn{min-height:40px}
+.co-fi{margin:0;font-size:12px;color:var(--muted)}
 #ntFood.bad{color:var(--bad)}
 .strow .btn{min-height:40px;min-width:52px;padding:6px 8px;font-size:11.5px}
 .co-px{font-size:12.5px;color:var(--muted)}
@@ -1547,7 +1553,7 @@ const BLD={
   city:{name:'City',era:1,cost:{stone:160,money:320},desc:'Fills a 3×3 city block. Holds 1 million residents, expandable to 3 million. Residents pay city taxes that fund public works and shield your currency. Also houses 4,500 workers and soldiers, +0.6 gold bars/s'},
   factory:{name:'Factory',era:2,cost:{stone:220,money:600},desc:'+30% taxes and markets, +8 money/s'},
   oilrig:{name:'Oil Rig',era:2,cost:{stone:140,money:350},desc:'Desert or coast. Pumps +1.2 oil per second. Stores up to 30,000 oil to back your currency; oil beyond that is exported'},
-  diner:{name:'Restaurant',era:1,cost:{wood:100,stone:60,money:400},desc:'Within 4 tiles of your city. Sells meals: 3 food/s into +8 money/s, +1 happiness. Forms your own food company on the stock exchange'},
+  diner:{name:'Restaurant',era:1,cost:{wood:100,stone:60,money:400},desc:'Anywhere on your land, as many as you like. Sells meals: 3 food/s into +8 money/s, +1 happiness. Forms your own food company'},
   carplant:{name:'Car Plant',era:2,cost:{stone:220,money:600},desc:'Turns 0.6 oil/s into electric hover-cars: +9 money/s, +2 happiness'},
   silo:{name:'Missile Silo',era:3,cost:{stone:600,money:100000},desc:'Unlocks atom and hydrogen bombs. Each launch fires a barrage of 10 bombs per silo level; upgrade a silo up to level 5 for 50. The first silo costs 100,000, the next 250,000, then 500,000, 1M, 2.5M and so on'},
   goldmine:{name:'Gold Mine',era:1,cost:{stone:300,money:1000000},desc:'Digs 100 gold bars every second, or 200 once your council passes the Deep Gold Shafts decree in the Modern era. The first mine costs 1M, the next 2.5M, then 5M, 10M, 25M and so on'},
@@ -1962,7 +1968,7 @@ function compactBuildings(){G.buildings=G.buildings.filter(b=>!b.dead);G.bld.fil
 function countBuildings(){for(const n of G.nations)n.b=emptyCounts();for(const b of G.buildings)if(!b.dead)G.nations[b.owner].b[b.type]++;}
 /* building prices follow your currency: when it gains value, buildings cost less (no longer stuck once it is 2.5x strong) */
 function bldPx(n){return clamp(FX0/Math.max(0.01,n.fx),0.05,6);}
-function bldCost(n,type){const base=BLD[type].cost,k=n.b[type],m=type==='defense'?1+k*0.08:1+k*0.22,out={};for(const r in base)out[r]=Math.round(base[r]*m*(r==='money'?bldPx(n):1)*(1-(n.pw||0)));if(type==='silo')out.money=stepPrice(k);else if(type==='goldmine')out.money=stepPrice(k)*10;else if(type==='irondome'||type==='goldendome')out.money=base.money;return out;}
+function bldCost(n,type){const base=BLD[type].cost,k=n.b[type],m=type==='defense'?1+k*0.08:type==='diner'?1+k*0.05:1+k*0.22,out={};for(const r in base)out[r]=Math.round(base[r]*m*(r==='money'?bldPx(n):1)*(1-(n.pw||0)));if(type==='silo')out.money=stepPrice(k);else if(type==='goldmine')out.money=stepPrice(k)*10;else if(type==='irondome'||type==='goldendome')out.money=base.money;return out;}
 /* raider warships and missile silos climb in steps: 100,000, then 250,000, then 500,000, then 1M, 2.5M, 5M, 10M and so on */
 function stepPrice(k){k=Math.max(0,Math.min(60,k|0));let m=100000;for(let i=0;i<Math.floor(k/3);i++)m*=10;return m*[1,2.5,5][k%3];}
 /* what a unit of food costs in a nation's own money: cheaper as its currency strengthens, dearer with poverty, empty granaries or famine */
@@ -1988,7 +1994,6 @@ function canBuildAt(n,type,i){
   if(type==='farm'&&G.terr[i]===MOUNT)return 'Farms cannot go on mountains.';
   if(type==='oilrig'&&G.terr[i]!==DESERT&&!G.coast[i])return 'Oil rigs need desert or coastline.';
   if(type==='gov'&&n.b.gov>0)return 'You already have a seat of government.';
-  if(type==='diner'&&!G.buildings.some(b=>!b.dead&&b.type==='city'&&b.owner===n.id&&Math.abs(b.tile%W-i%W)<=4&&Math.abs(((b.tile/W)|0)-((i/W)|0))<=4))return 'Restaurants go within 4 tiles of one of your cities.';
   if(type==='goldendome'&&n.b.goldendome>=GOLD_FULL&&!((n.wG||0)>0))return `Your ${GOLD_FULL} Golden Domes already give your golden shield full power.`;
   if(G.bld[i]>=0)return 'There is already a building here.';
   /* buildings can sit right next to each other; a city fills the 3x3 block around its centre tile */
@@ -2630,7 +2635,10 @@ function economy(n,dt){
   const stoneP=(n.cnt[MOUNT]*0.15+n.cnt[SNOW]*0.04+n.cnt[DESERT]*0.03+B.quarry*5)*n.mods.stone*prod;
   const fm=1+B.factory*0.3,inc=n.inc;
   const tx=n.crisis>0?Math.min(n.tax,0.1):n.tax,gv=B.gov?1.15:1;
-  inc.tax=n.workers*tx*0.012*n.mods.tax*fm*prod*nom*gv;
+  /* your food company: production level, staff hired from your workers (up to 500 a restaurant) and the profit it keeps */
+  const fco=n.myCo!=null&&G.cos?G.cos[n.myCo]:null,fPr=fco?fco.pr||1:1,dCap=(B.diner||0)*500,dStaff=fco?Math.max(0,Math.min(fco.staff||0,dCap,n.workers*0.5)):0,dSr=dCap>0?dStaff/dCap:0,fPay=fco&&fco.pay!=null?fco.pay:0.3;
+  n.dStaff=dStaff;
+  inc.tax=(n.workers-dStaff)*tx*0.012*n.mods.tax*fm*prod*nom*gv;
   inc.market=B.market*(10+n.mods.marketGold);
   inc.factory=B.factory*8*nom;
   inc.mines=0;
@@ -2641,8 +2649,10 @@ function economy(n,dt){
   const oilP=(B.oilrig||0)*1.2*prod,oilNeed=(B.carplant||0)*0.6,run=oilNeed>0?Math.min(1,(n.oil/dt+oilP)/oilNeed):0;
   inc.cars=(B.carplant||0)*9*run*fm*prod*nom;n.cars+=(B.carplant||0)*0.6*run*dt;
   /* restaurants sell meals: they use surplus food, or food from granaries more than a quarter full */
-  const dinNeed=(B.diner||0)*3,dinRun=dinNeed>0?(n.food>n.foodCap*0.25?1:clamp((foodP-foodC)/dinNeed,0,1)):0;
-  inc.diner=(B.diner||0)*8*dinRun*fm*prod*nom;n.dinRun=dinRun;
+  const dinNeed=(B.diner||0)*3*fPr,dinRun=dinNeed>0?(n.food>n.foodCap*0.25?1:clamp((foodP-foodC)/dinNeed,0,1)):0;
+  /* staff add up to 60% more meals; keeping profit in the company (low dividends) adds up to 10%, paying out half takes 10%; wages cost 0.004 each a second */
+  n.dWage=dStaff*0.004*nom;
+  inc.diner=(B.diner||0)*8*dinRun*fm*prod*nom*fPr*(1+0.6*dSr)*(1+0.5*(0.3-fPay))-n.dWage;n.dinRun=dinRun;
   n.oil+=(oilP-oilNeed*run)*dt;inc.oil=0;if(n.oil>RES_OIL){inc.oil=(n.oil-RES_OIL)/dt*1.5*nom;n.oil=RES_OIL;}
   n.rate.oil=oilP-oilNeed*run;
   n.gp+=(1-n.gp)*Math.min(1,0.004*dt);
@@ -2650,7 +2660,7 @@ function economy(n,dt){
   const moneyP=(inc.tax+inc.market+inc.factory+inc.urban+inc.cars+inc.oil+inc.diner)*(n.asmSan?0.5:1)*(n.coMul||1);
   const resP=(0.15+B.city*0.6+n.cnt[DESERT]*0.004)*(1+n.era*0.1)*ai+(B.goldmine||0)*(n.mods.goldMine||100)+(B.gov?150:0);
   n.gdpBoost=(n.gdpBoost||0)*(1-Math.min(1,0.004*dt));
-  n.gdp=(n.workers*0.006+B.market*5+B.factory*8+B.port*3+B.city*4+wr/1e6*2.5+(B.oilrig||0)*3+(B.carplant||0)*6*run+(B.diner||0)*2*dinRun)*prod+n.gdpBoost;n.gdp*=n.coMul||1;
+  n.gdp=(n.workers*0.006+B.market*5+B.factory*8+B.port*3+B.city*4+wr/1e6*2.5+(B.oilrig||0)*3+(B.carplant||0)*6*run+(B.diner||0)*2*dinRun*fPr*(1+0.6*dSr))*prod+n.gdpBoost;n.gdp*=n.coMul||1;
   n.food+=(foodP-foodC-dinNeed*dinRun)*dt;n.wood+=woodP*dt;n.stone+=stoneP*dt;n.money+=moneyP*dt;n.reserve+=resP*dt;
   if(n.poverty>0)n.food-=n.food*n.poverty*0.01*dt;
   n.tradeRate+=(n.tradeAcc/dt-n.tradeRate)*(dt/30);n.tradeAcc=0;
@@ -2942,9 +2952,13 @@ function buyForex(A,X,frac){
   mv(A,'fb'+X.id,`bought ${fmt(units)} ${X.cur} (${fmt(units*X.fx)} WC) and now holds ${fmt(A.fxh[X.id]*X.fx)} WC of it`,'mv');
   return {spend,units};
 }
-/* how far a currency melts when someone dumps wc world credits of it: in proportion to how much of its money supply that is,
-   at most 8% per seller; big taxed cities soften it by up to 45%. Two or three big holders dumping knock it down about 10-20% */
-function dumpDrop(X,wc){const cX=Math.max(300,X.gdp*60)+X.printed+X.imported;return Math.min(0.08,0.3*wc/cX)*(1-(X.shield||0)*0.5);}
+/* how far a currency melts when someone dumps wc world credits of it: by the share of all that currency (at home and held abroad)
+   being dumped, up to 50% at once; big taxed cities soften it by up to 45%. If the victim holds the dumper's currency too, its own
+   holdings cushion the blow: holding as much as is dumped takes 90% of the hit away */
+function dumpDrop(X,wc,A){
+  const units=wc/Math.max(1e-9,X.fx);let abroad=0;for(const q of G.nations)if(q!==X&&q.alive)abroad+=q.fxh[X.id]||0;
+  const share=units/Math.max(1,Math.max(0,X.money)+abroad),hedge=A?clamp((X.fxh[A.id]||0)*A.fx/Math.max(1e-9,wc),0,1):0;
+  return Math.min(0.5,share)*(1-(X.shield||0)*0.5)*(1-0.9*hedge);}
 /* selling a foreign holding brings its value home and strengthens your own currency: the mirror of buying
    (spend 10% of your cash and your currency dips 2%), so a holding that grew is worth more strength than it cost */
 /* how much of a dump's rise your gold holds: all of it with 5,000+ bars, none with no gold */
@@ -2954,14 +2968,14 @@ function dumpForex(A,X,frac){
   const hold=A.fxh[X.id];if(!(hold>0))return `You hold no ${X.cur}.`;
   if(A.locked)return `Sanctions lock the ${A.cur} out of currency exchange.`;
   if(X.locked)return `The ${X.cur} is frozen by sanctions; nobody will buy it.`;
-  const fr=clamp(frac||1,0.01,1),units=fr>=0.999?hold:hold*fr;
+  const fr=clamp(frac||1,0.01,1),units=fr>=0.999?hold:hold*fr,drop0=dumpDrop(X,units*X.fx,A);
   /* the full value of the dumped currency goes into your economy: cash into the treasury and a boost to output (GDP) that fades over a few minutes */
   const wc=units*X.fx,got=wc/A.fx,rise=dumpRise(A,got);A.fxh[X.id]=fr>=0.999?0:hold-units;A.money+=got;A.dumpCash=(A.dumpCash||0)+got;
   const gb=A.gdpBoost||0,boost=Math.max(0,Math.min(wc/150,Math.max(25,(A.gdp-gb)*0.6)-gb));A.gdpBoost=gb+boost;A.gdp+=boost;
   /* the dumped currency melts and recovers slowly (about 0.02 a minute). Your currency rises, and that rise is tied to the
      currency you dumped: it stays while that currency stays down and fades only as it gets stronger again, except the share
      your gold holds (all of it with 5,000+ bars) */
-  const drop=dumpDrop(X,wc),pre=X.fx;
+  const drop=drop0,pre=X.fx;
   X.support=Math.max(0,X.support-wc*0.4);if(drop>0.0005){X.fxm=Math.max(0.3,(X.fxm||1)*(1-drop));X.fx*=1-drop;X.rfx*=1-drop;}
   if(rise>0.0005){(A.fxl||(A.fxl=[])).push({x:X.id,r:rise,pre,post:X.fx,rg:0});if(A.fxl.length>16){const L0=A.fxl.shift();A.fxk=Math.min(3,(A.fxk||1)*(1+L0.r*(1-L0.rg*(1-fxKeep(A)))));}A.fxr=Math.min(3,(A.fxr||1)*(1+rise));A.fx*=1+rise;A.rfx*=1+rise;}
   relAdd(A.id,X.id,-Math.min(40,8+wc/(X.gdp*10+100)));
@@ -3051,6 +3065,7 @@ function applyCmd(s,type,a){
     case 'cmsur':r=cmSurplus(A);break;
     case 'nt':{const q=clamp(Math.round(+a[2]||0),-1e9,1e9);if(q)r=ntTrade(A,a[0]|0,String(a[1]),q,String(a[3]));break;}
     case 'nta':r=ntAnswer(A,a[0]|0,!!a[1]);break;
+    case 'fc':r=foodCoAct(A,a[0]|0,String(a[1]),+a[2]||0);break;
     case 'bk':r=bankAct(A,a[0]|0,String(a[1]));break;
     case 'pty':{if(A.pk==null||!A.vote)polInit(A);const p=polOf(A),v=a[0]===1?1:0;
       if(!p.dem)r={msg:`${p.country} has no party race: ${p.body} decides who leads.`,kind:'info'};
@@ -3896,8 +3911,15 @@ function coPull(c,n){
    A company's in-game value (world credits) follows the economy it works in, its investment and its mood, plus a little
    market noise and the push of buying and selling. Shareholders earn a dividend every second; a government that buys
    its own country's companies lifts their mood. Banks lend to the government or create credit, a milder way to print money. */
-const CO_SH=100,CO_DIV=0.0004;
-function coFair(c){const n=G.nations[c.o];if(!n||!n.alive)return c.mv||1;return Math.max(1,(n.gdp||0)*(n.fx||1)*600*c.w*(0.5+c.inv)*(0.6+0.8*c.mood/100));}
+const CO_SH=100,CO_DIV=0.0004,CO_EARN=0.0012;
+/* the share of profit a company pays out as dividends: banks, oil, telecoms, power and miners pay a lot; tech and growth firms little */
+function coPayDef(c){const s=c.sec||'',h=((Math.imul(c.id+7,2654435761)>>>0)%100)/100;
+  if(c.k===-2)return 0.3;
+  if(/Tech|Chip|Internet|Software|cloud|E-commerce|Fintech|Batter|Biotech|streaming|Electronics|Cars and energy|Lithium/.test(s))return 0.05+0.15*h;
+  if(/Bank|Oil|Gas|Telecom|Utilit|Power|Pipeline|Tobacco|Insur|Mining|Coal|Steel|LNG|Energy|Copper|Cement|Rail|Ports|Fertil|Phosph|Uranium|Investment/.test(s))return 0.4+0.2*h;
+  return 0.2+0.2*h;}
+function coPay(c){return c.pay!=null?c.pay:coPayDef(c);}
+function coFair(c){const n=G.nations[c.o];if(!n||!n.alive)return c.mv||1;return Math.max(1,(n.gdp||0)*(n.fx||1)*600*c.w*(0.5+c.inv)*(0.6+0.8*c.mood/100)*(c.k===-2?1+0.6*(coPay(c)-0.3):1));}
 function coPx(c){return Math.max(0.01,(c.mv||coFair(c))*(1+(c.prem||0))/CO_SH);}
 function coHeld(c){let h=0;for(const k in c.hold||{})h+=c.hold[k];return h;}
 function coTrade(A,cid,q){
@@ -3909,14 +3931,30 @@ function coTrade(A,cid,q){
     q=Math.min(q,CO_SH-coHeld(c));if(q<=0)return {msg:`All ${CO_SH} shares of ${c.nm} are owned. Wait until someone sells.`,kind:'warn'};
     const px=coPx(c)*1.01,can=Math.floor(Math.max(0,A.money)*A.fx/px);
     if(can<1)return {msg:`One share of ${c.nm} costs ${fmt(px/A.fx)} ${A.cur}.`,kind:'warn'};
-    q=Math.min(q,can);const pay=px*q/A.fx;A.money-=pay;c.hold[A.id]=have+q;c.prem=(c.prem||0)+0.006*q;
+    q=Math.min(q,can);const pay=px*q/A.fx;A.money-=pay;c.hold[A.id]=have+q;c.prem=(c.prem||0)+0.006*q;if(c.o!==A.id)importFx(A,pay*A.fx);
     mv(A,'sb'+cid,`bought ${q} share${q>1?'s':''} of ${c.nm}`,'good');
     return {msg:`You bought ${q} share${q>1?'s':''} of ${c.nm} (${q}% of the company) for ${fmt(pay)} ${A.cur}.${c.o===A.id?' Your own company is pleased: its mood rises.':' You earn its dividends every second.'}`,kind:'good'};
   }
   q=Math.min(-q,have);if(q<=0)return {msg:`You own no shares of ${c.nm}.`,kind:'info'};
   const px=coPx(c)*0.99,got=px*q/A.fx;A.money+=got;c.hold[A.id]=have-q;if(!c.hold[A.id])delete c.hold[A.id];c.prem=(c.prem||0)-0.006*q;
+  /* selling shares of a foreign company converts the money home: it strengthens your currency by what it was worth */
+  if(c.o!==A.id)exportFx(A,got*A.fx);
   mv(A,'ss'+cid,`sold ${q} share${q>1?'s':''} of ${c.nm}`,'mv');
-  return {msg:`You sold ${q} share${q>1?'s':''} of ${c.nm} for ${fmt(got)} ${A.cur}.`,kind:'good'};
+  return {msg:`You sold ${q} share${q>1?'s':''} of ${c.nm} for ${fmt(got)} ${A.cur}.${c.o!==A.id?` The money came home and strengthened the ${A.cur}.`:''}`,kind:'good'};
+}
+/* run your food company: production 50-150%, hire or lay off staff 500 at a time, pay out 10-50% of profit as dividends */
+function foodCoAct(A,cid,what,v){
+  const c=(G.cos||[])[cid];if(!c||c.k!==-2||c.o!==A.id||!A.alive)return null;
+  if(what==='prod'){const p=clamp(Math.round((+v||100)/25)*25,50,150)/100;if(p===(c.pr||1))return null;c.pr=p;mv(A,'fcp',`set ${c.nm}'s production to ${Math.round(p*100)}%`,'mv');
+    return {msg:`${c.nm} now runs at ${Math.round(p*100)}% production: its restaurants use ${fmt((A.b.diner||0)*3*p)} food a second.`,kind:'good'};}
+  if(what==='pay'){const p=clamp(Math.round((+v||30)/10)*10,10,50)/100,o=coPay(c);if(p===o)return null;c.pay=p;c.mood=clamp(c.mood+(p>o?2:-2),0,100);mv(A,'fcd',`set ${c.nm}'s dividends to ${Math.round(p*100)}% of profit`,'mv');
+    return {msg:`${c.nm} now pays ${Math.round(p*100)}% of its profit to shareholders.${p>o?' Investors like it: the share price rises.':' It keeps more profit to grow its restaurants.'}`,kind:'good'};}
+  if(what==='hire'){const cap=(A.b.diner||0)*500,cur=c.staff||0;
+    if(+v>0){const add=Math.min(500,cap-cur,Math.floor(A.workers*0.5)-cur);if(add<1)return {msg:cap<=cur?`Every restaurant is fully staffed (500 each). Build more restaurants to hire more.`:'You have no spare workers to hire.',kind:'info'};
+      c.staff=cur+add;c.mood=clamp(c.mood+1,0,100);mv(A,'fch',`hired staff for ${c.nm}`,'good');return {msg:`${c.nm} hired ${fmt(add)} of your workers: ${fmt(c.staff)} staff now.`,kind:'good'};}
+    const cut=Math.min(500,cur);if(cut<1)return {msg:`${c.nm} has no staff to lay off.`,kind:'info'};
+    c.staff=cur-cut;c.mood=clamp(c.mood-3,0,100);mv(A,'fcl',`laid off staff at ${c.nm}`,'mv');return {msg:`${c.nm} laid off ${fmt(cut)} staff: ${fmt(c.staff)} left. They go back to work and pay taxes.`,kind:'info'};}
+  return null;
 }
 function aiStocks(n){
   const cash=Math.max(0,n.money)*n.fx;
@@ -4090,7 +4128,9 @@ function coTick(){
     c.mood+=(clamp(coMoodTarget(n)+Math.min(10,((c.hold&&c.hold[n.id])||0)*0.5),0,100)-c.mood)*0.02;
     /* the share price: fair value, market noise, the push of trading; holders earn dividends */
     {const fv=coFair(c);c.mv=c.mv>0?c.mv+(fv-c.mv)*0.03:fv;c.mv*=1+(R()-0.5)*0.006;c.prem=(c.prem||0)*0.99;if(c.bcd>0)c.bcd--;
-     if(c.hold)for(const k in c.hold){const H=ns[k];if(!H||!H.alive){delete c.hold[k];continue;}const d=coPx(c)*CO_DIV*c.hold[k];H.money+=d/H.fx;H.divR=(H.divR||0)+d;}}
+     if(c.pay==null)c.pay=coPayDef(c);
+     /* dividends: the company's profit times the share it pays out. Dividends from a foreign company come home and strengthen your currency */
+     if(c.hold)for(const k in c.hold){const H=ns[k];if(!H||!H.alive){delete c.hold[k];continue;}const d=coPx(c)*CO_EARN*c.pay*c.hold[k];H.money+=d/H.fx;H.divR=(H.divR||0)+d;if(H.id!==c.o)exportFx(H,d);}}
     if(c.owe>0){c.oweT--;if(c.oweT<=0)coRepay(c,n);}
     if(c.off){c.off.t--;if(c.off.t<=0){c.off=null;c.mood=Math.max(0,c.mood-2);if(n.human)log(n.id,`${c.nm}'s offer ran out.`,null,'info');}}
     if(c.thr>0){c.thr--;if(c.mood>45){c.thr=0;if(n.human)log(n.id,`${c.nm} is satisfied and keeps its investment in your country.`,null,'good');}else if(c.thr<=0)coPull(c,n);}
@@ -4100,9 +4140,9 @@ function coTick(){
   for(const n of ns)if(n.coMul>1.6)n.coMul=1.6;
   /* a nation's restaurants form its own food company: the government keeps 60% of the shares, the rest trade on the exchange */
   for(const n of ns){if(!n.alive||!(n.b.diner>0)||n.myCo!=null)continue;
-    const c=mkCo(-2,n.id,`${n.name} Foods`);c.k=-2;c.sec='Restaurants';c.usd=-2;c.home=n.id;c.w=0.03;c.hold={[n.id]:60};G.cos.push(c);n.myCo=c.id;
+    const c=mkCo(-2,n.id,`${n.name} Foods`);c.k=-2;c.sec='Restaurants';c.usd=-2;c.home=n.id;c.w=0.03;c.hold={[n.id]:60};c.pay=0.3;c.pr=1;c.staff=0;G.cos.push(c);n.myCo=c.id;
     if(n.human)log(n.id,`Your restaurants now form ${c.nm}, a company your government owns 60% of. Its shares trade on the stock exchange in the Treasury.`,null,'good');}
-  for(const c of G.cos)if(c.k===-2&&ns[c.o]&&ns[c.o].alive){const H=ns[c.o],k=H.b.diner||0;c.w=clamp(0.03*k,0.01,0.25);c.has=`${k} restaurant${k===1?'':'s'} serving meals`;}
+  for(const c of G.cos)if(c.k===-2&&ns[c.o]&&ns[c.o].alive){const H=ns[c.o],k=H.b.diner||0;if((c.staff||0)>k*500)c.staff=k*500;c.w=clamp(0.03*k,0.01,0.25);c.has=`${k} restaurant${k===1?'':'s'} serving meals`;}
 }
 function holdElections(){
   let kept=0,out=0;
@@ -7206,7 +7246,9 @@ function updateAsm(){
 }
 function bindAsm(){
   ['Rally','Ads','Door','Debate','Promise'].forEach(k=>{$('cp'+k).onclick=()=>issue('cp',k.toLowerCase());});
-  $('coList').onclick=e=>{const k=e.target.closest('button[data-bk]');if(k){issue('bk',+k.closest('.co').dataset.id,k.dataset.bk);return;}const b=e.target.closest('button[data-co]');if(b)issue('co',+b.dataset.co,+b.dataset.ok);};
+  $('coList').onclick=e=>{const k=e.target.closest('button[data-bk]');if(k){issue('bk',+k.closest('.co').dataset.id,k.dataset.bk);return;}
+    const fv=e.target.closest('button[data-fcv]');if(fv){issue('fc',+fv.closest('.co').dataset.id,fv.closest('[data-fcw]').dataset.fcw,+fv.dataset.fcv);return;}
+    const fh=e.target.closest('button[data-fch]');if(fh){issue('fc',+fh.closest('.co').dataset.id,'hire',+fh.dataset.fch);return;}const b=e.target.closest('button[data-co]');if(b)issue('co',+b.dataset.co,+b.dataset.ok);};
   $('cmList').onclick=e=>{const b=e.target.closest('button[data-cm]');if(!b)return;issue('cm',b.closest('.strow').dataset.r,b.dataset.cm==='b'?cmQty:-cmQty);};
   $('cmSur').onclick=()=>issue('cmsur');
   $('ntSel').onchange=e=>{ntPartner=+e.target.value;const P=me();if(P)updateNationTrade(P);};
@@ -7794,7 +7836,7 @@ function updateRealm(){
   {const list=(G.cos||[]).filter(c=>c.o===P.id),box=$('coList'),key=list.map(c=>c.id+(c.off?c.off.type:'')+(c.thr>0?'t':'')+(c.k===-2?c.has:'')).join(',');
    const val=c=>c.usd>0?`≈ $${c.usd>=1000?(c.usd/1000).toFixed(2)+'T':c.usd+'B'}`:c.usd===0?'State-owned':c.usd===-2?'Founded by you':'Local firm';
    if(box.dataset.k!==key){box.dataset.k=key;
-     box.innerHTML=list.length?list.map(c=>`<div class="co" data-id="${c.id}"><div class="co-h"><b class="co-n">${esc(c.nm)}</b><span class="co-v">${val(c)}</span></div><div class="co-s">${esc(c.sec)} · CEO ${esc(c.ceo)}</div><div class="co-has">Owns ${esc(c.has)}</div><div class="co-m"><span>Mood</span><div class="meter"><div></div></div><span class="co-mv"></span></div><div class="co-i"></div><div class="co-px"></div>${/Bank/.test(c.sec)?`<div class="cp-acts co-bank"><button type="button" class="btn ghost" data-bk="loan"><span class="bk-l">Borrow</span><span class="bk-s"></span></button><button type="button" class="btn ghost" data-bk="credit"><span class="bk-l">Bank credit</span><span class="bk-s"></span></button></div>`:''}${c.off?`<div class="co-off"><p class="co-ot"></p><div class="co-acts"><button type="button" class="btn" data-co="${c.id}" data-ok="1">Accept</button><button type="button" class="btn ghost" data-co="${c.id}" data-ok="0">Decline</button></div></div>`:''}${c.thr>0?'<div class="co-thr"></div>':''}</div>`).join(''):'<p class="hint">Your companies arrive when the war for the map begins.</p>';}
+     box.innerHTML=list.length?list.map(c=>`<div class="co" data-id="${c.id}"><div class="co-h"><b class="co-n">${esc(c.nm)}</b><span class="co-v">${val(c)}</span></div><div class="co-s">${esc(c.sec)} · CEO ${esc(c.ceo)}</div><div class="co-has">Owns ${esc(c.has)}</div><div class="co-m"><span>Mood</span><div class="meter"><div></div></div><span class="co-mv"></span></div><div class="co-i"></div><div class="co-px"></div>${/Bank/.test(c.sec)?`<div class="cp-acts co-bank"><button type="button" class="btn ghost" data-bk="loan"><span class="bk-l">Borrow</span><span class="bk-s"></span></button><button type="button" class="btn ghost" data-bk="credit"><span class="bk-l">Bank credit</span><span class="bk-s"></span></button></div>`:''}${c.off?`<div class="co-off"><p class="co-ot"></p><div class="co-acts"><button type="button" class="btn" data-co="${c.id}" data-ok="1">Accept</button><button type="button" class="btn ghost" data-co="${c.id}" data-ok="0">Decline</button></div></div>`:''}${c.thr>0?'<div class="co-thr"></div>':''}${c.k===-2?`<div class="co-ctl"><div class="fxamt"><span>Production</span><div class="seg mini" data-fcw="prod">${[50,75,100,125,150].map(v=>`<button type="button" data-fcv="${v}" aria-pressed="false">${v}%</button>`).join('')}</div></div><div class="fxamt"><span>Dividends</span><div class="seg mini" data-fcw="pay">${[10,20,30,40,50].map(v=>`<button type="button" data-fcv="${v}" aria-pressed="false">${v}%</button>`).join('')}</div></div><div class="co-staff"><span class="co-st"></span><button type="button" class="btn sm" data-fch="1">Hire 500</button><button type="button" class="btn ghost sm" data-fch="-1">Lay off 500</button></div><p class="co-fi"></p></div>`:''}</div>`).join(''):'<p class="hint">Your companies arrive when the war for the map begins.</p>';}
    for(const c of list){const el=box.querySelector(`.co[data-id="${c.id}"]`);if(!el)continue;const m=Math.round(c.mood),mood=m>=62?'Happy':m<=30?'Angry':'Neutral';
      el.className='co'+(m<=30?' sad':m<62?' meh':'');el.querySelector('.meter>div').style.width=m+'%';el.querySelector('.co-mv').textContent=`${mood} ${m}`;
      el.querySelector('.co-i').textContent=`Investment ${Math.round(c.inv*100)}% · adds ${(CO_GDP*c.w*c.inv*100).toFixed(1)}% to GDP and income${c.owe>0?` · loan due in ${mmss(c.oweT)}`:''}`;
@@ -7803,7 +7845,13 @@ function updateRealm(){
      {const bk=el.querySelectorAll('[data-bk]');if(bk.length){const amt=Math.round(Math.max(2000,(P.gdp||0)*90)),cr=Math.round(Math.max(1000,(P.gdp||0)*30));
        bk[0].disabled=G.phase!=='play'||c.owe>0||c.mood<40;bk[0].querySelector('.bk-s').textContent=c.owe>0?`Owe ${fmt(c.owe)} in ${mmss(c.oweT)}`:c.mood<40?'Bank too unhappy':`${fmt(amt)} ${P.cur} · repay +12%`;
        bk[1].disabled=G.phase!=='play'||(c.bcd||0)>0||P.opp>0||P.crisis>0;bk[1].querySelector('.bk-s').textContent=(c.bcd||0)>0?`Ready in ${Math.ceil(c.bcd)}s`:P.opp>0||P.crisis>0?'Locked for now':`${fmt(cr)} ${P.cur} · half the inflation of printing`;}}
-     const th=el.querySelector('.co-thr');if(th)th.textContent=`Threatens to pull its investment out unless you ${c.want}. ${Math.ceil(c.thr)}s left.`;}
+     const th=el.querySelector('.co-thr');if(th)th.textContent=`Threatens to pull its investment out unless you ${c.want}. ${Math.ceil(c.thr)}s left.`;
+     if(c.k===-2){const pr=Math.round((c.pr||1)*100),pay=Math.round(coPay(c)*100),k=P.b.diner||0,cap=k*500,st=Math.round(P.dStaff||0),hold=coHeld(c);
+       el.querySelectorAll('[data-fcw="prod"] button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.fcv===pr)));
+       el.querySelectorAll('[data-fcw="pay"] button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.fcv===pay)));
+       el.querySelector('.co-st').textContent=`Staff ${fmt(st)} of ${fmt(cap)}${cap>0?` · +${Math.round(st/cap*60)}% meals`:''}`;
+       const [hb,lb]=el.querySelectorAll('[data-fch]');hb.disabled=G.phase!=='play'||(c.staff||0)>=cap;lb.disabled=G.phase!=='play'||!(c.staff>0);
+       el.querySelector('.co-fi').textContent=`${k} restaurant${k===1?'':'s'} use ${fmt(k*3*pr/100)} food a second and earn ${fxv(P.inc.diner||0)} ${P.cur} a second after ${fxv(P.dWage||0)} in wages. Shareholders get ${pay}% of profit: ${fxv(coPx(c)*CO_EARN*coPay(c)*hold)} WC a second to all ${hold} shares held, ${fxv(coPx(c)*CO_EARN*coPay(c)*((c.hold&&c.hold[ME])||0))} of it to you. Lower dividends keep profit in the company (up to +10% meals); higher ones lift the share price.`;}}
    $('coBoost').textContent=G.phase==='play'?`+${Math.round(((P.coMul||1)-1)*100)}% GDP and income${P.coBreak>0?` · tax break for ${mmss(P.coBreak)}`:''}`:'–';}
   $('cardList').innerHTML=P.cards.length?P.cards.map(id=>{const c=CARDS.find(x=>x.id===id);return `<span class="chip gold" title="${esc(c.text)}">${esc(c.name)}</span>`;}).join(''):'<span class="hint">None yet. Each new era and every other year, the council offers a decree.</span>';
 }
@@ -7891,14 +7939,14 @@ function updateStocks(P){
   const L=HIST.t.length,back=Math.max(0,L-31);let worth=0;
   for(const c of all)if(c.hold&&c.hold[ME])worth+=coPx(c)*c.hold[ME];
   for(const c of list){const el=box.querySelector(`.strow[data-id="${c.id}"]`);if(!el)continue;const H=G.nations[c.o],px=coPx(c),own=(c.hold&&c.hold[ME])||0,free=CO_SH-coHeld(c),old=HIST.c&&HIST.c[c.id]&&HIST.c[c.id][back];
-    el.querySelector('.sw').style.background=H.css;el.querySelector('.nm b').textContent=c.nm;el.querySelector('.nm small').textContent=`${H.name} · ${c.sec}`;
+    el.querySelector('.sw').style.background=H.css;el.querySelector('.nm b').textContent=c.nm;el.querySelector('.nm small').textContent=`${H.name} · ${c.sec} · pays ${Math.round(coPay(c)*100)}%`;
     const pe=el.querySelector('.px'),chg=old>0&&L>3?(px-old)/old*100:null;pe.innerHTML=`${fxv(px)}<small class="${chg==null?'':chg<0?'neg':'pos'}">${chg==null?'':(chg>=0?'+':'−')+Math.abs(chg).toFixed(1)+'%'}</small>`;
     pe.title=`1 share = 1% of ${c.nm} = ${fmt(px/P.fx)} ${P.cur} · ${free} of ${CO_SH} shares for sale`;
-    el.querySelector('.own').textContent=own?own+'%':'–';el.querySelector('.own').title=own?`Your ${own} shares are worth ${fmt(px*own)} WC and pay ${fxv(px*CO_DIV*own)} WC a second`:'';
+    el.querySelector('.own').textContent=own?own+'%':'–';el.querySelector('.own').title=own?`Your ${own} shares are worth ${fmt(px*own)} WC and pay ${fxv(px*CO_EARN*coPay(c)*own)} WC a second`:`Pays ${Math.round(coPay(c)*100)}% of its profit as dividends: ${fxv(px*CO_EARN*coPay(c))} WC a second a share`;
     const [bb,sb]=el.querySelectorAll('button');bb.disabled=!play||P.locked||free<1||P.money*P.fx<px*1.01;sb.disabled=!play||P.locked||own<1;
     bb.title=`Buy ${stQty} share${stQty>1?'s':''} for about ${fmt(px*1.01*stQty/P.fx)} ${P.cur}`;sb.title=own?`Sell ${Math.min(stQty,own)} share${Math.min(stQty,own)>1?'s':''} for about ${fmt(px*0.99*Math.min(stQty,own)/P.fx)} ${P.cur}`:'You own no shares of it';}
   $('stTot').textContent=`${fmt(worth)} WC owned`;
-  $('stHint').textContent=`1 share is 1% of a company; each company has ${CO_SH}. Prices follow the company's economy, its mood and trading. Shareholders earn dividends every second${(P.divR||0)>0?`: you earn ${fxv(P.divR)} WC a second`:''}. Buying your own country's companies lifts their mood. Values are in world credits (WC).`;
+  $('stHint').textContent=`1 share is 1% of a company; each company has ${CO_SH}. Prices follow the company's economy, its mood and trading. Shareholders earn dividends every second, by the share of profit each company pays out (shown as "pays")${(P.divR||0)>0?`: you earn ${fxv(P.divR)} WC a second`:''}. Dividends and sales of foreign shares come home and strengthen your currency. Buying your own country's companies lifts their mood. Values are in world credits (WC).`;
 }
 function buildFxRows(){
   fxRowsFor=G;fxRowEls=[];const box=$('fxList');box.innerHTML='';
@@ -7923,31 +7971,31 @@ function updateForex(P){
     const he=el.querySelector('.held');he.textContent=h>0?fmt(h*X.fx):'–';he.title=h>0?`${fmt(h)} ${X.cur} · worth ${fmt(h*rate)} ${P.cur}`:'';
     const [bb,db,sb,pb]=el.querySelectorAll('button');
     bb.disabled=!play||P.locked||X.locked||sanctioned(ME,X.id)||P.money<100;db.disabled=!play||h<=0||P.locked||X.locked;
-    if(h>0){const dw=h*X.fx*fxDumpPct/100,dg=dw/P.fx;db.title=`Dump ${fxDumpPct>=100?'all':fxDumpPct+'%'} of your ${X.cur} (${fmt(dw)} WC = ${fmt(dg)} ${P.cur}): your ${P.cur} rises ~${(dumpRise(P,dg)*100).toFixed(1)}%, the ${X.cur} melts ~${(dumpDrop(X,dw)*100).toFixed(1)}%`;}else db.title=`You hold no ${X.cur}`;
+    if(h>0){const dw=h*X.fx*fxDumpPct/100,dg=dw/P.fx;db.title=`Dump ${fxDumpPct>=100?'all':fxDumpPct+'%'} of your ${X.cur} (${fmt(dw)} WC = ${fmt(dg)} ${P.cur}): your ${P.cur} rises ~${(dumpRise(P,dg)*100).toFixed(1)}%, the ${X.cur} melts ~${(dumpDrop(X,dw,P)*100).toFixed(1)}%`;}else db.title=`You hold no ${X.cur}`;
     sb.hidden=pb.hidden=G.top!==ME;sb.disabled=pb.disabled=!play||P.manipCd>0;sb.title=`Short the ${X.cur}: push it down 12%`;pb.title=`Prop up the ${X.cur}: push it up 12%`;
     re.title+=`${re.title?' · ':''}Gold: 1 bar = ${fxv(goldPrice(X))} ${X.cur}`;
   }
   $('fxTot').textContent=`${fmt(held)} WC held`;$('fxAmtV').textContent=`= ${fmt(Math.floor(P.money*fxPct/100))} ${P.cur} · your ${P.cur} dips ~${(0.2*fxPct).toFixed(fxPct<10?1:0)}%`;
-  {let dw=0,dd=0;for(const X of G.nations){if(X.id===ME||!X.alive)continue;const w=(P.fxh[X.id]||0)*X.fx*fxDumpPct/100;if(w>dw){dw=w;dd=dumpDrop(X,w);}}
+  {let dw=0,dd=0;for(const X of G.nations){if(X.id===ME||!X.alive)continue;const w=(P.fxh[X.id]||0)*X.fx*fxDumpPct/100;if(w>dw){dw=w;dd=dumpDrop(X,w,P);}}
    $('fxDumpV').textContent=dw>0?`of a holding · your biggest: +${(dumpRise(P,dw/P.fx)*100).toFixed(1)}% to your ${P.cur}, −${(dd*100).toFixed(1)}% to theirs`:'of the holding you dump';}
   $('fxHint').textContent=P.locked?'Sanctions lock you out of currency exchange.':(G.top===ME?(P.manipCd>0?`Market desk ready in ${Math.ceil(P.manipCd)}s. `:'Market desk ready: as the world reserve you can short (▼) or prop up (▲) any currency by 12% every 30 seconds. '):'')+`Values are in world credits (WC), the same numbers and colours as the Currency markets panel; your ${P.cur} is worth ${fxv(P.fx)} WC. Buy spends the share of your cash picked above on that currency and props it up; holdings count toward your valuation. Dump sells the share of a holding picked above (All by default): its full value goes into your treasury and grows your economy (GDP), your own ${P.cur} rises (more when the holding grew), and that currency melts in proportion to how much you dump next to its money supply, up to 8% per seller, so two or three big holders dumping can knock it down 10-20%. The dumped currency recovers slowly, about 0.02 a minute; your rise stays as long as it stays down. As that currency gets stronger again you give the rise back at the same slow pace, unless gold backs you: with 5,000+ gold bars you keep all of it, with fewer a share. The cash a dump brings home is backed by what you sold, so it never starts your own ${P.cur} sliding.`;
 }
 /* who holds each currency: every nation's foreign exchange reserves, and how far a dump by the biggest holder would knock it down */
-function dumpRisk(X,wc){return dumpDrop(X,wc);}
+function dumpRisk(X,wc,q){return dumpDrop(X,wc,q);}
 function updateReserves(P){
   const live=G.nations.filter(n=>n.alive),rows=[];let world=0;
   for(const X of live){
     const hs=[];let tot=0;
     for(const q of live){if(q===X)continue;const u=q.fxh[X.id]||0;if(u>0){const wc=u*X.fx;tot+=wc;hs.push([q,wc]);}}
     hs.sort((a,b)=>b[1]-a[1]);world+=tot;
-    rows.push({X,tot,hs,risk:hs.length?dumpRisk(X,hs[0][1]):0});
+    rows.push({X,tot,hs,risk:hs.length?dumpRisk(X,hs[0][1],hs[0][0]):0});
   }
   rows.sort((a,b)=>((b.X.id===ME)-(a.X.id===ME))||(b.tot-a.tot)||(b.X.fx-a.X.fx));
   $('frTot').textContent=`${fmt(world)} WC worldwide`;
   const mine=rows.find(r=>r.X.id===ME),fm=$('frMine');
   if(!mine||!mine.hs.length){fm.className='fr-mine';fm.textContent=`Nobody holds your ${P.cur} right now, so no nation can dump it on you.`;}
   else{const [bq,bw]=mine.hs[0];fm.className='fr-mine'+(mine.risk>=0.2?' bad':mine.risk>=0.08?' warn':'');
-    fm.textContent=`Your ${P.cur} held abroad: ${fmt(mine.tot)} WC (${fmt(mine.tot/Math.max(1e-9,P.fx))} ${P.cur}) by ${mine.hs.length} nation${mine.hs.length>1?'s':''}. Biggest holder: ${bq.name} with ${fmt(bw)} WC. If it dumps it all, your ${P.cur} falls about ${Math.round(mine.risk*100)}%.`;}
+    fm.textContent=`Your ${P.cur} held abroad: ${fmt(mine.tot)} WC (${fmt(mine.tot/Math.max(1e-9,P.fx))} ${P.cur}) by ${mine.hs.length} nation${mine.hs.length>1?'s':''}. Biggest holder: ${bq.name} with ${fmt(bw)} WC. If it dumps it all, your ${P.cur} falls about ${Math.round(mine.risk*100)}%${(P.fxh[bq.id]||0)>0?` (less because you hold ${fmt(P.fxh[bq.id]*bq.fx)} WC of its ${bq.cur})`:''}. The more of your currency a nation holds, the harder its dump hits; holding its currency in return cushions you.`;}
   const nm=(q)=>q.id===ME?'You':q.name;
   $('frList').innerHTML=rows.map(r=>{
     const X=r.X,me=X.id===ME,top=r.hs.slice(0,3).map(([q,w])=>`${esc(nm(q))} ${fmt(w)}`).join(' · ')+(r.hs.length>3?` · +${r.hs.length-3} more`:'');
