@@ -1587,9 +1587,12 @@ const PROD_REACT=48000,PRICE_MAX=50000;
 /* your restaurants' dishes can have any price; customers and citizens react once the menu's prices add up to MENU_REACT (48,000) */
 const MENU_REACT=48000,MENU_MAX=1e12;
 function menuTot(c){let t=0;for(let i=0;i<MENU.length;i++)t+=menuPx(c,i);return t;}
-/* the Great Powers: three AI nations sign a pact when the game begins. They never fight each other, grow 30% faster, take other AI
+/* the Great Powers: four AI nations sign a pact when the game begins. They never fight each other, grow 30% faster, take other AI
    nations' land at 55% of the usual troop cost, and other AI nations need 2.2 times the troops to take theirs and rarely try */
-const POW_N=3,POW_GROW=1.3,POW_ATK=0.55,POW_DEF=2.2,POW_FEAR=0.25,POW_HUNT=1.6;
+/* a Great Power's cities hold more people until the nation reaches POW_POP (80 million): its people keep growing to 80 million even
+   on little land (conquest can still take it past that) */
+const POW_POP=8e7;
+const POW_N=4,POW_GROW=1.3,POW_ATK=0.55,POW_DEF=2.2,POW_FEAR=0.25,POW_HUNT=1.6;
 /* world peace: once every nation still standing is allied with every other, nobody may attack another nation until a player dumps
    or shorts another nation's currency or puts sanctions on it. The world then has WW_WARN seconds before the next world war. The AIs
    never break it themselves */
@@ -2012,7 +2015,7 @@ function beginPlay(){
   else{log(-1,null,`The war for the map begins. Hold ${Math.round(VICTORY*100)}% of the land to win.`,'info',true);G.wwN=1;G.wwT=0;}
   powPick();
 }
-/* the three Great Powers: the AI nations that lead the map's list of countries (the biggest countries first), or on a random map the
+/* the four Great Powers: the AI nations that lead the map's list of countries (the biggest countries first), or on a random map the
    ones with the most land. They sign a pact: allies for good */
 function powPick(){
   const pool=(MAPS[G.opts.map]||{}).pool,rk=n=>{const k=pool?pool.findIndex(e=>e[0]===n.name):-1;return k>=0?k:1e6;};
@@ -2020,6 +2023,13 @@ function powPick(){
   G.pow=ais.map(n=>n.id);for(const n of ais)n.pow=true;
   for(const a of ais)for(const b of ais)if(a.id<b.id){setAlly(a.id,b.id,true);G.rel[a.id*G.NN+b.id]=G.rel[b.id*G.NN+a.id]=40;}
   if(ais.length>1)log(-1,null,`The Great Powers ${ais.map(n=>n.name).join(ais.length>2?', ':' and ').replace(/, ([^,]*)$/,' and $1')} sign a pact: they never fight each other, grow faster, and beat other AI nations in battle.`,'info',true);
+}
+/* a game saved with fewer Great Powers: the next AI nations in line join the pact */
+function powTopUp(){
+  const pool=(MAPS[G.opts.map]||{}).pool,rk=n=>{const k=pool?pool.findIndex(e=>e[0]===n.name):-1;return k>=0?k:1e6;};
+  const add=G.nations.filter(n=>!n.human&&n.alive&&!n.pow).sort((a,b)=>(rk(a)-rk(b))||(b.tiles-a.tiles)||(a.id-b.id)).slice(0,POW_N-G.pow.length);
+  for(const n of add){n.pow=true;for(const id of G.pow){const q=G.nations[id];if(q.alive){setAlly(n.id,id,true);G.rel[n.id*G.NN+id]=G.rel[id*G.NN+n.id]=40;}}G.pow.push(n.id);
+    log(-1,null,`${n.name} joins the Great Powers' pact.`,'info',true);}
 }
 /* the pact holds: Great Powers that lost their alliance sign it again (not while the world is at war with one of them) */
 function powKeep(){
@@ -3636,11 +3646,13 @@ function secondly(){
     else log(G.top,'Your currency is backed by 50,000+ gold bars and 30,000+ oil and is the strongest such currency, so it is the world reserve.'+pw,`The ${T.cur} of ${T.name}, backed by 50,000 gold bars and 30,000 oil, is now the world reserve currency.`,'warn',true);}
   for(const n of ns){let c=0;for(const q of ns)if(q!==n&&q.alive&&G.sanc[q.id*NN+n.id])c++;n.sancBy=c;n.locked=n.alive&&(c>=3||(G.top>=0&&G.top!==n.id&&G.sanc[G.top*NN+n.id]===1));}
   /* cities: residents move in up to each city's capacity; famine and poverty drive them out */
-  for(const n of ns){n.urban=0;n.urbanCap=0;}
+  for(const n of ns){n.urban=0;n.urbanCap=0;n.cityCap0=0;}
+  for(const b of G.buildings)if(!b.dead&&b.type==='city'){const n=ns[b.owner];if(n&&n.pow)n.cityCap0+=Math.min(CITY_MAX,b.lvl||1)*1e6;}
+  for(const n of ns)n.popK=n.pow&&n.alive&&n.cityCap0>0?Math.max(1,(POW_POP-Math.max(0,n.troops-(n.urbanArmy||0)+n.workers))/n.cityCap0):1;
   for(const b of G.buildings){
     if(b.dead||b.type!=='city')continue;
     const n=ns[b.owner];if(!b.lvl){b.lvl=1;b.res=b.res||150000;}if(b.lvl>CITY_MAX)b.lvl=CITY_MAX;
-    const cap=b.lvl*1e6;
+    const cap=b.lvl*1e6*(n.popK||1);b.cap=cap;
     if(n.starving)b.res*=0.985;else if(n.poverty>0.25)b.res*=1-0.006*n.poverty;else b.res+=(cap-b.res)*0.008*(0.4+n.happiness/100);
     if(b.res>cap)b.res=cap;n.urban+=b.res;n.urbanCap+=cap;
   }
@@ -4575,6 +4587,7 @@ function restore(s){
   for(const sv of (s.villages||[])){const v=Object.assign({},sv,{id:G.villages.length,tl:sv.tl.slice()});v.left=v.tl.length;G.villages.push(v);for(const t of v.tl)G.vil[t]=v.id;}
   countBuildings();scan();G.dirty=true;
   if(G.phase==='play'&&!G.pow)powPick();
+  else if(G.phase==='play'&&G.pow.length<POW_N)powTopUp();
   return G;
 }
 </script>
@@ -8165,7 +8178,7 @@ function tipHTML(t){
   const P=me();if(t<0||!G||!P)return '';
   const tt=G.terr[t];if(tt===WATER)return '<b>Open sea</b>';
   const o=G.owner[t],bi=bldNear(t),bn=bi>=0&&G.buildings[bi]&&!G.buildings[bi].dead?' · '+(G.buildings[bi].type==='gov'?govInfo(G.buildings[bi]).name:BLD[G.buildings[bi].type].name):'';
-  const fall=G.fallout[t]?' · fallout':'',cb=bi>=0?G.buildings[bi]:null,extra=cb&&!cb.dead?(cb.type==='city'?` · ${fmt(cb.res||0)} of ${cb.lvl||1}M people${G.nations[cb.owner].urban>0?` · tax +${(G.nations[cb.owner].inc.urban*(cb.res||0)/G.nations[cb.owner].urban).toFixed(1)}/s`:''}`:''):'';
+  const fall=G.fallout[t]?' · fallout':'',cb=bi>=0?G.buildings[bi]:null,extra=cb&&!cb.dead?(cb.type==='city'?` · ${fmt(cb.res||0)} of ${cb.cap>(cb.lvl||1)*1e6+1?fmt(cb.cap):(cb.lvl||1)+'M'} people${G.nations[cb.owner].urban>0?` · tax +${(G.nations[cb.owner].inc.urban*(cb.res||0)/G.nations[cb.owner].urban).toFixed(1)}/s`:''}`:''):'';
   const vg=o<0?villageAt(t):null;
   if(vg)return `<b>Village of ${esc(vg.name)}</b> · ${TNAME[tt]}${fall}<span class="sub">${fmt(vg.def)} villagers defend it · about ${Math.ceil(tileCost(P,-1,t))} troops a tile</span><span class="sub">Take its centre to absorb it: ${fmt(vg.pop)} people, ${fmt(vg.gold)} gold bars, ${fmt(vg.food)} food, ${fmt(vg.wood)} wood, ${fmt(vg.stone)} stone${vg.oil>0?`, ${fmt(vg.oil)} oil`:''}</span>`;
   if(o<0)return `<b>Unclaimed ${TNAME[tt].toLowerCase()}</b>${fall}<span class="sub">About ${Math.ceil(tileCost(P,-1,t))} troops a tile</span>`;
