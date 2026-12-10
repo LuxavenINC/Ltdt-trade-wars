@@ -83,6 +83,15 @@ button{font:inherit;color:inherit}
 #stage{grid-column:1;grid-row:2;position:relative;min-width:0;min-height:0;overflow:hidden;background:var(--void)}
 #map{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
 #map.panning{cursor:grabbing}
+#wwTitle{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:none;z-index:40;text-align:center;background:radial-gradient(ellipse at center,rgba(3,6,10,.62) 0%,rgba(3,6,10,.3) 38%,transparent 66%);transition:opacity .5s}
+#wwTitle[hidden]{display:none}
+#wwTitle .ww-n{font:400 clamp(96px,22vw,210px)/1 var(--f-display);color:var(--gold-hi);text-shadow:0 0 30px rgba(226,180,79,.6),0 4px 20px rgba(0,0,0,.85)}
+#wwTitle .ww-t{font:400 clamp(26px,6vw,58px)/1.1 var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--paper);text-shadow:0 2px 16px rgba(0,0,0,.9),0 0 26px rgba(226,180,79,.35);padding:0 16px}
+#wwTitle[data-st="2"] .ww-n,#wwTitle[data-st="2"] .ww-t{color:var(--bad);text-shadow:0 0 30px rgba(255,107,94,.55),0 4px 20px rgba(0,0,0,.85)}
+#wwTitle.pop .ww-n,#wwTitle.pop .ww-t{animation:wwPop .55s cubic-bezier(.2,1.4,.4,1) both}
+#wwTitle.out{opacity:0}
+@keyframes wwPop{from{transform:scale(1.6);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){#wwTitle.pop .ww-n,#wwTitle.pop .ww-t{animation:none}}
 #toasts{position:fixed;top:calc(env(safe-area-inset-top,0px) + 66px);right:376px;width:min(380px,calc(100% - 392px));display:flex;flex-direction:column;gap:8px;align-items:stretch;pointer-events:none;z-index:30}
 body.home #toasts{top:calc(env(safe-area-inset-top,0px) + 16px);right:auto;left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 32px))}
 .toast{pointer-events:none;display:flex;gap:10px;align-items:flex-start;width:100%;padding:9px 12px;background:var(--panel-a);border:1px solid var(--rule-hi);border-radius:3px;font-size:14px;box-shadow:0 8px 28px rgba(0,0,0,.45);animation:tin .22s ease-out}
@@ -1457,6 +1466,7 @@ em.hos{font-style:normal;font-weight:600}em.hos.h0{color:var(--good)}em.hos.h1{c
 </div>
 
 <div id="toasts" aria-live="polite"></div>
+<div id="wwTitle" role="status" aria-live="assertive" hidden><b class="ww-n"></b><span class="ww-t"></span></div>
 
 <section id="home" aria-label="LTDT Trade Wars home">
   <div class="home-inner">
@@ -1575,6 +1585,13 @@ const PRODS={phone:{name:'Phones',b:'phonefab',base:60,px0:800,use:{stone:1,oil:
 const PROD_REACT=48000,PRICE_MAX=50000;
 /* the price at which customers and citizens start to react to a dish */
 const MEAL_REACT=25000;
+/* the Great Powers: three AI nations sign a pact when the game begins. They never fight each other, grow 30% faster, take other AI
+   nations' land at 55% of the usual troop cost, and other AI nations need 2.2 times the troops to take theirs and rarely try */
+const POW_N=3,POW_GROW=1.3,POW_ATK=0.55,POW_DEF=2.2,POW_FEAR=0.25,POW_HUNT=1.6;
+/* world peace: once every nation still standing is allied with every other, nobody may attack another nation until someone dumps or
+   shorts another nation's currency or puts sanctions on it. The world then has WW_WARN seconds before the next world war. After
+   WP_CALM seconds of world peace an ambitious AI may break it itself */
+const WW_WARN=10,WP_CALM=600,WP_DARE=0.0012;
 /* your restaurants' menu: each dish's normal price and its share of the orders (8 is the normal price of an average meal) */
 const MENU=[{nm:'Burger',px:8,w:0.3},{nm:'Fried chicken',px:10,w:0.2},{nm:'Pizza',px:12,w:0.15},{nm:'Noodles',px:7,w:0.15},{nm:'Coffee',px:3,w:0.12},{nm:'Dessert',px:5,w:0.08}];
 /* what an average order costs at normal prices: a dish earns its price against this, so any dish at the same price earns the same */
@@ -1984,7 +2001,53 @@ function beginPlay(){
   for(const n of G.nations)polInit(n);
   coInit();
   if(G.peaceT>0)log(-1,null,`A ${Math.round(G.peaceT/60)}-minute peace treaty begins. Claim open land and build your economy; attacks on nations unlock when it ends.`,'info',true);
-  else log(-1,null,`The war for the map begins. Hold ${Math.round(VICTORY*100)}% of the land to win.`,'info',true);
+  else{log(-1,null,`The war for the map begins. Hold ${Math.round(VICTORY*100)}% of the land to win.`,'info',true);G.wwN=1;G.wwT=0;}
+  powPick();
+}
+/* the three Great Powers: the AI nations that lead the map's list of countries (the biggest countries first), or on a random map the
+   ones with the most land. They sign a pact: allies for good */
+function powPick(){
+  const pool=(MAPS[G.opts.map]||{}).pool,rk=n=>{const k=pool?pool.findIndex(e=>e[0]===n.name):-1;return k>=0?k:1e6;};
+  const ais=G.nations.filter(n=>!n.human&&n.alive).sort((a,b)=>(rk(a)-rk(b))||(b.tiles-a.tiles)||(a.id-b.id)).slice(0,POW_N);
+  G.pow=ais.map(n=>n.id);for(const n of ais)n.pow=true;
+  for(const a of ais)for(const b of ais)if(a.id<b.id){setAlly(a.id,b.id,true);G.rel[a.id*G.NN+b.id]=G.rel[b.id*G.NN+a.id]=40;}
+  if(ais.length>1)log(-1,null,`The Great Powers ${ais.map(n=>n.name).join(ais.length>2?', ':' and ').replace(/, ([^,]*)$/,' and $1')} sign a pact: they never fight each other, grow faster, and beat other AI nations in battle.`,'info',true);
+}
+/* the pact holds: Great Powers that lost their alliance sign it again (not while the world is at war with one of them) */
+function powKeep(){
+  if(!G.pow)return;
+  for(const a of G.pow)for(const b of G.pow){if(a>=b)continue;const A=G.nations[a],B=G.nations[b];if(A.alive&&B.alive&&!A.asmWar&&!B.asmWar&&!isAllied(a,b))setAlly(a,b,true);}
+}
+/* world peace and the world wars ---------- */
+function wpTick(){
+  if(G.phase!=='play'||G.over)return;
+  if(G.peaceT>0&&!G.peaceOver)return;
+  powKeep();
+  if(G.wp){
+    if(G.wp.end>0&&G.time>=G.wp.end-1e-9){G.wp=null;G.wwN=(G.wwN||1)+1;G.wwT=G.time;log(-1,null,`World War ${G.wwN} has begun. Nations may attack each other again.`,'bad',true);}
+    return;
+  }
+  const al=G.nations.filter(n=>n.alive);if(al.length<2)return;
+  for(let i=0;i<al.length;i++)for(let j=i+1;j<al.length;j++)if(!isAllied(al[i].id,al[j].id))return;
+  G.wp={t:G.time,end:0,by:-1,vs:-1};
+  log(-1,null,`Every nation is now friends with every other: World War ${G.wwN||1} is over and a world peace begins. Nobody can attack another nation until someone dumps or shorts another nation's currency or puts sanctions on it; that starts World War ${(G.wwN||1)+1}.`,'good',true);
+}
+/* someone attacked another nation's currency or economy during the world peace: it loses its alliances (a Great Power keeps its
+   pact) and the next world war begins in WW_WARN seconds */
+function wpBreach(A,X,how){
+  if(!G.wp||G.wp.end>0||!A||!X||A===X||!A.alive||!X.alive||G.phase!=='play')return;
+  const nx=(G.wwN||1)+1;G.wp.end=G.time+WW_WARN;G.wp.by=A.id;G.wp.vs=X.id;
+  for(const q of G.nations){if(q===A||!isAllied(A.id,q.id)||(A.pow&&q.pow))continue;setAlly(A.id,q.id,false);relAdd(A.id,q.id,-30);}
+  relAdd(A.id,X.id,-30);A.traitor=30;
+  log(A.id,`You ${how} and broke the world peace. Your alliances are over${A.pow?' except the Great Powers pact':''}: World War ${nx} begins in ${WW_WARN} seconds.`,
+    `${A.name} ${how} and broke the world peace. Its alliances are over${A.pow?' except the Great Powers pact':''}: World War ${nx} begins in ${WW_WARN} seconds.`,'bad',true,A.id);
+}
+/* an ambitious AI breaks a long world peace: it dumps a rival's currency it holds, or puts sanctions on it (never a fellow Great Power) */
+function wpDare(n){
+  let T=null;for(const Q of G.nations){if(Q===n||!Q.alive||(n.pow&&Q.pow))continue;if(!T||Q.tiles>T.tiles)T=Q;}
+  if(!T)return;
+  if((n.fxh[T.id]||0)>0&&!n.locked&&!T.locked&&typeof dumpForex(n,T)!=='string')return;
+  if(!G.sanc[n.id*G.NN+T.id]){toggleSanction(n,T);log(-1,null,`${n.name} imposed sanctions on ${T.name}.`,'info',false,n.id);}
 }
 
 /* ---------- Relations ---------- */
@@ -2055,7 +2118,9 @@ function oilCap(n){return Math.max(RES_OIL,Math.floor(OIL_VALUE_CAP/Math.max(1e-
 function eraCost(n){const c=ERAS[Math.min(3,n.era+1)].cost||{},o={};for(const r in c)o[r]=Math.round(c[r]*(r==='money'?n.pl:1));return o;}
 function wpnCost(n,kind){return Math.round(WEAPONS[kind].cost*n.pl);}
 function peaceLeft(){return Math.max(0,G.peaceT-G.time);}
-function inPeace(){return G.phase==='play'&&G.time<G.peaceT;}
+function inPeace(){return G.phase==='play'&&(G.time<G.peaceT||!!G.wp);}
+/* how long the peace holds, for messages: the opening treaty's clock, the countdown to the next world war, or until someone breaks it */
+function peaceFor(){if(G.time<G.peaceT)return `for another ${mmss(peaceLeft())}`;if(G.wp&&G.wp.end>0)return `for another ${mmss(Math.max(0,G.wp.end-G.time))}`;return 'until someone attacks another nation\'s currency or economy';}
 function mmss(v){v=Math.ceil(v);return Math.floor(v/60)+':'+String(v%60).padStart(2,'0');}
 function canAfford(n,cost){for(const r in cost)if(n[r]<cost[r])return false;return true;}
 function pay(n,cost){for(const r in cost)n[r]-=cost[r];}
@@ -2131,6 +2196,7 @@ function tileCost(A,t,i){
   if(t<0){const v=villageAt(i);if(v)return c*(7+v.def/Math.max(1,v.left)*1.3)*A.mods.attackCost;return c*7*A.mods.wildCost*A.mods.attackCost;}
   const D=G.nations[t],dens=D.troops/Math.max(1,D.tiles);
   c*=(7+dens*1.3)*D.mods.defense*A.mods.attackCost*ERA_ADV[clamp(A.era-D.era,-3,3)]*defMult(D);
+  if(!A.human&&!D.human){if(D.pow&&!A.pow)c*=POW_DEF;else if(A.pow&&!D.pow)c*=POW_ATK;}
   if(nearDefense(t,i))c*=4;
   return c;
 }
@@ -2144,7 +2210,7 @@ function launchAttack(A,t,troops,fromBoat,lm){
   if(t===A.id)return null;
   {const h=resHeldMsg(A,t);if(h){if(fromBoat&&troops>0)A.troops+=troops;return h;}}
   if(t>=0&&isAllied(A.id,t))return `You are allied with ${G.nations[t].name}.`;
-  if(t>=0&&inPeace())return `The peace treaty forbids attacks on nations for another ${mmss(peaceLeft())}.`;
+  if(t>=0&&inPeace())return `The peace treaty forbids attacks on nations ${peaceFor()}.`;
   if(!fromBoat){troops=Math.min(troops,Math.floor(A.troops));if(troops<1)return 'Not enough troops.';A.troops-=troops;}
   const lv=lm!=null&&lm>=0?lm:-1,ex=G.attacks.find(a=>a.a===A.id&&a.t===t&&(a.lm!=null?a.lm:-1)===lv);
   if(ex)ex.troops+=troops;
@@ -2190,7 +2256,7 @@ function orderAt(A,t){
   if(t<0||t>=N||G.terr[t]===WATER)return null;
   const o=G.owner[t];if(o===A.id)return null;
   if(o>=0&&isAllied(A.id,o))return {msg:`You are allied with ${G.nations[o].name}. Break the alliance in Nations before attacking.`,kind:'warn'};
-  if(o>=0&&inPeace())return {msg:`Peace treaty: no attacks on nations for another ${mmss(peaceLeft())}. Claim open land and build your economy.`,kind:'warn'};
+  if(o>=0&&inPeace())return {msg:`Peace treaty: no attacks on nations ${peaceFor()}. Claim open land and build your economy.`,kind:'warn'};
   const target=o<0?'unclaimed land':G.nations[o].name;
   if(G.adj[A.id*(G.NN+1)+(o<0?G.NN:o)]>0&&ownsOn(A,landOf(t))){
     const tr=Math.floor(A.troops*A.attackRatio);
@@ -2264,7 +2330,7 @@ function sendBoat(A,t,k){
   const tg=G.owner[t];
   if(tg===A.id)return 'That is already your land.';
   if(tg>=0&&isAllied(A.id,tg))return `You are allied with ${G.nations[tg].name}.`;
-  if(tg>=0&&inPeace())return `The peace treaty forbids landings on other nations for another ${mmss(peaceLeft())}.`;
+  if(tg>=0&&inPeace())return `The peace treaty forbids landings on other nations ${peaceFor()}.`;
   {const h=resHeldMsg(A,tg);if(h)return h;}
   k=Math.max(1,Math.min(k||1,boatCap(A)-boatsOf(A.id)));
   const go=[];let troops;
@@ -2356,7 +2422,7 @@ function pathTile(p,pos){return p[Math.min(p.length-1,Math.max(0,Math.floor(pos)
 function launchRaider(A,tg){
   if(!A.alive||G.phase!=='play')return 'Your fleet is not ready.';
   if(A.era<1)return 'Raider warships need the Renaissance era.';
-  if(inPeace())return `The peace treaty forbids raiding for another ${mmss(peaceLeft())}.`;
+  if(inPeace())return `The peace treaty forbids raiding ${peaceFor()}.`;
   let port=null;for(const b of G.buildings)if(!b.dead&&b.type==='port'&&b.owner===A.id&&waterNb(b.tile).length){port=b;break;}
   if(!port)return 'Build a port to launch raider warships.';
   if(raidsOf(A.id)>=raidCap(A))return `All ${raidCap(A)} of your raider warships are at sea.`;
@@ -2473,7 +2539,7 @@ function launchAir(A,kind,t){
   const w=AIR[kind];if(!w)return 'Unknown aircraft.';
   if(!A.alive||G.phase!=='play')return 'Your air force is not ready.';
   if(A.era<2)return 'Aircraft need the Industrial era.';
-  if(inPeace())return `The peace treaty grounds all aircraft for another ${mmss(peaceLeft())}.`;
+  if(inPeace())return `The peace treaty grounds all aircraft ${peaceFor()}.`;
   if(t<0||t>=N||G.terr[t]===WATER)return 'Pick a target on land.';
   const T=G.owner[t];
   if(T===A.id)return 'That target is your own land.';
@@ -2613,7 +2679,7 @@ function bestSilo(A,t){let s=null,bl=0,bd=1e18;const tx=t%W,ty=(t/W)|0;for(const
 function launchBarrage(A,kind,t){
   const w=WEAPONS[kind];
   if(A.era<3)return 'Nuclear weapons need the Modern era.';
-  if(inPeace())return `The peace treaty bans launches for another ${mmss(peaceLeft())}.`;
+  if(inPeace())return `The peace treaty bans launches ${peaceFor()}.`;
   if(t<0||t>=N)return 'Pick a target on the map.';
   const silo=bestSilo(A,t);if(!silo)return 'Build a Missile Silo first.';
   const T=G.owner[t];
@@ -2642,7 +2708,7 @@ function launchBarrage(A,kind,t){
 function launchNuke(A,kind,t){
   const w=WEAPONS[kind];
   if(A.era<3)return 'Nuclear weapons need the Modern era.';
-  if(inPeace())return `The peace treaty bans launches for another ${mmss(peaceLeft())}.`;
+  if(inPeace())return `The peace treaty bans launches ${peaceFor()}.`;
   if(t<0||t>=N)return 'Pick a target on the map.';
   let silo=null,bd=1e18;const tx=t%W,ty=(t/W)|0;
   for(const b of G.buildings)if(!b.dead&&b.type==='silo'&&b.owner===A.id){const ddx=b.tile%W-tx,ddy=((b.tile/W)|0)-ty,d=ddx*ddx+ddy*ddy;if(d<bd){bd=d;silo=b;}}
@@ -2792,7 +2858,7 @@ function economy(n,dt){
   let h=0;for(const k in hp)h+=hp[k];h=clamp(h,0,100);n.hTarget=h;
   n.happiness+=(h-n.happiness)*Math.min(1,0.12*dt);
   let g;
-  if(pop<n.maxPop)g=(15+n.maxPop*0.014)*(1-pop/n.maxPop)*(0.5+n.happiness/100)*n.mods.growth*ai;
+  if(pop<n.maxPop)g=(15+n.maxPop*0.014)*(1-pop/n.maxPop)*(0.5+n.happiness/100)*n.mods.growth*ai*(n.pow?POW_GROW:1);
   else g=-(pop-n.maxPop)*0.06;
   if(n.starving)g=Math.min(g,0)-pop*0.006;
   g*=dt;
@@ -2864,7 +2930,7 @@ function advanceEra(n){
 
 /* ---------- Diplomacy ---------- */
 function proposeAlliance(A,B){
-  let p=0.2+rel(A.id,B.id)/90+(A.troops>B.troops?0.12:-0.05)-(A.traitor>0?0.45:0);
+  let p=0.2+rel(A.id,B.id)/90+(A.troops>B.troops?0.12:-0.05)-(A.traitor>0?0.45:0)+(A.human&&B.pow?0.15:0);
   if(atWar(A.id,B.id))p-=0.4;
   p=clamp(p,0.03,0.92);
   const ok=R()<p;
@@ -3088,6 +3154,7 @@ function dumpForex(A,X,frac){
   /* everyone else holding that currency is warned: their reserve just lost value */
   for(const q of G.nations)if(q.human&&q.alive&&q!==A&&q!==X&&q.fxh[X.id]>0)log(q.id,`${A.name} dumped ${fmt(units)} ${X.cur} on the world market. The ${X.cur} fell ${(drop*100).toFixed(drop<0.1?1:0)}%, so the ${fmt(q.fxh[X.id])} ${X.cur} you hold is now worth ${fmt(q.fxh[X.id]*X.fx)} WC.`,null,'warn');
   mv(A,'fd'+X.id,`dumped ${fr>=0.999?'all its':Math.round(fr*100)+'% of its'} ${X.cur}: ${fmt(units)} ${X.cur} (${fmt(wc)} WC); the ${X.cur} fell ${(drop*100).toFixed(drop<0.1?1:0)}% and the ${A.cur} rose ${(rise*100).toFixed(rise<0.1?1:0)}%`,'bad');
+  wpBreach(A,X,`dumped the ${X.cur}`);
   return {units,got,drop,boost,rise,fr};
 }
 /* world credit market: borrow in world credits, pay interest, default if you over-borrow */
@@ -3143,11 +3210,12 @@ function manipulate(A,X,dir){
   else{X.support+=(X.reserve*GOLD_WC+X.support+X.gdp*60)*k;relAdd(A.id,X.id,8);if(X.sCap>0)X.sCap*=1+k;if(X.human)log(X.id,`${A.name}, holder of the world reserve currency, is propping up the ${X.cur}. It rose ${Math.round(k*100)}%.`,null,'good');}
   X.fx*=dir<0?1-k:1+k;X.rfx*=dir<0?1-k:1+k;A.manipCd=30;
   mv(A,'mm'+X.id,`${dir<0?'shorted':'propped up'} the ${X.cur} by ${Math.round(k*100)}%`,dir<0?'bad':'good');
+  if(dir<0)wpBreach(A,X,`shorted the ${X.cur}`);
   return {k};
 }
 function toggleSanction(A,B){
   const k=A.id*G.NN+B.id;G.sanc[k]=G.sanc[k]?0:1;
-  if(G.sanc[k]){relAdd(A.id,B.id,-20);asmHostile(A,2);if(B.human)log(B.id,`${A.name} imposed sanctions on you. No trade or payments between you.`,null,'bad');}
+  if(G.sanc[k]){relAdd(A.id,B.id,-20);asmHostile(A,2);if(B.human)log(B.id,`${A.name} imposed sanctions on you. No trade or payments between you.`,null,'bad');wpBreach(A,B,`put sanctions on ${B.name}`);}
   else mv(A,'sn'+B.id,`lifted its sanctions on ${B.name}`,'good');
   return !!G.sanc[k];
 }
@@ -3333,7 +3401,7 @@ function aiNukes(n,peace,held){
   let tg=-1,bs=-1e9;
   const aim=G.nations.map(Q=>Q.human&&Q.alive?shAim(Q):'');
   for(const Q of G.nations){if(aim[Q.id]!=='hunt'||Q.id===n.id||Q.tiles<1||isAllied(n.id,Q.id)||truceOn(n.id,Q.id))continue;const sc=-rel(n.id,Q.id);if(sc>bs){bs=sc;tg=Q.id;}}
-  if(tg<0)for(const Q of G.nations){if(!Q.alive||aim[Q.id]||Q.id===n.id||Q.tiles<1||isAllied(n.id,Q.id)||truceOn(n.id,Q.id))continue;let sc=-rel(n.id,Q.id)+Q.tiles/40;if(hasAttack(n.id,Q.id)||hasAttack(Q.id,n.id))sc+=60;if(sc>bs){bs=sc;tg=Q.id;}}
+  if(tg<0)for(const Q of G.nations){if(!Q.alive||aim[Q.id]||Q.id===n.id||Q.tiles<1||isAllied(n.id,Q.id)||truceOn(n.id,Q.id)||(Q.pow&&!n.pow))continue;let sc=-rel(n.id,Q.id)+Q.tiles/40;if(hasAttack(n.id,Q.id)||hasAttack(Q.id,n.id))sc+=60;if(sc>bs){bs=sc;tg=Q.id;}}
   if(tg<0)return;const Q=G.nations[tg],t=Q.sample>=0&&G.owner[Q.sample]===Q.id?Q.sample:Q.capital;
   if(!launchNuke(n,kind,t)){if(kind==='hydrogen')n.nkH++;else n.nkA++;}
 }
@@ -3372,7 +3440,7 @@ function aiThink(n,iv){
   const top=G.top===n.id;
   if(top&&n.manipCd<=0&&R()<0.2){
     let tg=-1,lo=-30;for(const Q of G.nations){if(Q===n||!Q.alive||isAllied(n.id,Q.id))continue;const r=rel(n.id,Q.id);if(r<lo){lo=r;tg=Q.id;}}
-    if(tg>=0)manipulate(n,G.nations[tg],-1);
+    if(tg>=0&&!G.wp)manipulate(n,G.nations[tg],-1);
     else for(const Q of G.nations)if(Q!==n&&Q.alive&&isAllied(n.id,Q.id)&&Q.rfx<0.9){manipulate(n,Q,1);break;}
   }
   if(n.printCd<=0&&((top&&R()<0.12)||(!top&&n.rfx>=1.2&&R()<0.05)||(!top&&n.money<120*n.pl&&R()<0.08+n.pers.aggr*0.06)))printMoney(n);
@@ -3387,7 +3455,7 @@ function aiThink(n,iv){
       if(h>0&&!Q.locked&&(rq<-40||atWar(n.id,Q.id)||n.money<80*n.pl)&&h*Q.fx>dv){dv=h*Q.fx;dump=Q.id;}
       if(!Q.locked&&!sanctioned(n.id,Q.id)&&rq>-20&&(Q.fxB||Q.fx)>bf){bf=Q.fxB||Q.fx;buy=Q.id;}
     }
-    if(dump>=0)dumpForex(n,G.nations[dump]);
+    if(dump>=0){if(!G.wp)dumpForex(n,G.nations[dump]);}
     else if(buy>=0&&n.money>2000*n.pl&&bf>n.fx*0.9)buyForex(n,G.nations[buy]);
   }
   if(n.b.city>0&&R()<0.15){for(const b of G.buildings){if(b.dead||b.type!=='city'||b.owner!==n.id||(b.lvl||1)>=cityMaxLvl(n)||(b.res||0)<(b.lvl||1)*1e6*0.7)continue;const c=cityUpCost(n,b);if(canAfford(n,c)&&n.money>c.money*2)upgradeCity(n,b.tile);break;}}
@@ -3395,19 +3463,20 @@ function aiThink(n,iv){
   if(R()<0.05){const q=(R()*NN)|0,Q=G.nations[q];if(q!==n.id&&!Q.human&&Q.alive&&!isAllied(n.id,q)&&rel(n.id,q)>28&&!atWar(n.id,q)){setAlly(n.id,q,true);relAdd(n.id,q,12);log(-1,null,`${n.name} and ${Q.name} signed an alliance.`,'info',false,n.id);}}
   if(n.asked<=0&&R()<0.08){
     for(const h of G.nations){
-      if(!h.human||!h.alive||isAllied(n.id,h.id)||rel(n.id,h.id)<=18||atWar(n.id,h.id))continue;
+      if(!h.human||!h.alive||isAllied(n.id,h.id)||rel(n.id,h.id)<=(n.pow?8:18)||atWar(n.id,h.id))continue;
       addReq(n.id,h.id);n.asked=50;HOOK.request(n,h.id);mv(n,'pa'+h.id,`proposed an alliance to ${h.name}`);break;
     }
   }
-  for(let q=0;q<NN;q++)if(isAllied(n.id,q)&&rel(n.id,q)<-12&&R()<0.25){breakAlliance(n,G.nations[q]);break;}
+  for(let q=0;q<NN;q++)if(isAllied(n.id,q)&&!(n.pow&&G.nations[q].pow)&&rel(n.id,q)<-12&&R()<0.25){breakAlliance(n,G.nations[q]);break;}
   if(R()<0.06){
     for(const Q of G.nations){
       if(Q===n||!Q.alive)continue;
       const k=n.id*NN+Q.id,r=rel(n.id,Q.id);
-      if(!G.sanc[k]&&r<-45&&!isAllied(n.id,Q.id)){toggleSanction(n,Q);log(-1,null,`${n.name} imposed sanctions on ${Q.name}.`,'info',false,n.id);break;}
+      if(!G.sanc[k]&&r<-45&&!isAllied(n.id,Q.id)&&!G.wp){toggleSanction(n,Q);log(-1,null,`${n.name} imposed sanctions on ${Q.name}.`,'info',false,n.id);break;}
       if(G.sanc[k]&&r>5){toggleSanction(n,Q);break;}
     }
   }
+  if(G.wp&&!G.wp.end&&G.time-G.wp.t>=WP_CALM&&R()<WP_DARE*(0.5+n.pers.aggr))wpDare(n);
   /* an AI under attack by a player talks back with emojis: a plea for peace when it is losing, anger when it is not */
   if(!peace&&(n.emoT==null||n.emoT<G.time-25)){let H=null;for(const x of G.attacks){const X=G.nations[x.a];if(x.t===n.id&&x.a!==n.id&&X&&X.human&&X.alive){H=X;break;}}
     if(H&&R()<0.15){const lose=H.troops>n.troops*1.1;sendEmoji(n,H,lose?(n.troops<H.troops*0.4?3:(R()<0.5?2:0)):(R()<0.6?6:7));}}
@@ -3430,6 +3499,7 @@ function aiThink(n,iv){
       if(q===n.id||G.adj[n.id*(NN+1)+q]===0||isAllied(n.id,q)||truceOn(n.id,q)||(n.sCap>0&&n.sBy===q))continue;
       const Q=G.nations[q];if(!Q.alive)continue;
       let sc=n.troops/(Q.troops+50)/defMult(Q);if(Q.human)sc*=D.bias;sc*=1-rel(n.id,q)/200;if(Q.asmWar)sc*=3;
+      if(!Q.human){if(Q.pow&&!n.pow)sc*=POW_FEAR;else if(n.pow&&!Q.pow)sc*=POW_HUNT;}
       if(sc>bs){bs=sc;best=q;}
     }
     const thr=D.thresh*(1.25-n.pers.aggr*0.5)/Math.sqrt(ag);
@@ -3439,13 +3509,13 @@ function aiThink(n,iv){
     for(let k=0;k<25;k++){
       const t=G.coastList[(R()*G.coastList.length)|0],o=G.owner[t];
       if(o===n.id)continue;
-      if(o>=0&&(peace||held||isAllied(n.id,o)||truceOn(n.id,o)||G.nations[o].troops>n.troops*0.8))continue;
+      if(o>=0&&(peace||held||isAllied(n.id,o)||truceOn(n.id,o)||G.nations[o].troops>n.troops*0.8||(G.nations[o].pow&&!n.pow)))continue;
       if(sendBoat(n,t)===null)break;
     }
   }
   if(!(D.nkA||D.nkH)&&!peace&&!held&&n.era>=3&&n.b.silo>0&&R()<D.nuke&&n.money>wpnCost(n,'atom')*1.1){
     let tg=-1,tt=0;
-    for(const Q of G.nations){if(!Q.alive||Q.id===n.id||isAllied(n.id,Q.id)||truceOn(n.id,Q.id)||rel(n.id,Q.id)>-30)continue;if(Q.tiles>tt&&Q.tiles>n.tiles*0.5){tt=Q.tiles;tg=Q.id;}}
+    for(const Q of G.nations){if(!Q.alive||Q.id===n.id||isAllied(n.id,Q.id)||truceOn(n.id,Q.id)||rel(n.id,Q.id)>-30||(Q.pow&&!n.pow))continue;if(Q.tiles>tt&&Q.tiles>n.tiles*0.5){tt=Q.tiles;tg=Q.id;}}
     if(tg>=0){const Q=G.nations[tg];launchNuke(n,'atom',Q.sample>=0?Q.sample:Q.capital);}
   }
 }
@@ -3571,7 +3641,8 @@ function secondly(){
   }
   if(G.phase==='play'){coTick();cmTick();}
   for(const n of ns)if(n.alive&&n.human&&n.poverty>0.2&&n.povLog<G.time-90){n.povLog=G.time;log(n.id,`Poverty is spreading: the ${n.cur} buys too little food and prices are ${n.pl.toFixed(1)}× normal. Buy back your currency with gold, raise interest rates or cut taxes before the people revolt.`,null,'bad');}
-  if(G.phase==='play'&&G.peaceT>0&&!G.peaceOver&&G.time>=G.peaceT){G.peaceOver=true;log(-1,null,'The peace treaty has expired. Nations may now attack each other.','warn',true);}
+  if(G.phase==='play'&&G.peaceT>0&&!G.peaceOver&&G.time>=G.peaceT){G.peaceOver=true;G.wwN=1;G.wwT=G.time;log(-1,null,'The peace treaty has expired. World War 1 has begun: nations may now attack each other.','warn',true);}
+  wpTick();
   for(const n of ns){
     if(!n.alive||!n.spawned||n.tiles>0)continue;
     n.alive=false;n.troops=0;n.workers=0;n.offers=[];
@@ -4394,7 +4465,7 @@ function serialize(){
     attacks:G.attacks.map(a=>a.lm!=null?{a:a.a,t:a.t,troops:a.troops,lm:a.lm}:{a:a.a,t:a.t,troops:a.troops}),boats:G.boats.map(b=>Object.assign({},b)),air:G.air.map(a=>Object.assign({},a)),reqs:G.reqs,
     time:G.time,tick:G.tick,phase:G.phase,spawnLeft:G.spawnLeft,season:G.season,year:G.year,cardYear:G.cardYear,peaceT:G.peaceT,peaceOver:G.peaceOver,top:G.top,topTemp:G.topTemp,gpx:G.gpx,rpB:G.rpB||0,
     rel:Array.from(G.rel),ally:Array.from(G.ally),sanc:Array.from(G.sanc),log:G.log.slice(-60),over:G.over,asm:G.asm?JSON.parse(JSON.stringify(G.asm)):null,asmN:G.asmN||0,
-    cos:G.cos?JSON.parse(JSON.stringify(G.cos)):null,cm:G.cm?JSON.parse(JSON.stringify(G.cm)):null,fperm:G.fperm?Object.assign({},G.fperm):{},tro:G.tro?JSON.parse(JSON.stringify(G.tro)):[],troN:G.troN||0,
+    cos:G.cos?JSON.parse(JSON.stringify(G.cos)):null,wp:G.wp?Object.assign({},G.wp):null,wwN:G.wwN||0,wwT:G.wwT||0,pow:G.pow?G.pow.slice():null,cm:G.cm?JSON.parse(JSON.stringify(G.cm)):null,fperm:G.fperm?Object.assign({},G.fperm):{},tro:G.tro?JSON.parse(JSON.stringify(G.tro)):[],troN:G.troN||0,
     villages:(G.villages||[]).filter(v=>v.alive).map(v=>Object.assign({},v,{tl:v.tl.filter(t=>G.vil[t]===v.id)}))};
 }
 function restore(s){
@@ -4406,6 +4477,7 @@ function restore(s){
   G.attacks=s.attacks.map(a=>{const o={a:a.a,t:a.t,troops:a.troops,idle:0,cands:[],score:[]};if(a.lm!=null)o.lm=a.lm;return o;});
   G.boats=s.boats||[];G.air=s.air||[];G.ships=[];G.raids=[];G.reqs=s.reqs||[];if(s.road){G.road.set(s.road);G.roadN=s.roadN||1;}
   for(const k of ['time','tick','phase','spawnLeft','season','year','cardYear','peaceT','peaceOver','top','topTemp','gpx','over'])G[k]=s[k];G.rpB=s.rpB||0;
+  G.wp=s.wp||null;G.wwN=s.wwN!=null?s.wwN:(s.phase==='play'&&(s.peaceOver||!(s.peaceT>0))?1:0);G.wwT=s.wwT||0;G.pow=s.pow||null;
   G.cos=s.cos||null;G.cm=s.cm||null;G.fperm=s.fperm||{};G.tro=s.tro||[];G.troN=s.troN||0;
   G.rel.set(s.rel);G.ally.set(s.ally);G.sanc.set(s.sanc);G.log=s.log||[];G.asm=s.asm||null;G.asmN=s.asmN||0;
   G.diff=DIFF[s.opts.difficulty]||DIFF.normal;
@@ -4413,6 +4485,7 @@ function restore(s){
   G.villages=[];G.vil.fill(-1);G.vilV=(G.vilV||0)+1;
   for(const sv of (s.villages||[])){const v=Object.assign({},sv,{id:G.villages.length,tl:sv.tl.slice()});v.left=v.tl.length;G.villages.push(v);for(const t of v.tl)G.vil[t]=v.id;}
   countBuildings();scan();G.dirty=true;
+  if(G.phase==='play'&&!G.pow)powPick();
   return G;
 }
 </script>
@@ -8075,6 +8148,7 @@ function updateInspector(){
   const NN=G.NN,chips=[];
   if(!n.alive)chips.push('<span class="chip bad">Fallen</span>');
   if(n.id===G.top)chips.push('<span class="chip holo">Reserve currency</span>');
+  if(n.pow)chips.push('<span class="chip gold">Great Power</span>');
   if(n.human&&n.id!==ME)chips.push('<span class="chip gold">Player</span>');
   if(n.id!==ME&&isAllied(ME,n.id))chips.push('<span class="chip good">Ally</span>');
   if(n.asmSan)chips.push(`<span class="chip bad">${n.asmWar?'At war with every country':'World Assembly sanctions'}</span>`);
@@ -8158,6 +8232,7 @@ function updateNations(){
     el.querySelector('.rk').textContent=n.alive?k+1:'–';
     const nm=el.querySelector('.nm');nm.textContent=n.name+(n.id===ME?' (you)':'');
     if(n.human&&n.id!==ME){const u=document.createElement('u');u.textContent=' · player';nm.appendChild(u);}
+    if(n.pow){const u=document.createElement('u');u.textContent=' · great power';nm.appendChild(u);}
     if(n.id!==ME&&isAllied(ME,n.id)){const em=document.createElement('em');em.textContent=' · ally';nm.appendChild(em);}
     el.querySelector('.land').textContent=pct(n.tiles/G.totalLand);el.querySelector('.trp').textContent=n.alive?fmt(n.val):'–';
     el.classList.toggle('sel',n.id===selNation);el.classList.toggle('dead',!n.alive);
@@ -8171,7 +8246,7 @@ function updateHUD(){
   const P=me();
   $('hudName').textContent=P.name;$('hudEra').textContent=ERAS[P.era].name+' era';
   $('hudDate').textContent=G.phase==='play'?`${SEASONS[G.season]}, Year ${G.year}`:'Choosing capitals';
-  const pl=G.phase==='play'?peaceLeft():0;$('hudPeace').textContent=pl>0?`· Peace ${mmss(pl)}`:'';
+  const pl=G.phase==='play'?peaceLeft():0;$('hudPeace').textContent=pl>0?`· Peace ${mmss(pl)}`:G.phase==='play'&&G.wp?(G.wp.end>0?`· World War ${(G.wwN||1)+1} in ${mmss(Math.max(0,G.wp.end-G.time))}`:'· World peace'):'';
   $('kMoney').textContent=P.cur+(G.top===ME?' ★':'');
   $('sMoney').textContent=fmt(P.money);setRate('rMoney',P.rate.money);
   $('sRes').textContent=fmt(P.reserve);setRate('rRes',P.rate.reserve);
@@ -8798,8 +8873,29 @@ function openFallen(){
 }
 
 /* ---------- Entering and leaving games ---------- */
+/* the title before each world war, one step a second: 3 · World War N, 2 · Be ready, 1 · Fight. It starts 3 seconds before the
+   war (as the opening treaty or the countdown to the next world war runs out), or when a war begins without one */
+const WWT={seen:0,t0:-1,n:0};
+function wwReset(){WWT.seen=G&&G.phase==='play'?(G.wwN||0):0;WWT.t0=-1;const el=$('wwTitle');if(el){el.hidden=true;el.classList.remove('pop','out');}}
+function wwTick(now){
+  const el=$('wwTitle');if(!el)return;
+  if(!G||G.demo||G.phase!=='play'||document.body.classList.contains('home')){if(!el.hidden){el.hidden=true;WWT.t0=-1;}return;}
+  let n=0,left=Infinity;
+  if(G.peaceT>0&&G.time<G.peaceT){n=1;left=G.peaceT-G.time;}
+  else if(G.wp&&G.wp.end>0){n=(G.wwN||1)+1;left=G.wp.end-G.time;}
+  if(n>WWT.seen&&left<=3.05){WWT.seen=n;WWT.t0=now;WWT.n=n;}
+  else if((G.wwN||0)>WWT.seen){WWT.seen=G.wwN;if(G.time-(G.wwT||0)<4){WWT.t0=now;WWT.n=G.wwN;}}
+  if(WWT.t0<0)return;
+  const e=(now-WWT.t0)/1000;
+  if(e>=3.6){WWT.t0=-1;el.hidden=true;el.classList.remove('pop','out');return;}
+  const st=e<1?0:e<2?1:2;
+  if(el.hidden||el.dataset.st!==String(st)){el.dataset.st=String(st);el.hidden=false;el.classList.remove('out');
+    el.querySelector('.ww-n').textContent=String(3-st);el.querySelector('.ww-t').textContent=st===0?`World War ${WWT.n}`:st===1?'Be ready':'Fight';
+    el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');}
+  el.classList.toggle('out',e>=3.05);
+}
 function enterGame(){
-  closeMarkets();setFullMap(false);
+  closeMarkets();setFullMap(false);wwReset();
   document.body.classList.remove('home');
   requestAnimationFrame(()=>{resize();const P=me();if(P&&P.capital>=0)focusTile(P.capital,Math.max(fitZ()*2,8.5));});
   resize();fx=[];walkers=[];selNation=-1;fallenShown=false;cardWait=-1;follow=null;resetHist();V3.yaw=V3.yawT=0;
@@ -9773,6 +9869,7 @@ function frame(now){
     sampleHist();sampleCandles();
     econAcc+=rdt;if(econAcc>=0.5){econAcc=0;drawEcon();updateEconLegend();updateMarkets();}
     uiAcc+=rdt;if(uiAcc>=0.25){uiAcc=0;updateUI();}
+    wwTick(now);
     const P=me();
     if(P&&!G.demo&&!modalOpen){
       if(P.offers.length&&cardWait!==P.offers.length&&G.phase==='play'&&!G.over)openCards();
