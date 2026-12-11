@@ -3222,6 +3222,36 @@ function repayLoan(A){
   mv(A,'lr',`repaid ${fmt(amt)} WC of debt`,'good');
   return {amt,paid:amt/A.fx};
 }
+/* a nation buys back units of its own currency that Q holds, at prem times the market price: Q is paid in its own money (the value
+   comes home and strengthens it), the currency held abroad is retired so nobody can dump it, and the demand props the currency up */
+function fxBuyBack(X,Q,units,prem){
+  units=Math.min(units,Q.fxh[X.id]||0);if(!(units>0)||!X.alive||!Q.alive)return null;
+  const wc=units*X.fx*prem,cost=wc/X.fx;if(cost>Math.max(0,X.money))return null;
+  X.money-=cost;Q.fxh[X.id]-=units;if(Q.fxh[X.id]<1e-6)Q.fxh[X.id]=0;Q.money+=wc/Q.fx;exportFx(Q,wc);X.support+=wc*0.4;
+  mv(X,'fxbb'+Q.id,`bought back ${fmt(units)} ${X.cur} (${fmt(wc)} WC) from ${Q.name}`,'good');
+  return {units,wc};
+}
+/* an AI defends its currency. It pays down its debt when creditors call it in, when it owes over 60% of its credit limit, or when
+   its currency is weak; and when the nation holding the most of its currency could crash it (a dump would cut it 10% or more, 4%
+   from a rival or an enemy), it buys back up to half of that holding: an AI holder sells at the market price, a player gets an
+   offer 10% above it */
+function aiDefendCur(n){
+  if(n.debt>0){const lim=creditLimit(n),od=n.overdue>0,hi=n.debt>lim*0.6,weak=n.rfx<0.85;
+    if(od||hi||weak){const keep=(od||hi?150:400)*n.pl,amt=Math.min(n.debt,Math.max(0,n.money-keep)*n.fx*(od?0.9:0.5));
+      if(amt>=1&&R()<(od?0.9:0.35)){n.debt-=amt;n.money-=amt/n.fx;if(n.debt<1)n.debt=0;mv(n,'lr',`repaid ${fmt(amt)} WC of debt to defend the ${n.cur}`,'good');}}}
+  if(n.locked||(n.fxbT||0)>G.time)return;
+  let Q=null,bw=0;for(const q of G.nations){if(q===n||!q.alive)continue;const w=(q.fxh[n.id]||0)*n.fx;if(w>bw){bw=w;Q=q;}}
+  if(!Q||bw<50||Q.locked||sanctioned(n.id,Q.id))return;
+  const risk=dumpDrop(n,bw,Q),foe=atWar(n.id,Q.id)||rel(n.id,Q.id)<-20;
+  if(risk<(foe?0.04:0.1)||R()>0.25)return;
+  const prem=Q.human?1.1:1,spare=Math.max(0,n.money-200*n.pl)*0.4,units=Math.min(Q.fxh[n.id]*0.5,spare/prem);
+  if(units*n.fx*prem<20)return;
+  n.fxbT=G.time+60;
+  if(!Q.human){fxBuyBack(n,Q,units,1);return;}
+  G.tro=G.tro||[];if(G.tro.some(o=>o.k==='fxb'&&o.f===n.id&&o.t===Q.id))return;
+  const o={id:(G.troN=(G.troN||0)+1),f:n.id,t:Q.id,k:'fxb',r:'',q:units,pay:'',left:45};G.tro.push(o);
+  log(Q.id,`${n.name} ${ntText(o,Q)}. Answer in the Treasury within 45 seconds.`,null,'info');
+}
 function defaultLoan(n){
   const d=n.debt;n.imported+=d*0.6;n.debt=0;n.overdue=0;n.loanBan=300;n.approval=Math.max(0,n.approval-15);
   for(const q of G.nations)if(q!==n&&q.alive)relAdd(n.id,q.id,-6);
@@ -3494,6 +3524,7 @@ function aiThink(n,iv){
   if(!n.locked){if(n.rfx<0.7&&n.reserve>50&&!(n.sCap>0)&&R()<0.2)buyCurrency(n);else if(n.money>2500*n.pl&&R()<0.15)buyGold(n);else if(n.money<60*n.pl&&n.reserve>40&&R()<0.2)sellGold(n);}
   if(!n.locked&&n.loanBan<=0&&n.money<100*n.pl&&n.debt<creditLimit(n)*0.4&&R()<0.15)takeLoan(n);
   else if(n.debt>0&&n.money>1500*n.pl&&R()<0.25)repayLoan(n);
+  aiDefendCur(n);
   if(!n.locked&&R()<0.08){
     let dump=-1,dv=0,buy=-1,bf=0;
     for(const Q of G.nations){
@@ -4400,6 +4431,7 @@ function ntTrade(A,pid,r,q,pay){
 /* the offer as its receiver reads it */
 function ntText(o,D){const A=G.nations[o.f],pay=o.pay==='money'?'money':o.pay==='gold'?'gold bars':o.pay;
   if(o.k==='perm')return 'asks to open restaurants on your land (they use your food and pay you 10% of their takings)';
+  if(o.k==='fxb'){const A2=G.nations[o.f],u=Math.min(o.q,D.fxh[A2.id]||0);return `offers to buy back ${fmt(u)} ${A2.cur} of the ${fmt(D.fxh[A2.id]||0)} you hold for ${fmt(u*A2.fx*1.1/D.fx)} ${D.cur} (10% above the market) to defend its currency`;}
   if(o.k==='pperm')return `asks to build appliance plants and phone factories on your land (they sell to your people and pay you tax at your interest rate, now ${Math.round((D.irate||0)*100)}%, on what they make)`;
   const g=ntName(o.r);
   return o.q>0?`wants to buy ${fmt(o.q)} ${g} from you, paid in ${pay}`:`wants to sell you ${fmt(-o.q)} ${g}, paid in ${pay}`;}
@@ -4409,6 +4441,8 @@ function ntAnswer(D,id,yes){
   if(!yes){if(A&&A.alive)log(A.id,`${D.name} turned down your trade offer.`,null,'info');return {msg:'You turned the offer down.',kind:'info'};}
   if(!A||!A.alive)return {msg:'That nation is gone.',kind:'info'};
   const why=ntBlock(A,D);if(why)return {msg:why,kind:'warn'};
+  if(o.k==='fxb'){const x=fxBuyBack(A,D,o.q,1.1);if(!x)return {msg:`${A.name} can no longer pay for it, or you no longer hold that ${A.cur}.`,kind:'info'};
+    return {msg:`You sold ${fmt(x.units)} ${A.cur} back to ${A.name} for ${fmt(x.wc/D.fx)} ${D.cur}. The money came home and strengthened the ${D.cur}.`,kind:'good'};}
   if(o.k==='pperm'){G.pperm=G.pperm||{};G.pperm[D.id*G.NN+A.id]=1;log(A.id,`${D.name} lets you build factories on its land. Pick Appliance Plant or Phone Factory in Build and tap its land.`,null,'good');return {msg:`${A.name} may now build factories on your land. They pay you tax at your interest rate (${Math.round((D.irate||0)*100)}%).`,kind:'good'};}
   if(o.k==='perm'){G.fperm=G.fperm||{};G.fperm[D.id*G.NN+A.id]=1;log(A.id,`${D.name} lets you open restaurants on its land. Pick Restaurant in Build and tap its land.`,null,'good');return {msg:`${A.name} may now open restaurants on your land. You get 10% of their takings.`,kind:'good'};}
   const r=ntExec(A,D,o.r,o.q,o.pay,true);
