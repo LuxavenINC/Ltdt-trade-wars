@@ -317,6 +317,8 @@ table.ledger tr.total td{border-bottom:0;font-weight:600;color:var(--gold)}
 .sthead{font:600 10.5px var(--f-ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding-block:0 2px}
 .sthead span:nth-child(3),.sthead span:nth-child(4){text-align:right}
 .strow{border-bottom:1px solid var(--rule)}
+.st-pl{margin:0 0 6px;font:500 12px var(--f-ui);color:var(--muted);line-height:1.5}.st-pl b{font:600 12px var(--f-num)}
+.strow .own small{font-size:10.5px;color:var(--muted)}.strow .own small.pos{color:var(--good)}.strow .own small.neg{color:var(--bad)}
 .strow .sw{width:12px;height:12px;border-radius:2px}
 .strow .nm{min-width:0;display:flex;flex-direction:column;line-height:1.25}
 #stList .strow .nm{cursor:pointer}#stList .strow .nm:hover b{text-decoration:underline}
@@ -1066,6 +1068,26 @@ em.hos{font-style:normal;font-weight:600}em.hos.h0{color:var(--good)}em.hos.h1{c
 .rj-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold-lo),var(--gold-hi));transition:width .25s}
 .rj-seats{display:flex;flex-wrap:wrap;gap:8px}
 #rjBody{display:flex;flex-direction:column;gap:12px}
+/* smaller buttons that are still easy to tap: smaller text and padding, and at least 32px tall where a thumb presses them */
+.btn{font-size:12.5px;letter-spacing:.06em;padding:6px 12px}
+.btn.sm{padding:4px 9px;font-size:11.5px}
+.btn.big{padding:10px 18px;font-size:14px}
+.seg button{padding:6px 5px;font-size:12.5px}
+.seg.mini button{padding:3px 6px;font-size:11px}
+.bld{padding:7px 9px}
+.tab{min-height:36px;padding:8px 1px 6px}
+.ntoff .btn,.co-staff .btn,.co-name .btn,#fPeace button{min-height:34px}
+.co-ctl .seg button,.co-mi .btn{min-height:32px}
+.co-mi input{min-height:32px;padding:4px 8px}
+.co-name input{min-height:34px;padding:6px 9px}
+.strow .btn{min-height:34px;min-width:46px;padding:5px 7px;font-size:11px}
+.bk-acts .btn,.cp-acts .btn{min-height:46px;padding:6px 9px}
+.bk-acts .bk-s,.cp-acts .bk-s{font-size:11.5px}
+.seg.pty button{min-height:38px;padding:6px 5px}
+.co-acts .btn{min-height:38px}
+.ta-btn{min-height:32px}
+.ta-menu button,.ta-cols label{min-height:34px}
+@media (max-width:760px){.ta-btn{min-height:36px}.ta-menu button{min-height:38px}}
 </style>
 
 <div id="app">
@@ -1290,13 +1312,13 @@ em.hos{font-style:normal;font-weight:600}em.hos.h0{color:var(--good)}em.hos.h1{c
         <p class="hint" id="electHint"></p>
       </div>
       <div class="block rcard" id="coCard">
-        <div class="rhead"><span class="ric"><svg><use href="#ic-coin"/></svg></span><div><h4>Companies</h4><p class="explain">Your country's big companies drive its economy. They like low taxes, peace, a steady currency and a stable government. Happy companies offer deals; angry ones threaten to pull their money out.</p></div></div>
+        <div class="rhead"><span class="ric"><svg><use href="#ic-coin"/></svg></span><div><h4>Companies</h4><p class="explain">Your country's big companies power its economy. They like low taxes, peace, steady money and a calm government. Happy companies offer deals; angry ones threaten to leave.</p></div></div>
         <div class="eyebrow">Company boost <b id="coBoost">–</b></div>
         <div class="co-list" id="coList"></div>
-        <p class="hint">Values are real-world market values, rounded. Company names have their last letter changed, and every CEO is made up.</p>
+        <p class="hint">Values are rounded real-world values. Company names are changed a little, and every boss is made up.</p>
       </div>
       <div class="block rcard">
-        <div class="rhead"><span class="ric"><svg><use href="#ic-scales"/></svg></span><div><h4>World Assembly</h4><p class="explain">Every 4 years the presidents vote to sanction a hostile country, one that attacks others. Peaceful countries building their economy are left alone. The sanctioned country earns half its income, cannot buy gold and must not attack anyone until the next session, or every country goes to war with it. Presidents who vote receive 5,000 gold bars for protecting the peace and rebuilding the economy; those who do not vote receive nothing, and the sanctioned one only 1,000. If no one votes, every country receives just 200.</p></div></div>
+        <div class="rhead"><span class="ric"><svg><use href="#ic-scales"/></svg></span><div><h4>World Assembly</h4><p class="explain">Every 4 years the leaders vote to punish a country that attacks others. That country earns half its income, can't buy gold, and must not attack anyone until the next vote, or the whole world goes to war with it. Leaders who vote get 5,000 gold bars (the punished one gets 1,000); if nobody votes, everyone gets 200.</p></div></div>
         <dl class="kv"><dt>Next session</dt><dd id="asmNextV">Year 4</dd><dt>Sanctioned now</dt><dd id="asmNowV">Nobody</dd><dt>Your hostility</dt><dd id="asmHosV">Peaceful</dd><dt>Last verdict</dt><dd id="asmLastV">None yet</dd></dl>
         <button type="button" class="btn ghost sm" id="asmOpenB">Open the chamber</button>
       </div>
@@ -1344,6 +1366,7 @@ em.hos{font-style:normal;font-weight:600}em.hos.h0{color:var(--good)}em.hos.h1{c
       </div>
       <div class="block">
         <div class="eyebrow">Stock exchange <b id="stTot"></b></div>
+        <p class="st-pl" id="stPL" hidden></p>
         <div class="fxamt"><span>Show</span><div class="seg mini" id="stView" role="group" aria-label="Which companies to show"><button type="button" data-sv="mine" aria-pressed="true">My country</button><button type="button" data-sv="all" aria-pressed="false">World</button><button type="button" data-sv="held" aria-pressed="false">My shares</button></div></div>
         <div class="fxamt"><span>Shares</span><div class="seg mini" id="stQty" role="group" aria-label="Shares in each trade"><button type="button" data-q="1" aria-pressed="false">1</button><button type="button" data-q="10" aria-pressed="true">10</button><button type="button" data-q="100" aria-pressed="false">100</button><button type="button" data-q="1000" aria-pressed="false">1K</button><button type="button" data-q="10000" aria-pressed="false">10K</button><button type="button" data-q="100000" aria-pressed="false">100K</button><button type="button" data-q="all" aria-pressed="false" title="Sell all your shares of a company, or buy as many as you can">All</button></div></div>
         <div class="sthead"><span></span><span>Company</span><span id="stPxH">Price</span><span>You own</span><span></span></div>
@@ -1356,7 +1379,7 @@ em.hos{font-style:normal;font-weight:600}em.hos.h0{color:var(--good)}em.hos.h1{c
         <div class="sthead"><span></span><span>Resource</span><span>Price WC</span><span>You have</span><span></span></div>
         <div class="stlist" id="cmList"></div>
         <div class="bk-acts"><button type="button" class="btn ghost bk-wide" id="cmSur"><span class="bk-l">Sell all surplus</span><span class="bk-s" id="cmSurS"></span></button></div>
-        <p class="hint" id="cmHint">Import what you lack and export what you make too much of, at world prices. Food gets dear when the world's granaries run low and in winter; oil rises with war. Selling surplus keeps half your granaries, two minutes of wood and stone, and 15,000 oil. Oil also backs your currency, so selling it weakens your money a little. You can store oil worth up to 10 trillion of your money.</p>
+        <p class="hint" id="cmHint">Buy what you need and sell what you have too much of, at world prices. Food gets dear in winter and when the world runs low; oil gets dear in war. "Sell extra" keeps half your food, two minutes of wood and stone, and 15,000 oil. Oil helps back your money, so selling it weakens your money a little. You can store oil worth up to 10 trillion.</p>
       </div>
       <div class="block">
         <div class="eyebrow">Trade with a nation <b id="ntTot"></b></div>
@@ -1368,19 +1391,19 @@ em.hos{font-style:normal;font-weight:600}em.hos.h0{color:var(--good)}em.hos.h1{c
         <div class="bk-acts"><button type="button" class="btn ghost bk-wide" id="ntFr"><span class="bk-l">Ask to open restaurants</span><span class="bk-s"></span></button><button type="button" class="btn ghost bk-wide" id="ntFb"><span class="bk-l">Ask to build factories</span><span class="bk-s"></span></button></div>
         <div class="ntoffers" id="ntOffers" hidden></div>
         <p class="hint" id="ntFood"></p>
-        <p class="hint" id="ntHint">Each nation sells at its own price in its own money, converted at the exchange rate: a nation whose currency is weaker than yours sells cheap to you, and yours sells cheap to stronger ones. Payment in a resource is valued at the payer's price. Selling abroad for money backs your currency for about a minute; buying abroad weighs on it a little. AI nations sell what they can spare (never below 80% of the world price) and buy only at or under the world price; players have 45 seconds to accept. With an ally you can also trade gold bars and company shares. Sanctions, and sanctions the whole world voted for, still block all trade.</p>
+        <p class="hint" id="ntHint">Each nation sells at its own price in its own money. If its money is weaker than yours, its goods are cheap for you. Selling abroad makes your money stronger for about a minute; buying abroad weakens it a little. AI nations only sell what they can spare and buy at or below the world price; players have 45 seconds to say yes. With an ally you can also trade gold bars and company shares. Sanctions block all trade.</p>
       </div>
       <div class="block">
         <div class="eyebrow">Who holds each currency <b id="frTot"></b></div>
         <p class="fr-mine" id="frMine"></p>
         <div class="frhead"><span></span><span>Currency</span><span>Held abroad</span><span>Dump risk</span></div>
         <div class="frlist" id="frList"></div>
-        <p class="hint">Every nation's foreign exchange reserves, in world credits. Held abroad is how much of that currency other nations hold. Dump risk is how far it would fall if its biggest holder dumped everything at once, after its city shield. Watch your own row: a big foreign holder can crash your currency in one move.</p>
+        <p class="hint">How much foreign money each nation holds, in world credits. "Held abroad" is how much of that currency other nations hold. "Dump risk" is how far it would fall if its biggest holder sold it all at once. Watch your own row: one big holder can crash your money.</p>
       </div>
       <div class="block">
         <div class="eyebrow">World prices <b>in each nation's own money</b></div>
         <table class="cmp prices" id="pxTab"></table>
-        <p class="hint">Prices are in each nation's own currency, so a weak currency shows high prices and a strong one low prices. WC is what 1 unit of that currency is worth in world credits, the same rate as the Currency markets chart; Gold is a 1 oz bar. Food gets dearer with poverty, empty granaries and famine; a gold bar and oil follow the gold price.</p>
+        <p class="hint">Prices are in each nation's own money, so weak money shows big prices and strong money small ones. WC is what 1 unit of that money is worth in world credits. Gold is a 1 oz bar. Food gets dearer with poverty and hunger; gold and oil follow the gold price.</p>
       </div>
       <div class="block">
         <div class="eyebrow">World credit market</div>
@@ -1425,7 +1448,7 @@ em.hos{font-style:normal;font-weight:600}em.hos.h0{color:var(--good)}em.hos.h1{c
       </div>
     </section>
     <section class="pane" id="pane-build" role="tabpanel" hidden>
-      <p class="hint">Pick a building, then tap your own land to place it. Costs rise with each copy you own. Zoom in to watch your people work.</p>
+      <p class="hint">Pick a building, then tap your land to place it. Each extra copy costs more. Zoom in to watch your people work.</p>
       <div class="blist" id="blist"></div>
       <div class="block">
         <div class="eyebrow">Strategic weapons</div>
@@ -1454,7 +1477,7 @@ em.hos{font-style:normal;font-weight:600}em.hos.h0{color:var(--good)}em.hos.h1{c
         <div class="nhead"><span>#</span><span></span><span>Nation</span><span>Land</span><span>Value</span></div>
         <div class="nlist" id="nlist"></div>
       </div>
-      <p class="hint">Right-click or long-press any territory to inspect it here.</p>
+      <p class="hint">Right-click, or press and hold, any land to see its details here.</p>
     </section>
     <section class="pane" id="pane-chronicle" role="tabpanel" hidden>
       <div class="chron-bar">
@@ -1658,19 +1681,19 @@ const BLD={
   market:{name:'Trade Center',era:0,cost:{wood:80,stone:40,money:60},desc:'+10 money per second, +3 happiness'},
   defense:{name:'Defense Post',era:0,cost:{stone:60,money:60},desc:'Shield: enemies pay 4× troops within 6 tiles'},
   port:{name:'Port',era:1,cost:{wood:120,stone:60,money:120},desc:'Coast only. Every trade ship that docks here brings 12 gold bars and 12 food.'},
-  city:{name:'City',era:1,cost:{stone:160,money:320},desc:'Fills a 3×3 city block. Holds 1 million residents, expandable to 3 million. Residents pay city taxes that fund public works and shield your currency. Also houses 4,500 workers and soldiers, +0.6 gold bars/s'},
+  city:{name:'City',era:1,cost:{stone:160,money:320},desc:'Takes a 3×3 block. Holds 1 million people and grows to 3 million. City people pay tax and protect your money. Also houses 4,500 workers and soldiers, +0.6 gold bars/s'},
   factory:{name:'Factory',era:2,cost:{stone:220,money:600},desc:'+30% taxes and markets, +8 money/s'},
-  oilrig:{name:'Oil Rig',era:2,cost:{stone:140,money:350},desc:'Desert or coast. Pumps +1.2 oil per second. Stores up to 30,000 oil to back your currency; oil beyond that is exported'},
-  diner:{name:'Restaurant',era:1,cost:{wood:100,stone:60,money:400},desc:'Anywhere on your land, as many as you like. Sells meals: 3 food/s into +8 money/s, +1 happiness. Forms your own food company'},
-  hq:{name:'Company HQ',era:1,cost:{wood:300,stone:400,money:3000},desc:'One per nation. Head office of your own company: founds it if you have none, +25% company value and +10% meals at your restaurants'},
-  applfab:{name:'Appliance Plant',era:2,cost:{wood:250,stone:250,money:1200},desc:'Your company makes fridges and washers: uses 1 wood/s and 1 stone/s, earns +30 money/s at the normal price (400). Set the price on your company card'},
-  phonefab:{name:'Phone Factory',era:3,cost:{stone:400,money:2500},desc:'Your company makes phones: uses 1 stone/s and 0.3 oil/s, earns +60 money/s at the normal price (800). Set the price on your company card'},
+  oilrig:{name:'Oil Rig',era:2,cost:{stone:140,money:350},desc:'Desert or coast. +1.2 oil per second. Stores up to 30,000 oil to back your money; extra oil is sold abroad'},
+  diner:{name:'Restaurant',era:1,cost:{wood:100,stone:60,money:400},desc:'Anywhere on your land, as many as you like. Turns 3 food/s into +8 money/s, +1 happiness. Starts your own company'},
+  hq:{name:'Company HQ',era:1,cost:{wood:300,stone:400,money:3000},desc:'One per nation. Head office of your company: starts your company if you have none, +25% company value, +10% meals'},
+  applfab:{name:'Appliance Plant',era:2,cost:{wood:250,stone:250,money:1200},desc:'Makes fridges and washers: uses 1 wood/s and 1 stone/s, +30 money/s at the normal price (400). Set its price on your company card'},
+  phonefab:{name:'Phone Factory',era:3,cost:{stone:400,money:2500},desc:'Makes up to 2,000 phones a second for your people (each buys a new phone every 3 years). Uses 1 stone/s and 0.3 oil/s. Set phone prices on your company card'},
   carplant:{name:'Car Plant',era:2,cost:{stone:220,money:600},desc:'Turns 0.6 oil/s into electric hover-cars: +9 money/s, +2 happiness'},
-  silo:{name:'Missile Silo',era:3,cost:{stone:600,money:100000},desc:'Unlocks atom and hydrogen bombs. Each launch fires a barrage of 10 bombs per silo level; upgrade a silo up to level 5 for 50. The first silo costs 100,000, the next 250,000, then 500,000, 1M, 2.5M and so on'},
-  goldmine:{name:'Gold Mine',era:1,cost:{stone:300,money:1000000},desc:'Digs 100 gold bars every second, or 200 once your council passes the Deep Gold Shafts decree in the Modern era. The first mine costs 1M, the next 2.5M, then 5M, 10M, 25M and so on'},
-  gov:{name:'Government',era:1,cost:{stone:400,money:20000},desc:'Your seat of government, built in the style of the land it stands on: the White House in the United States, the European Parliament in Europe, a national parliament anywhere else. One per nation: +150 gold bars every second, +10 happiness, +15% taxes, and it shields your currency from 15% of war losses. Every 4 years the World Assembly meets in its courtroom'},
-  irondome:{name:'Iron Dome',era:2,cost:{stone:800,money:50000000},desc:'Powers the white energy shield over your whole country. Every Iron Dome adds strength; with 40 it is at full power and shoots down 3 in 4 enemy jets, helicopters and atom bombs and half of hydrogen bombs aimed at any of your land. With fewer, gaps let more through. Hits wear the shield down; once it loses 20% of its power it only recovers when you build more Iron Domes. Costs 50 million'},
-  goldendome:{name:'Golden Dome',era:3,cost:{stone:2500,money:500000000},desc:'Powers the golden energy shield over your whole country; 5 give it full power. At full power it shoots down every hydrogen bomb and 19 in 20 enemy jets and helicopters aimed at any of your land. A barrage of atom bombs can overwhelm it: 1 to 3 get through, then it seals against atom bombs for 5 minutes. With fewer than 5, gaps let some through. Hits wear the shield down; once it loses 20% of its power it only recovers when you build more Golden Domes. Up to 5 per nation, more while the shield is worn. Costs 500 million'}
+  silo:{name:'Missile Silo',era:3,cost:{stone:600,money:100000},desc:'Unlocks atom and hydrogen bombs. Each launch fires 10 bombs per silo level (upgrade to level 5 for 50). First silo 100,000, then 250,000, 500,000, 1M, 2.5M…'},
+  goldmine:{name:'Gold Mine',era:1,cost:{stone:300,money:1000000},desc:'Digs 100 gold bars a second (200 after the Deep Gold Shafts law in the Modern era). First mine 1M, then 2.5M, 5M, 10M, 25M…'},
+  gov:{name:'Government',era:1,cost:{stone:400,money:20000},desc:'Your government building (the White House in the US, a parliament elsewhere). One per nation: +150 gold bars a second, +10 happiness, +15% taxes, and it protects your money from 15% of war losses. The World Assembly meets here every 4 years'},
+  irondome:{name:'Iron Dome',era:2,cost:{stone:800,money:50000000},desc:'Powers the white shield over your country. 40 domes = full power: it stops 3 in 4 enemy jets, helicopters and atom bombs, and half of hydrogen bombs. Fewer domes leave gaps. Hits wear it down; after losing 20% it only recovers when you build more. Costs 50 million'},
+  goldendome:{name:'Golden Dome',era:3,cost:{stone:2500,money:500000000},desc:'Powers the golden shield over your country; 5 = full power. It stops every hydrogen bomb and 19 in 20 jets and helicopters. A big atom bomb barrage gets 1 to 3 through, then it blocks atom bombs for 5 minutes. Hits wear it down; after losing 20% it only recovers when you build more. Up to 5 per nation (more while worn). Costs 500 million'}
 };
 /* Iron Dome reach in tiles */
 const IRON_R=22;
@@ -4277,15 +4300,19 @@ function coTrade(A,cid,q){
     const px=coPx(c)*1.01,can=Math.floor(Math.max(0,A.money)*A.fx/px);
     if(can<1)return {msg:`One share of ${c.nm} costs ${fmt(px/A.fx)} ${A.cur}.`,kind:'warn'};
     q=Math.min(q,can);const pay=px*q/A.fx;A.money-=pay;c.hold[A.id]=have+q;c.prem=(c.prem||0)+0.6*q/S;if(c.o!==A.id)importFx(A,pay*A.fx);
+    c.cost=c.cost||{};c.cost[A.id]=(c.cost[A.id]||0)+pay*A.fx;
     mv(A,'sb'+cid,`bought ${nSh(q)} share${q>1?'s':''} of ${c.nm}`,'good');
     return {msg:`You bought ${nSh(q)} share${q>1?'s':''} of ${c.nm} (${coPct(q/S)} of the company) for ${fmt(pay)} ${A.cur}.${c.o===A.id?' Your own company is pleased: its mood rises.':' You earn its dividends every second.'}`,kind:'good'};
   }
   q=Math.min(-q,have);if(q<=0)return {msg:`You own no shares of ${c.nm}.`,kind:'info'};
   const px=coPx(c)*0.99,got=px*q/A.fx;A.money+=got;c.hold[A.id]=have-q;if(!(c.hold[A.id]>1e-9))delete c.hold[A.id];c.prem=(c.prem||0)-0.6*q/S;
+  /* profit or loss on the sale: what it sold for against what those shares cost */
+  c.cost=c.cost||{};const cb=c.cost[A.id]!=null?c.cost[A.id]:have*coPx(c),part=cb*q/have,pl=got*A.fx-part;A.stReal=(A.stReal||0)+pl;
+  if(c.hold[A.id])c.cost[A.id]=cb-part;else delete c.cost[A.id];
   /* selling shares of a foreign company converts the money home: it strengthens your currency by what it was worth */
   if(c.o!==A.id)exportFx(A,got*A.fx);
   mv(A,'ss'+cid,`sold ${nSh(q)} share${q>1?'s':''} of ${c.nm}`,'mv');
-  return {msg:`You sold ${nSh(q)} share${q>1?'s':''} of ${c.nm} for ${fmt(got)} ${A.cur}.${c.o!==A.id?` The money came home and strengthened the ${A.cur}.`:''}`,kind:'good'};
+  return {msg:`You sold ${nSh(q)} share${q>1?'s':''} of ${c.nm} for ${fmt(got)} ${A.cur}: a ${pl>=0?'profit':'loss'} of ${fmt(Math.abs(pl)/A.fx)} ${A.cur}.${c.o!==A.id?` The money came home and strengthened the ${A.cur}.`:''}`,kind:'good'};
 }
 /* run your food company: production 50-150%, hire or lay off staff 500 at a time, pay out 10-50% of profit as dividends */
 function foodCoAct(A,cid,what,v){
@@ -4398,7 +4425,11 @@ function ntAllyOnly(r){return r==='gold'||/^sh\d+$/.test(r);}
 function ntCo(r){return /^sh\d+$/.test(r)?(G.cos||[])[+r.slice(2)]:null;}
 function ntName(r){const c=ntCo(r);return c?`shares of ${c.nm}`:r==='gold'?'gold bars':r;}
 function ntHave(n,r){const c=ntCo(r);return c?((c.hold&&c.hold[n.id])||0):r==='gold'?Math.max(0,n.reserve):Math.max(0,n[r]||0);}
-function ntAdd(n,r,v){const c=ntCo(r);if(c){coSInit(c);c.hold=c.hold||{};c.hold[n.id]=(c.hold[n.id]||0)+v;if(c.hold[n.id]<=0)delete c.hold[n.id];return;}if(r==='gold')n.reserve+=v;else n[r]+=v;}
+function ntAdd(n,r,v){const c=ntCo(r);if(c){coSInit(c);c.hold=c.hold||{};c.cost=c.cost||{};const have=c.hold[n.id]||0,px=coPx(c);
+    /* shares traded with an ally: the buyer's cost is their market value, the seller's cost falls in step (and the sale counts as profit or loss) */
+    if(v>0)c.cost[n.id]=(c.cost[n.id]!=null?c.cost[n.id]:have*px)+v*px;
+    else if(have>0){const cb=c.cost[n.id]!=null?c.cost[n.id]:have*px,part=cb*Math.min(1,-v/have);c.cost[n.id]=cb-part;n.stReal=(n.stReal||0)+(-v)*px-part;}
+    c.hold[n.id]=have+v;if(c.hold[n.id]<=0){delete c.hold[n.id];delete c.cost[n.id];}return;}if(r==='gold')n.reserve+=v;else n[r]+=v;}
 /* a good's price abroad in the seller's money: gold at its gold price, a share at its stock price */
 function ntPx(n,r,av){const c=ntCo(r);return c?coPx(c)/n.fx:r==='gold'?goldPrice(n):exportPx(n,r,av);}
 function ntKeep(n,r){return ntCo(r)?Math.floor(ntHave(n,r)*0.5):r==='gold'?n.reserve*0.5:cmKeep(n,r);}
@@ -4557,7 +4588,11 @@ function coTick(){
     {const fv=coFair(c);c.mv=c.mv>0?c.mv+(fv-c.mv)*0.03:fv;c.mv*=1+(R()-0.5)*0.006;c.prem=(c.prem||0)*0.99;if(c.bcd>0)c.bcd--;coSplit(c,n);
      if(c.pay==null)c.pay=coPayDef(c);
      /* dividends: the company's profit times the share it pays out. Dividends from a foreign company come home and strengthen your currency */
-     if(c.hold)for(const k in c.hold){const H=ns[k];if(!H||!H.alive){delete c.hold[k];continue;}const d=coPx(c)*CO_EARN*c.pay*c.hold[k];H.money+=d/H.fx;H.divR=(H.divR||0)+d;if(H.id!==c.o)exportFx(H,d);}}
+     if(c.hold){c.cost=c.cost||{};c.divT=c.divT||{};
+      for(const k in c.hold){const H=ns[k];if(!H||!H.alive){delete c.hold[k];delete c.cost[k];continue;}
+       /* shares held from before costs were kept count as bought at today's price */
+       if(c.cost[k]==null)c.cost[k]=c.hold[k]*coPx(c);
+       const d=coPx(c)*CO_EARN*c.pay*c.hold[k];H.money+=d/H.fx;H.divR=(H.divR||0)+d;H.divTot=(H.divTot||0)+d;c.divT[k]=(c.divT[k]||0)+d;if(H.id!==c.o)exportFx(H,d);}}}
     if(c.owe>0){c.oweT--;if(c.oweT<=0)coRepay(c,n);}
     if(c.off){c.off.t--;if(c.off.t<=0){c.off=null;c.mood=Math.max(0,c.mood-2);if(n.human)log(n.id,`${c.nm}'s offer ran out.`,null,'info');}}
     if(c.thr>0){c.thr--;if(c.mood>45){c.thr=0;if(n.human)log(n.id,`${c.nm} is satisfied and keeps its investment in your country.`,null,'good');}else if(c.thr<=0)coPull(c,n);}
@@ -4567,7 +4602,7 @@ function coTick(){
   for(const n of ns)if(n.coMul>1.6)n.coMul=1.6;
   /* a nation's restaurants form its own food company: the government keeps 60% of the shares, the rest trade on the exchange */
   for(const n of ns){if(!n.alive||!(n.b.diner>0||n.b.hq>0||n.frK>0||n.b.phonefab>0||n.b.applfab>0||(n.fabK&&(n.fabK.phone>0||n.fabK.appl>0)))||n.myCo!=null)continue;
-    const c=mkCo(-2,n.id,`${n.name} Foods`);c.k=-2;c.sec='Restaurants';c.usd=-2;c.home=n.id;c.w=0.03;c.hold={[n.id]:60};c.pay=0.3;c.pr=1;c.staff=0;G.cos.push(c);n.myCo=c.id;coSInit(c);
+    const c=mkCo(-2,n.id,`${n.name} Foods`);c.k=-2;c.sec='Restaurants';c.usd=-2;c.home=n.id;c.w=0.03;c.hold={[n.id]:60};c.cost={[n.id]:0};c.pay=0.3;c.pr=1;c.staff=0;G.cos.push(c);n.myCo=c.id;coSInit(c);
     if(n.human)log(n.id,`Your restaurants now form ${c.nm}, a company your government owns 60% of. Its shares trade on the stock exchange in the Treasury.`,null,'good');}
   /* profit your company does not pay out stays in it: retained profit adds to its value (wearing down 0.2% a second) */
   for(const c of G.cos)if(c.k===-2&&ns[c.o]&&ns[c.o].alive){const H=ns[c.o];c.ret=(c.ret||0)*0.998+Math.max(0,(H.inc&&H.inc.diner)||0)*H.fx*(1-coPay(c));}
@@ -7286,7 +7321,7 @@ function econNow(n){return econView==='food'?foodPrice(n):econMode==='val'?n.val
 function setEconView(v){
   econView=v==='candle'||v==='gold'||v==='food'||v==='cos'||v==='cm'||v==='co'?v:'line';const box=$('econ'),cv=econView==='candle'||econView==='gold'||econView==='co';$('coPickRow').hidden=econView!=='co';box.classList.toggle('cv',cv);$('candleBox').hidden=!cv;candleHover=-1;
   {const t=box.querySelector('.econ-t');if(t&&t.lastChild)t.lastChild.textContent=econView==='food'?'Food prices':econView==='cos'?'Company shares':econView==='cm'?'Commodities':econView==='co'?'Stocks':'Currency markets';$('econNote').hidden=econView!=='food'&&econView!=='cos'&&econView!=='cm';
-   $('econNote').textContent=econView==='co'?'':econView==='cm'?'How the world prices of food, wood, stone and oil and your food price at home (dashed) have moved, in %; the list gives each price. Import and export them in the Treasury.':econView==='cos'?`Share price of each company in your own ${me()?me().cur:'money'}: your country's companies plus the world's most valuable. Buy and sell shares in the Treasury.`:'Price of 1 food in each nation\'s own money. A weak currency, poverty and empty granaries push it up.';}
+   $('econNote').textContent=econView==='co'?'':econView==='cm'?'How world prices of food, wood, stone and oil (and your food price, dashed) went up or down, in %. Buy and sell them in the Treasury.':econView==='cos'?`Share prices in your ${me()?me().cur:'money'}: your country's companies and the world's biggest. Buy and sell shares in the Treasury.`:'Price of 1 food in each nation\'s own money. Weak money, poverty and hunger push it up.';}
   document.querySelectorAll('#econ [data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===econView)));
   try{localStorage.setItem('ltdt-econview',econView);}catch(e){}drawEcon();updateEconLegend();
 }
@@ -8492,13 +8527,13 @@ function updateRealm(){
   $('happyVal').textContent=`${Math.round(P.happiness)} → ${Math.round(P.hTarget)}`;$('happyFill').style.width=clamp(P.happiness,0,100)+'%';
   const L={base:'Baseline',tax:'Income tax',rations:'Rations',markets:'Trade centers',inflation:'Prices (inflation)',reserve:'Reserve printing (no gold cover)',council:'Council decrees',famine:'Famine',foodpx:'Food prices (shortage)',dining:'Restaurants',mealpx:'Meal prices',prodpx:'Product prices',winter:'Winter',betrayal:'Betrayal',politics:'Election result',poverty:'Poverty (food prices)',cars:'Electric cars',gov:'Seat of government'};
   $('happyParts').innerHTML=Object.entries(P.hParts).filter(([k,v])=>k==='base'||Math.abs(v)>=0.5).map(([k,v])=>`<li><span>${L[k]||k}</span><span class="pv ${v<0?'neg':k==='base'?'':'pos'}">${k==='base'?'':v>0?'+':'−'}${Math.round(Math.abs(v))}</span></li>`).join('');
-  $('happyHint').textContent=P.happiness<25?'Your people are in open revolt. Provinces will break away until happiness rises above 25.':P.happiness<40?'Discontent is spreading. Below 25, provinces revolt.':'Happy citizens grow faster and work harder.';
+  $('happyHint').textContent=P.happiness<25?'Your people are very angry. Parts of your land break away until happiness is back above 25.':P.happiness<40?'People are getting unhappy. Below 25, parts of your land break away.':'Happy people grow faster and work harder.';
   $('stFood').textContent=`${fmt(P.food)} / ${fmt(P.foodCap)}`;
   for(const [id,v] of [['rtFood',P.rate.food],['rtWood',P.rate.wood],['rtStone',P.rate.stone],['rtOil',P.rate.oil||0],['rtMoney',P.rate.money],['rtRes',P.rate.reserve]]){const el=$(id);el.textContent=fmtRate(v);el.className='n '+(v<-0.05?'neg':'pos');}
   $('stWood').textContent=fmt(P.wood);$('stStone').textContent=fmt(P.stone);$('stOil').textContent=fmt(P.oil||0);$('stMoney').textContent=fmt(P.money)+' '+P.cur;$('stRes').textContent=fmt(P.reserve);
   const left=Math.ceil(SEASON_LEN-(G.time%SEASON_LEN));
   const sup=` Farms: ${P.b.farm} × ${Math.round(FARM_FOOD*P.mods.food)} = ${fmt(P.b.farm*FARM_FOOD*P.mods.food)} food/s.${P.b.port?` Ports: +${(P.portFood||0).toFixed(1)} food/s and +${(P.portFlow||0).toFixed(1)} gold bars/s from docking ships (12 of each per ship).`:''}`;
-  $('seasonNote').textContent=(G.phase!=='play'?'Seasons turn every 30 seconds once the war begins.':G.season===3?`Winter: fields yield ${Math.round((1-(1-SEASON_FOOD[3])*P.mods.winter)*100)}% for ${left} more seconds.`:P.starving?'Your granaries are empty and people are starving. Build farms or switch to lean rations.':`${SEASONS[G.season]}. ${G.season===2?'Winter comes in '+left+'s; store food now.':'Food harvest at '+Math.round(SEASON_FOOD[G.season]*100)+'%.'}`)+(G.phase==='play'?sup:'');
+  $('seasonNote').textContent=(G.phase!=='play'?'Seasons change every 30 seconds once the war starts.':G.season===3?`Winter: farms grow ${Math.round((1-(1-SEASON_FOOD[3])*P.mods.winter)*100)}% of normal for ${left} more seconds.`:P.starving?'Your food is gone and people are hungry. Build farms or pick smaller rations.':`${SEASONS[G.season]}. ${G.season===2?'Winter comes in '+left+'s: save food now.':'Farms grow '+Math.round(SEASON_FOOD[G.season]*100)+'% of normal.'}`)+(G.phase==='play'?sup:'');
   $('presName').textContent=P.pres+' (you)';
   $('apprVal').textContent=Math.round(P.approval)+'%';$('apprFill').style.width=clamp(P.approval,0,100)+'%';
   const vpop=Math.max(1,P.troops+P.workers);
@@ -8525,7 +8560,7 @@ function updateRealm(){
    btn('cpDebate',L.debate,!open||!!P.cDeb,!open?closed:P.cDeb?'Done this campaign':'Once · +5 or −3');
    btn('cpPromise',L.promise,!open||!!P.cPro,!open?closed:P.cPro?'Promised: tax −5 points if you win':'Once · +4 now, tax −5 points if you win');
    const st=P.opp>0?` The opposition (${rival}) governs for ${mmss(P.opp)}: taxes capped at 10% and locked, no money printing, no new wars. Then a snap ${pol.dem?'election':'vote'}: campaign now to win power back.`:P.mandate>0?` Mandate: +8 happiness for ${Math.ceil(P.mandate)}s.`:P.crisis>0?` Caretaker cabinet for ${Math.ceil(P.crisis)}s: taxes capped at 10%, no money printing.`:'';
-   $('electHint').textContent=(!play?'Votes begin once the war for the map starts.':P.opp>0?'You are out of power.':`Next ${pol.vote}: Year ${P.vote}, in ${mmss(wait)}.${campOpen(P)?' Campaign season is open!':''} You need 50%: the economy counts most, then approval and your campaign.`)+(P.lastElect?` Last time you ${P.lastElect.won?'won':'lost'} with ${P.lastElect.pct}%.`:'')+st+' Workers care about happiness and food, merchants about the currency and trade, soldiers about winning land.';}
+   $('electHint').textContent=(!play?'Voting starts when the war for the map begins.':P.opp>0?'You lost power.':`Next ${pol.vote}: Year ${P.vote}, in ${mmss(wait)}.${campOpen(P)?' Campaign time is open!':''} You need 50% of the votes: a strong economy counts most, then how much people like you, then your campaign.`)+(P.lastElect?` Last time you ${P.lastElect.won?'won':'lost'} with ${P.lastElect.pct}%.`:'')+st+' Workers want happiness and food, traders want a strong currency and trade, soldiers want to win land.';}
   {const list=(G.cos||[]).filter(c=>c.o===P.id),box=$('coList'),key=list.map(c=>c.id+(c.off?c.off.type:'')+(c.thr>0?'t':'')+(c.k===-2?c.has+c.nm:'')).join(',');
    const val=c=>c.usd>0?`≈ $${c.usd>=1000?(c.usd/1000).toFixed(2)+'T':c.usd+'B'}`:c.usd===0?'State-owned':c.usd===-2?'Founded by you':'Local firm';
    const typing=document.activeElement&&box.contains(document.activeElement)&&document.activeElement.matches('.co-name input,.co-mp input,.co-ppi input,.co-mi input');
@@ -8550,24 +8585,24 @@ function updateRealm(){
             pl.querySelector('.co-pht').textContent=`· average ${fmt(mx.avg)} ${P.cur}`;
             pl.querySelectorAll('.co-mi[data-pi]').forEach(r=>{const i=+r.dataset.pi,p=phPx(c,i),inp=r.querySelector('input');if(document.activeElement!==inp)inp.value=String(p);r.classList.toggle('hi',p>PHONES[i].px*PH_REACT);r.classList.toggle('up',p>PHONES[i].px&&p<=PHONES[i].px*PH_REACT);});
             t.className='co-pd'+(pf>0.25||mx.dem<0.9?' bad':mx.dem<0.999?' warn':'');
-            t.textContent=cnt||ca?`${cnt} phone factor${cnt===1?'y':'ies'}${ca?` + ${ca} abroad`:''} make up to ${fmt(P.phCapN||0)} phones a second. Your ${fmt(popOf(P))} people each own a phone and replace it every 3 years: ${fmt(want)} a second. You sell ${fmt(P.phSold||0)} a second, earning ${fmt(P.phRev||0)} ${P.cur} a second${sp>=1?`, and phone sales back the ${P.cur} (+${sp}%)`:''}.${pf>0.005?` ${Math.round(pf*100)}% of buyers walked away over high prices (at most half).`:''} Prices go up to 170,000; buyers of a model react once it costs over twice its normal price; abroad your phones sell for the same numbers in the host's money.`
-              :`Build a Phone Factory (Modern era) to sell phones: each makes up to ${fmt(PH_FAB)} a second, and your ${fmt(popOf(P))} people want ${fmt(want)} a second. You can set the prices now (up to 170,000).`;
+            t.textContent=cnt||ca?`${cnt} phone factor${cnt===1?'y':'ies'}${ca?` + ${ca} abroad`:''} can make ${fmt(P.phCapN||0)} phones a second. Your ${fmt(popOf(P))} people each have a phone and buy a new one every 3 years: ${fmt(want)} a second. You sell ${fmt(P.phSold||0)} a second and earn ${fmt(P.phRev||0)} ${P.cur} a second${sp>=1?`; this makes the ${P.cur} ${sp}% stronger`:''}.${pf>0.005?` ${Math.round(pf*100)}% of buyers left over high prices (at most half).`:''} Prices go up to 170,000. People stop buying a model that costs more than twice its normal price. Abroad, phones sell for the same numbers in that country's money.`
+              :`Build a Phone Factory (Modern era) to sell phones. Each makes up to ${fmt(PH_FAB)} a second; your ${fmt(popOf(P))} people want ${fmt(want)} a second. You can set prices now (up to 170,000).`;
             continue;}
           pl.querySelectorAll('[data-fcpv]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.fcpv===px)));
           const t=pl.querySelector('.co-pd');t.className='co-pd'+(pf>0.25||px>=PROD_REACT?' bad':px>D.px0?' warn':'');
           const ca=(P.fabK&&P.fabK[k])||0;
-          t.textContent=cnt||ca?`${cnt} ${D.b==='phonefab'?`phone factor${cnt===1?'y':'ies'}`:`appliance plant${cnt===1?'':'s'}`}${ca?` + ${ca} abroad`:''} · sold at ${fmt(px)} ${P.cur}${px===D.px0?' (normal)':` (${(px/D.px0).toFixed(px<D.px0*10?1:0)}× normal)`} · customers buy ${Math.round(Math.min(1,pd)*100)}%${pf>0.005?` · ${Math.round(pf*100)}% walked away (at most half)`:''}${px<PROD_REACT&&px>D.px0?' · they only react from 48,000':''}`
+          t.textContent=cnt||ca?`${cnt} ${D.b==='phonefab'?`phone factor${cnt===1?'y':'ies'}`:`appliance plant${cnt===1?'':'s'}`}${ca?` + ${ca} abroad`:''} · sold at ${fmt(px)} ${P.cur}${px===D.px0?' (normal)':` (${(px/D.px0).toFixed(px<D.px0*10?1:0)}× normal)`} · customers buy ${Math.round(Math.min(1,pd)*100)}%${pf>0.005?` · ${Math.round(pf*100)}% walked away (at most half)`:''}${px<PROD_REACT&&px>D.px0?' · they only mind from 48,000':''}`
             :`Build a${D.b==='applfab'?'n Appliance Plant (Industrial era)':' Phone Factory (Modern era)'} to make ${D.name.toLowerCase()}. You can set the price now.`;}
         const de=el.querySelector('.co-dem');de.className='co-dem'+(fat>0.5||hpm<=-15?' bad':mp>8?' warn':'');
-        de.textContent=`An average meal earns ${fmt(mp)} ${P.cur}${mp===8?' (normal)':` (${(mp/8).toFixed(mp<80?1:0)}× normal)`}. Customers buy ${Math.round(Math.min(1,dem)*100)}% of the meals you cook${dem<0.999?'; the rest are wasted':''}.${fat>0.005?` ${Math.round(fat*100)}% of customers have walked away over the high prices${mt>=MENU_REACT?' and more leave every second':' and they slowly come back'}.`:mt>=MENU_REACT?` Your menu totals ${fmt(mt)}, over 48,000: customers are starting to walk away.`:mp>8?` Customers only react once the menu totals 48,000 (now ${fmt(mt)}).`:''}${hpm<-0.5?` Happiness ${Math.round(hpm)}.`:''}`;}
+        de.textContent=`An average meal earns ${fmt(mp)} ${P.cur}${mp===8?' (normal)':` (${(mp/8).toFixed(mp<80?1:0)}× normal)`}. ${Math.round(Math.min(1,dem)*100)}% of meals sell${dem<0.999?' (the rest go to waste)':''}.${fat>0.005?` ${Math.round(fat*100)}% of customers left over high prices${mt>=MENU_REACT?' and more are leaving':' and they slowly come back'}.`:mt>=MENU_REACT?` The menu adds up to ${fmt(mt)}, over 48,000: customers start leaving.`:mp>8?` Customers only mind once the menu adds up to 48,000 (now ${fmt(mt)}).`:''}${hpm<-0.5?` Happiness ${Math.round(hpm)}.`:''}`;}
        el.querySelectorAll('[data-fcw="pay"] button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.fcv===pay)));
        const cap2=Math.min(100000,cap),hq=!!P.b.hq,val=coVal(c);
        el.querySelector('.co-v').textContent=`Worth ${fmt(val/P.fx)} ${P.cur}`;el.querySelector('.co-v').title=`${fmt(val)} WC`;
-       el.querySelector('.co-val').textContent=`Stock ${coTicker(c)}: ${cpx(coPx(c)/P.fx)} ${P.cur} a share × ${nSh(coShares(c))} shares = valuation ${fmt(val/P.fx)} ${P.cur}. Valued on its ${k} restaurant${k===1?'':'s'}, 600 seconds of what they earn and ${fmt((c.ret||0)/P.fx)} ${P.cur} of retained profit${hq?', +25% for your Company HQ':'; a Company HQ adds 25%'}. Tap Chart for its candles.`;
+       el.querySelector('.co-val').textContent=`Stock ${coTicker(c)}: ${cpx(coPx(c)/P.fx)} ${P.cur} a share × ${nSh(coShares(c))} shares = worth ${fmt(val/P.fx)} ${P.cur}. Its worth comes from its ${k} restaurant${k===1?'':'s'}, 10 minutes of what everything earns and ${fmt((c.ret||0)/P.fx)} ${P.cur} of saved profit${hq?' (+25% for your HQ)':' (a Company HQ adds 25%)'}. Tap Chart to see its price.`;
        el.querySelectorAll('[data-fcq] button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.fcqv===fcHire)));
        el.querySelector('.co-st').textContent=`Staff ${fmt(st)} of ${fmt(cap2)}${cap2>0?` · +${Math.round(st/cap2*60)}% meals`:''} · 500 a restaurant, up to 100K`;
        const [hb,lb]=el.querySelectorAll('[data-fch]');hb.disabled=G.phase!=='play'||(c.staff||0)>=cap2;hb.textContent=`Hire ${fmt(fcHire)}`;lb.textContent=`Lay off ${fmt(fcHire)}`;lb.disabled=G.phase!=='play'||!(c.staff>0);
-       el.querySelector('.co-fi').textContent=`${k} restaurant${k===1?'':'s'} use ${fmt(k*3*pr/100)} food a second and earn ${fxv(P.inc.diner||0)} ${P.cur} a second after ${fxv(P.dWage||0)} in wages. Shareholders get ${pay}% of profit: ${fxv(coPx(c)*CO_EARN*coPay(c)*hold/P.fx)} ${P.cur} a second to all ${nSh(hold)} shares held, ${fxv(coPx(c)*CO_EARN*coPay(c)*((c.hold&&c.hold[ME])||0)/P.fx)} of it to you. Lower dividends keep profit in the company: up to +10% meals, a higher stock price and valuation, and retained profit that builds its value. Higher dividends pay holders more now.${hq?' Your Company HQ adds 10% meals.':''}`;}}
+       el.querySelector('.co-fi').textContent=`${k} restaurant${k===1?'':'s'} use ${fmt(k*3*pr/100)} food a second and earn ${fxv(P.inc.diner||0)} ${P.cur} a second after paying ${fxv(P.dWage||0)} in wages. Owners get ${pay}% of the profit: ${fxv(coPx(c)*CO_EARN*coPay(c)*hold/P.fx)} ${P.cur} a second in all, ${fxv(coPx(c)*CO_EARN*coPay(c)*((c.hold&&c.hold[ME])||0)/P.fx)} of it to you. Lower dividends help the company grow (up to +10% meals and a higher share price); higher dividends pay owners more now.${hq?' Your HQ adds 10% meals.':''}`;}}
    $('coBoost').textContent=G.phase==='play'?`+${Math.round(((P.coMul||1)-1)*100)}% GDP and income${P.coBreak>0?` · tax break for ${mmss(P.coBreak)}`:''}`:'–';}
   $('cardList').innerHTML=P.cards.length?P.cards.map(id=>{const c=CARDS.find(x=>x.id===id);return `<span class="chip gold" title="${esc(c.text)}">${esc(c.name)}</span>`;}).join(''):'<span class="hint">None yet. Each new era and every other year, the council offers a decree.</span>';
 }
@@ -8593,7 +8628,7 @@ function updateCities(P){
   $('cTax').textContent=`+${P.inc.urban.toFixed(P.inc.urban<10?1:0)} ${P.cur}/s`;
   $('cPw').textContent=P.pw>0.0005?`−${Math.round(P.pw*100)}% build costs · +${Math.round(P.pw*50)}% output`:'None';
   $('cSh').textContent=P.shield>0.0005?`${Math.round(P.shield*100)}% less damage`:'None';
-  $('cityHint').textContent=list.length?`Each city starts with room for 1 million people and expands to 3 million (${P.era<2?`up to ${mx} million in the ${ERAS[P.era].name} era`:'the full 3 million from the Industrial era on'}). Residents pay city tax at your income tax rate: about 10 ${P.cur}/s per million at 20%. Their taxes fund public works (every million residents cuts building and expansion costs 1% and adds 0.5% output; past 30% it keeps rising more slowly, with no cap on residents) and back your currency, blocking 2.5% of the damage from foreign money printing and dumping per million residents; past 50% it keeps rising more slowly. Below a 10% tax these benefits shrink. Residents eat food; famine and poverty drive them away, and a conquered city loses 30% of its people.`:(P.era<1?'Cities unlock in the Renaissance era. Each holds 1 million residents and expands to 10 million.':'Build a city from the Build tab. Each holds 1 million residents and expands to 10 million.');
+  $('cityHint').textContent=list.length?`A city holds 1 million people and can grow to 3 million${P.era<2?` (${mx} million in the ${ERAS[P.era].name} era)`:''}. City people pay tax: about 10 ${P.cur}/s per million at 20% tax. Every million people makes building 1% cheaper, work 0.5% faster, and helps protect your money when other nations print or dump it. Keep tax at 10% or more to keep these bonuses. People eat food; hunger and poverty make them leave, and a city taken in war loses 30% of its people.`:(P.era<1?'Cities unlock in the Renaissance era. Each holds 1 million people and can grow to 3 million.':'Build a city from the Build tab. Each holds 1 million people and can grow to 3 million.');
 }
 /* phone screens: portrait up to 760px wide, or any phone turned sideways */
 const PHONE_MQ='(max-width:760px),(orientation:landscape) and (max-height:520px)';
@@ -8655,7 +8690,7 @@ function updateNationTrade(P){
   for(const o of of){const el=ob.querySelector(`.ntoff[data-id="${o.id}"]`);if(!el)continue;const A=G.nations[o.f];el.querySelector('span').textContent=`${A?A.name:'?'} ${ntText(o,P)}. ${Math.ceil(o.left)}s left.`;}
   /* your own food price and how long your stores last */
   {const m=foodShort(P),cov=P.fCov||0,t=cov>=600?'10+ minutes':cov>=60?`${Math.floor(cov/60)} min ${Math.round(cov%60)} s`:`${Math.round(cov)} s`;
-   $('ntFood').textContent=`Food at home: ${fxv(foodPrice(P))} ${P.cur} a unit${m>1.05?`, pushed up ${m.toFixed(1)}× by shortage`:''}. Your stores last ${t}. Prices stay low while food is stored, climb slowly as it runs down and jump if it is sold off or lost at once; above 2.2× with more eaten than grown, people riot.`;
+   $('ntFood').textContent=`Food at home costs ${fxv(foodPrice(P))} ${P.cur}${m>1.05?` (${m.toFixed(1)}× more because food is short)`:''}. Your food lasts ${t}. The price stays low while you have food saved and goes up when it runs low or is sold off fast. If food gets 2.2× dearer while people eat more than you grow, they riot.`;
    $('ntFood').className='hint'+(P.fRiot?' bad':'');}
 }
 function updateCommodities(P){
@@ -8681,21 +8716,29 @@ function updateStocks(P){
   if(box.dataset.k!==key){box.dataset.k=key;
     box.innerHTML=list.length?list.map(c=>`<div class="strow" data-id="${c.id}"><span class="sw"></span><span class="nm"><b></b><small></small></span><span class="num px"></span><span class="num own"></span><span class="acts"><button type="button" class="btn sm" data-st="b">Buy</button><button type="button" class="btn ghost sm" data-st="s">Sell</button></span></div>`).join('')
       :`<p class="hint">${!play?'The stock exchange opens when the war for the map begins.':stView==='held'?'You own no shares yet. Pick My country or World and press Buy.':'No companies here.'}</p>`;}
-  const L=HIST.t.length,back=Math.max(0,L-31);let worth=0;
-  for(const c of all)if(c.hold&&c.hold[ME])worth+=coPx(c)*c.hold[ME];
+  const L=HIST.t.length,back=Math.max(0,L-31);let worth=0,paid=0,pw=0;
+  for(const c of all)if(c.hold&&c.hold[ME]){const w=coPx(c)*c.hold[ME],cb=c.cost&&c.cost[ME];worth+=w;if(cb>0){paid+=cb;pw+=w;}}
+  /* profit and loss: what your shares are worth against what you paid, what your sales made, and your dividends */
+  {const el=$('stPL'),pl=pw-paid,real=P.stReal||0,dv=P.divR||0,dt=P.divTot||0;
+   if(!worth&&!real&&!dt){el.hidden=true;}else{el.hidden=false;const sg=v=>(v>=0?'+':'−')+fmt(Math.abs(v)/P.fx),cl=v=>v>=0?'pos':'neg';
+    el.innerHTML=(paid>0?`Profit/loss now <b class="${cl(pl)}">${sg(pl)} (${(pl>=0?'+':'−')+Math.abs(pl/paid*100).toFixed(1)}%)</b> · `:'')+(real?`From sales <b class="${cl(real)}">${sg(real)}</b> · `:'')+`Dividends <b class="pos">+${fmt(dv/P.fx)}/s</b> (${fmt(dt/P.fx)} so far)`;
+    el.title=`Your shares are worth ${fmt(worth/P.fx)} ${P.cur}${paid>0?`; the ones you bought cost ${fmt(paid/P.fx)} ${P.cur} and are worth ${fmt(pw/P.fx)} now`:''}. Sales so far made ${sg(real)} ${P.cur}. Dividends pay ${fmt(dv/P.fx)} ${P.cur} a second; ${fmt(dt/P.fx)} ${P.cur} so far.`;}}
   coSfSync();
   $('stPxH').textContent='Price '+P.cur;
   for(const c of list){const el=box.querySelector(`.strow[data-id="${c.id}"]`);if(!el)continue;const H=G.nations[c.o],px=coPx(c),lpx=px/P.fx,own=(c.hold&&c.hold[ME])||0,S=coShares(c),free=Math.floor(S-coHeld(c)+1e-6),o0=HIST.c&&HIST.c[c.id]&&HIST.c[c.id][back],old=o0>0?coLocal(o0,back):0;
     el.querySelector('.sw').style.background=H.css;el.querySelector('.nm b').textContent=`${coTicker(c)} · ${c.nm}`;el.querySelector('.nm').title=`Tap for the candlestick chart of ${c.nm}`;el.querySelector('.nm small').textContent=`cap ${fmt(coVal(c)/P.fx)} · ${H.name} · ${c.sec} · pays ${Math.round(coPay(c)*100)}%`;
     const pe=el.querySelector('.px'),chg=old>0&&L>3?(lpx-old)/old*100:null;pe.innerHTML=`${cpx(lpx)}<small class="${chg==null?'':chg<0?'neg':'pos'}">${chg==null?'':(chg>=0?'+':'−')+Math.abs(chg).toFixed(1)+'%'}</small>`;
     pe.title=`${cpx(lpx)} ${P.cur} a share (${fxv(px)} WC) × ${nSh(S)} shares outstanding = ${fmt(coVal(c)/P.fx)} ${P.cur} valuation (market cap) · ${nSh(free)} shares for sale`;
-    el.querySelector('.own').textContent=own>0?nSh(own):'–';el.querySelector('.own').title=own>0?`Your ${nSh(own)} shares (${coPct(own/S)} of ${c.nm}) are worth ${fmt(lpx*own)} ${P.cur} and pay ${fxv(lpx*CO_EARN*coPay(c)*own)} ${P.cur} a second`:`Pays ${Math.round(coPay(c)*100)}% of its profit as dividends: ${fxv(lpx*CO_EARN*coPay(c))} ${P.cur} a second a share`;
+    {const oe=el.querySelector('.own'),cb=c.cost&&c.cost[ME],wv=px*own,pl=cb>0?(wv-cb)/cb*100:null,dT=(c.divT&&c.divT[ME])||0;
+     oe.innerHTML=own>0?`${nSh(own)}<small class="${pl==null?'':pl<0?'neg':'pos'}">${pl==null?(cb===0?'free':''):(pl>=0?'+':'−')+Math.abs(pl).toFixed(1)+'%'}</small>`:'–';
+     oe.dataset.pl=own>0&&cb>0?`${pl>=0?'profit':'loss'} ${fmt(Math.abs(wv-cb)/P.fx)} ${P.cur}`:'';}
+    el.querySelector('.own').title=own>0?`Your ${nSh(own)} shares (${coPct(own/S)} of ${c.nm}) are worth ${fmt(lpx*own)} ${P.cur}${c.cost&&c.cost[ME]>0?`, cost ${fmt(c.cost[ME]/P.fx)} ${P.cur}: ${el.querySelector('.own').dataset.pl}`:c.cost&&c.cost[ME]===0?' (you got them free)':''}. They pay ${fxv(lpx*CO_EARN*coPay(c)*own)} ${P.cur} a second; ${fmt(((c.divT&&c.divT[ME])||0)/P.fx)} ${P.cur} so far`:`Pays ${Math.round(coPay(c)*100)}% of its profit as dividends: ${fxv(lpx*CO_EARN*coPay(c))} ${P.cur} a second a share`;
     const [bb,sb]=el.querySelectorAll('button'),qs=Math.min(stQty,own);bb.disabled=!play||P.locked||free<1||P.money*P.fx<px*1.01;sb.disabled=!play||P.locked||!(own>0);
     {const all=stQty>=ST_ALL,qb=Math.min(stQty,free,Math.floor(P.money*P.fx/(px*1.01)));
      bb.title=all?`Buy as many shares as you can: ${nSh(Math.max(0,qb))} for about ${fmt(px*1.01*Math.max(0,qb)/P.fx)} ${P.cur}`:`Buy ${nSh(Math.min(stQty,free))} share${stQty>1?'s':''} for about ${fmt(px*1.01*Math.min(stQty,free)/P.fx)} ${P.cur}`;
      sb.title=own>0?`Sell ${all?'all ':''}${nSh(qs)} share${qs>1?'s':''} for about ${fmt(px*0.99*qs/P.fx)} ${P.cur}`:'You own no shares of it';}}
   $('stTot').textContent=`${fmt(worth/P.fx)} ${P.cur} owned`;
-  $('stHint').textContent=`Tap a company's name for its candlestick chart. A company's valuation (market cap) is its share price × its shares outstanding: at 1,000 ${P.cur} a share, 1 million shares make 1 billion. Prices start near 1,000 in the company's home currency; when one climbs past 2,000 the company splits its stock (2-for-1, 5-for-1, 10-for-1…) back to about 1,000, and your shares multiply so they are worth the same. Prices follow the company's economy, its mood and trading. Shareholders earn dividends every second, by the share of profit each company pays out (shown as "pays")${(P.divR||0)>0?`: you earn ${fxv(P.divR/P.fx)} ${P.cur} a second`:''}. Dividends and sales of foreign shares come home and strengthen your currency. Buying your own country's companies lifts their mood. Prices are in your own ${P.cur}; hover a price for its value in world credits.`;
+  $('stHint').textContent=`Tap a company's name to see its chart. A company's value = share price × its number of shares. When a price goes over 2,000, the company splits its shares so the price drops back near 1,000: you get more shares, worth the same. Prices follow the company's country, mood and trading. Every second you get dividends, the part of the profit a company pays out ("pays")${(P.divR||0)>0?`: ${fxv(P.divR/P.fx)} ${P.cur} a second now`:''}. The green or red % under your shares is your profit or loss. Money from foreign shares makes your ${P.cur} stronger, and buying your own country's companies makes them happier. Hover a price to see it in world credits.`;
 }
 function buildFxRows(){
   fxRowsFor=G;fxRowEls=[];const box=$('fxList');box.innerHTML='';
@@ -8727,7 +8770,7 @@ function updateForex(P){
   $('fxTot').textContent=`${fmt(held)} WC held`;$('fxAmtV').textContent=`= ${fmt(Math.floor(P.money*fxPct/100))} ${P.cur} · your ${P.cur} dips ~${(0.2*fxPct).toFixed(fxPct<10?1:0)}%`;
   {let dw=0,dd=0;for(const X of G.nations){if(X.id===ME||!X.alive)continue;const w=(P.fxh[X.id]||0)*X.fx*fxDumpPct/100;if(w>dw){dw=w;dd=dumpDrop(X,w,P);}}
    $('fxDumpV').textContent=dw>0?`of a holding · your biggest: +${(dumpRise(P,dw/P.fx)*100).toFixed(1)}% to your ${P.cur}, −${(dd*100).toFixed(1)}% to theirs`:'of the holding you dump';}
-  $('fxHint').textContent=P.locked?'Sanctions lock you out of currency exchange.':(G.top===ME?(P.manipCd>0?`Market desk ready in ${Math.ceil(P.manipCd)}s. `:'Market desk ready: as the world reserve you can short (▼) or prop up (▲) any currency by 12% every 30 seconds. '):'')+`Values are in world credits (WC), the same numbers and colours as the Currency markets panel; your ${P.cur} is worth ${fxv(P.fx)} WC. Buy spends the share of your cash picked above on that currency and props it up; holdings count toward your valuation. Dump sells the share of a holding picked above (All by default): its full value goes into your treasury and grows your economy (GDP), your own ${P.cur} rises (more when the holding grew), and that currency melts in proportion to how much you dump next to its money supply, up to 8% per seller, so two or three big holders dumping can knock it down 10-20%. The dumped currency recovers slowly, about 0.02 a minute; your rise stays as long as it stays down. As that currency gets stronger again you give the rise back at the same slow pace, unless gold backs you: with 5,000+ gold bars you keep all of it, with fewer a share. The cash a dump brings home is backed by what you sold, so it never starts your own ${P.cur} sliding.`;
+  $('fxHint').textContent=P.locked?'Sanctions block you from trading currencies.':(G.top===ME?(P.manipCd>0?`Market desk ready in ${Math.ceil(P.manipCd)}s. `:'Market desk ready: as the world reserve you can push any currency down (▼) or up (▲) by 12% every 30 seconds. '):'')+`Values are in world credits (WC); 1 ${P.cur} is worth ${fxv(P.fx)} WC. Buy: spend part of your cash on another currency. It makes that currency stronger and adds to your value. Dump: sell what you hold. You get the money, your ${P.cur} goes up, and that currency falls (up to 8% for each seller, so a few big sellers can crash it 10-20%). It comes back slowly. With 5,000+ gold bars you keep your rise.`;
 }
 /* who holds each currency: every nation's foreign exchange reserves, and how far a dump by the biggest holder would knock it down */
 function dumpRisk(X,wc,q){return dumpDrop(X,wc,q);}
@@ -8763,7 +8806,7 @@ function updateLoans(P){
   const lb=$('btnLoan'),rb=$('btnRepay');
   lb.textContent=`Borrow ${fmt(bAmt/P.fx)} ${P.cur}`;lb.disabled=!play||P.locked||P.loanBan>0||room<100;
   rb.textContent=P.debt>=1?`Repay ${fmt(Math.max(rAmt,0)/P.fx)} ${P.cur}`:'No debt';rb.disabled=!play||P.debt<1||rAmt<1;
-  $('lnHint').textContent=P.loanBan>0?`You defaulted. Lenders return in ${mmss(P.loanBan)}.`:P.overdue>0?`Creditors are seizing 10% of your cash every second. You default in ${Math.max(0,30-P.overdue)}s unless you repay.`:P.locked?'Sanctions lock you out of the world credit market.':`Loans are counted in world credits, so if the ${P.cur} weakens, your debt costs more ${P.cur} to repay. Interest grows with your debt, poverty and a weak currency. Above 1.5× your credit limit, creditors seize cash; after 30 seconds you default and the currency crashes.`;
+  $('lnHint').textContent=P.loanBan>0?`You didn't pay back, so banks won't lend for ${mmss(P.loanBan)}.`:P.overdue>0?`Banks are taking 10% of your cash every second. Pay back within ${Math.max(0,30-P.overdue)}s or your currency crashes.`:P.locked?'Sanctions block you from borrowing.':`Loans are in world credits, so if your ${P.cur} gets weaker they cost more to pay back. Interest goes up with more debt, poverty and a weak currency. Owe more than 1.5× your limit and banks take your cash; after 30 seconds your currency crashes.`;
 }
 function gdpRank(n){let r=1;for(const q of G.nations)if(q.alive&&q!==n&&q.gdp>n.gdp)r++;return r;}
 function updateTreasury(){
@@ -8777,7 +8820,7 @@ function updateTreasury(){
   $('bkPrinted').textContent=fmt(P.printed)+' WC';$('bkImp').textContent=fmt(P.imported)+' WC';$('bkBack').textContent=`${fmt(goldRoom(P))} ${P.cur} free · ${fmt((P.issuedB||0)*goldPrice(P))} ${P.cur} in use`;$('bkPl').textContent=P.pl.toFixed(2)+'×';$('bkPov').textContent=P.poverty>0.005?`${Math.round(P.poverty*100)}% · food +${Math.round(P.poverty*60)}%`:'None';$('bkVal').textContent=fmt(P.val)+' WC';
   if(ae!==$('irR')){$('irR').value=Math.round(P.irate*100);$('irV').textContent=Math.round(P.irate*100)+'%';}
   const ir=Math.round(P.irate*100);
-  $('irHint').textContent=`Higher rates defend the ${P.cur} but slow business (${ir>5?'−':'+'}${Math.abs(Math.round((P.irate-0.05)*200))}% output now). Lower rates boost output and weaken the currency.`;
+  $('irHint').textContent=`High rates protect the ${P.cur} but slow work (${ir>5?'−':'+'}${Math.abs(Math.round((P.irate-0.05)*200))}% now). Low rates speed up work but weaken your money.`;
   const pb=$('btnPrint');pb.disabled=!play||P.printCd>0||!P.alive;{const pa=printAmount(P,printPct),bk=pa>0?Math.min(1,goldRoom(P)/pa):1;$('btnPrintS').textContent=P.printCd>0?`Mint ready in ${Math.ceil(P.printCd)}s`:`${fmt(pa)} ${P.cur} · ${Math.round(bk*100)}% backed`;}
   const price=goldPrice(P)*1.02,buy=Math.floor(Math.floor(P.money*0.25)/price),sell=Math.floor(P.reserve*0.25);
   const bb=$('btnBuyG'),sb=$('btnSellG');
@@ -8785,13 +8828,13 @@ function updateTreasury(){
   $('btnSellGS').textContent=`${fmt(sell)} bars`;sb.disabled=!play||P.locked||sell<1;
   $('bkGold').textContent=`1 oz bar = ${fxv(goldPrice(P))} ${P.cur}${Math.abs((P.gp||1)-1)>0.005?` · ${P.gp>1?'+':'−'}${Math.round(Math.abs(P.gp-1)*100)}% premium`:''}`;$('bkEco').textContent=`GDP ${fmt(P.gdp)} · #${gdpRank(P)} in the world`;
   const bcb=$('btnBuyCur');$('btnBuyCurS').textContent=`${fmt(sell*goldPrice(P))} ${P.cur} for ${fmt(sell)} bars`;bcb.disabled=!play||P.locked||sell<1;
-  $('bkHint').textContent=P.locked?'Sanctions from the reserve-currency nation, or from three or more nations, lock you out of gold trading and currency exchange.':top?(G.topTemp?'Your currency is the temporary world reserve: the strongest one backed by 1,000+ gold bars or oil, until a currency backed by 50,000 gold bars and 30,000 oil takes over. ':'Your currency is the world reserve: the strongest one backed by 50,000+ gold bars and 30,000+ oil. ')+`If a nation attacks you, your currency drops 10-20%; city taxes, gold and oil shield ${Math.round(warShield(P)*100)}% of that right now. `+'Printing costs you only a third of the usual inflation and pushes the rest onto weaker, gold-poor nations, draining their food and pushing their people toward poverty and revolt. From Foreign exchange you can also short (▼) or prop up (▲) any other currency by 12% every 30 seconds.':P.rfx>=1.2?'Your currency is strong. Printing costs you less inflation and pushes the rest onto weaker, gold-poor nations, draining their food and pushing their people toward poverty and revolt.':`A standard print run is about 25 seconds of your output; 25%, 50% or 100% prints that share of your free gold + oil value, so 1,000 bars let you print what 1,000 bars are worth. Gold sets the trend: with 5,000+ bars your ${P.cur} rises about 1% a minute; with no gold or oil, or gold + oil worth less than the cash you hold, it slides step by step; spending money doesn't move it, and buying back with gold lifts it. When the world gold price rises, gold-poor currencies fall and gold-rich ones rise with it. Every print run weakens the ${P.cur} and raises the gold price (and building prices) in proportion to its size: printing 100% of your gold + oil value knocks about 30% off. Money printed beyond your backing is unbacked and keeps weakening it. Buying or selling bars leaves the gold price steady. Spending gold to buy back the ${P.cur} pumps it right away, but the boost fades over a minute or two because that gold no longer backs it; buying gold with ${P.cur} backs your money and strengthens the ${P.cur}, which brings its gold price back down. A 1 oz bar costs ${fxv(price)} ${P.cur} today. A 1 oz bar starts at 15,000. It rises when nations print unbacked money or your currency weakens and eases steadily as your currency strengthens. The strongest currency backed by 50,000 gold bars and 30,000 oil becomes the world reserve; until one gets there, the strongest with 1,000+ gold bars or oil is a temporary reserve.`;
+  $('bkHint').textContent=P.locked?'Sanctions from the world reserve, or from 3 or more nations, block you from gold and currency trading.':top?(G.topTemp?'Your currency is the temporary world reserve (the strongest with 1,000+ gold bars or oil) until one with 50,000 gold bars and 30,000 oil takes over. ':'Your currency is the world reserve: the strongest with 50,000+ gold bars and 30,000+ oil. ')+`If a nation attacks you, your currency drops 10-20%; your cities, gold and oil block ${Math.round(warShield(P)*100)}% of that now. `+'Printing money hurts you only a third as much and pushes the rest onto weaker nations. In Foreign exchange you can push any currency down (▼) or up (▲) by 12% every 30 seconds.':P.rfx>=1.2?'Your currency is strong. Printing money hurts you less and pushes the rest onto weaker nations.':`Print makes new money: a normal print is about 25 seconds of your income, and 25%, 50% or 100% prints that part of your free gold + oil value. Every print makes the ${P.cur} weaker and gold and buildings dearer. Gold makes your money stronger: with 5,000+ bars it rises about 1% a minute; with little gold or oil it slowly falls. Buying gold strengthens the ${P.cur}; spending gold to buy back your money gives a quick boost that fades. A 1 oz gold bar costs ${fxv(price)} ${P.cur} today (it starts at 15,000). The strongest currency with 50,000 gold bars and 30,000 oil becomes the world reserve.`;
   if(ae!==$('taxR')){$('taxR').value=Math.round(P.tax*100);$('taxV').textContent=Math.round(P.tax*100)+'%';}
   $('taxR').disabled=P.opp>0;
   if(ae!==$('tarR')){$('tarR').value=Math.round(P.tariff*100);$('tarV').textContent=Math.round(P.tariff*100)+'%';}
   const hcost=Math.round(Math.max(0,P.tax-0.1)*130);
-  $('taxHint').textContent=`${fmt(P.workers)} workers and ${fmt(P.urban||0)} city residents pay ${(P.inc.tax+P.inc.urban).toFixed(1)} ${P.cur}/s. Everyone is taxed, however many cities you build. ${hcost?'This rate costs '+hcost+' happiness.':'No happiness cost at 10% or below.'}${P.crisis>0?` Caretaker cabinet: taxes capped at 10% for ${Math.ceil(P.crisis)}s.`:''}`;
-  $('tarHint').textContent=`Customs on foreign trade ships docking at your ports. About 20% earns the most; above 25%, partners grow resentful. The tariff you collect also backs your ${P.cur} like gold while ships keep docking, so a higher tariff strengthens it${(P.tarSup||0)>=1?` (${fmt(P.tarSup)} WC of backing now)`:''}. Every ship that docks brings 12 gold bars and 12 food. ${P.b.port?`You have ${P.b.port} port${P.b.port>1?'s':''}.`:'Build a port in the Renaissance era to trade.'}`;
+  $('taxHint').textContent=`${fmt(P.workers)} workers and ${fmt(P.urban||0)} city people pay ${(P.inc.tax+P.inc.urban).toFixed(1)} ${P.cur}/s. ${hcost?'This tax costs '+hcost+' happiness.':'Up to 10% tax upsets nobody.'}${P.crisis>0?` A caretaker cabinet keeps taxes at 10% or less for ${Math.ceil(P.crisis)}s.`:''}`;
+  $('tarHint').textContent=`Tax on foreign ships that dock at your ports. About 20% earns the most; over 25% makes partners angry. It also backs your ${P.cur} like gold while ships keep coming${(P.tarSup||0)>=1?` (${fmt(P.tarSup)} WC now)`:''}. Each ship brings 12 gold bars and 12 food. ${P.b.port?`You have ${P.b.port} port${P.b.port>1?'s':''}.`:'Build a port in the Renaissance era to trade.'}`;
   document.querySelectorAll('#rationSeg button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.r===P.rations)));
   const rh=RATION_HAPPY[P.rations];
   $('rationHint').textContent=`${RATION_NAME[P.rations]} rations: citizens eat ${Math.round(RATION_MULT[P.rations]*100)}% of normal, ${rh?(rh>0?'+':'−')+Math.abs(rh)+' happiness':'no mood change'}. Food: ${fmtRate(P.rate.food)}.`;
