@@ -350,7 +350,7 @@ table.ledger tr.total td{border-bottom:0;font-weight:600;color:var(--gold)}
 .co-mi .btn{min-height:36px}
 .co-mi.up input{border-color:var(--gold-lo);color:var(--gold-hi)}.co-mi.hi input{border-color:var(--bad);color:var(--bad)}
 .co-plh{font:600 12.5px var(--f-ui);color:var(--paper)}
-.co-mt{font:500 11.5px var(--f-num);color:var(--muted)}.co-mt.bad{color:var(--bad)}
+.co-mt,.co-pht{font:500 11.5px var(--f-num);color:var(--muted)}.co-mt.bad{color:var(--bad)}
 .co-pd{margin:0;font-size:12px;color:var(--muted)}.co-pd.warn{color:var(--gold-hi)}.co-pd.bad{color:var(--bad)}.co-dem.warn{color:var(--gold-hi)}.co-dem.bad{color:var(--bad)}
 .co-name{display:flex;gap:8px;align-items:center}
 .co-name input{flex:1;min-width:0;font:600 14px var(--f-ui);padding:8px 10px;min-height:40px;background:var(--panel-2);color:var(--paper);border:1px solid var(--rule-hi);border-radius:4px}
@@ -1584,6 +1584,19 @@ const RES_GOLD=50000,RES_OIL=30000,RES_TEMP=1000;
 /* your company's products besides meals: normal price, money a second per building at that price, what each building uses a second */
 const PRODS={phone:{name:'Phones',b:'phonefab',base:60,px0:800,use:{stone:1,oil:0.3},gdp:6},appl:{name:'Appliances',b:'applfab',base:30,px0:400,use:{wood:1,stone:1},gdp:4}};
 const PROD_REACT=48000,PRICE_MAX=50000;
+/* the phone market: every person in a country owns a phone and replaces it every PH_LIFE seconds (3 years). A phone factory makes
+   up to PH_FAB phones a second (times your company's production level), and the factories in a country share its buyers. Your
+   lineup runs from budget to flagship, about 6,000 to 150,000 of the selling country's money (abroad, the same numbers in the
+   host's money); buyers of a model start leaving once its price passes PH_REACT (2) times its normal price, and up to half of
+   them walk away while it stays there. Phone sales back the seller's currency: up to PH_SUP (50%) more backing */
+const PH_LIFE=360,PH_FAB=2000,PH_REACT=2,PH_SUP=0.5,PH_MAX=1e9;
+const SUP_MAX=100;
+const PHONES=[{nm:'Honour Play',px:6000,w:0.22},{nm:'Xiaomo Redmo',px:9000,w:0.2},{nm:'Xiaomo 15',px:22000,w:0.17},{nm:'Honour Magic',px:38000,w:0.14},
+  {nm:'Applo iFone 17',px:60000,w:0.12},{nm:'Applo iFone 17 Pro',px:85000,w:0.09},{nm:'Applo iFone Pro Max',px:110000,w:0.04},{nm:'Applo iFone Fold',px:150000,w:0.02}];
+function phPx(c,i){return c&&c.php&&c.php[i]>0?c.php[i]:PHONES[i].px;}
+/* a company's lineup at its prices: what each buyer brings on average (rev), the share still buying (dem) and the average price */
+function phMix(c){let r=0,d=0;for(let i=0;i<PHONES.length;i++){const m=PHONES[i],p=phPx(c,i),di=p>m.px*PH_REACT?Math.pow(p/(m.px*PH_REACT),-1.2):1;r+=m.w*p*di;d+=m.w*di;}return {rev:r,dem:d,avg:r/Math.max(1e-9,d)};}
+function popOf(n){return Math.max(0,n.troops-(n.urbanArmy||0)+n.workers+(n.urban||0));}
 /* your restaurants' dishes can have any price; customers and citizens react once the menu's prices add up to MENU_REACT (48,000) */
 const MENU_REACT=48000,MENU_MAX=1e12;
 function menuTot(c){let t=0;for(let i=0;i<MENU.length;i++)t+=menuPx(c,i);return t;}
@@ -2130,7 +2143,9 @@ function compactBuildings(){G.buildings=G.buildings.filter(b=>!b.dead);G.bld.fil
 function countBuildings(){for(const n of G.nations)n.b=emptyCounts();for(const b of G.buildings)if(!b.dead&&!(b.fr!=null&&b.fr!==b.owner))G.nations[b.owner].b[b.type]++;frCount();}
 /* how many restaurants each nation runs abroad, by host */
 function frCount(){for(const n of G.nations){n.frBy={};n.fabBy={};}for(const b of G.buildings)if(!b.dead&&b.fr!=null&&b.fr!==b.owner){const F=G.nations[b.fr];if(!F)continue;
-  if(b.type==='diner')F.frBy[b.owner]=(F.frBy[b.owner]||0)+1;else{const m=F.fabBy[b.owner]||(F.fabBy[b.owner]={});m[b.type]=(m[b.type]||0)+1;}}}
+  if(b.type==='diner')F.frBy[b.owner]=(F.frBy[b.owner]||0)+1;else{const m=F.fabBy[b.owner]||(F.fabBy[b.owner]={});m[b.type]=(m[b.type]||0)+1;}}
+  {const NN=G.nations.length;if(!G.phCap||G.phCap.length!==NN)G.phCap=new Array(NN);G.phCap.fill(0);
+   for(const b of G.buildings)if(!b.dead&&b.type==='phonefab'){const F=G.nations[b.fr!=null?b.fr:b.owner],co=F&&F.myCo!=null&&G.cos?G.cos[F.myCo]:null;G.phCap[b.owner]+=PH_FAB*(co?co.pr||1:1);}}}
 /* building prices follow your currency: when it gains value, buildings cost less (no longer stuck once it is 2.5x strong) */
 function bldPx(n){return clamp(FX0/Math.max(0.01,n.fx),0.05,6);}
 function bldCost(n,type){const base=BLD[type].cost,k=n.b[type],m=type==='defense'?1+k*0.08:type==='diner'||type==='phonefab'||type==='applfab'?1+k*0.05:1+k*0.22,out={};for(const r in base)out[r]=Math.round(base[r]*m*(r==='money'?bldPx(n):1)*(1-(n.pw||0)));if(type==='silo')out.money=stepPrice(k);else if(type==='goldmine')out.money=stepPrice(k)*10;else if(type==='irondome'||type==='goldendome')out.money=base.money;return out;}
@@ -2847,10 +2862,25 @@ function economy(n,dt){
    n.frK=abK;n.dAbroad=abI;inc.diner+=abI;}
   /* phones and appliances: under 48,000 customers buy everything; from 48,000 fewer buy and, while it stays there, up to half of
      them walk away over about two years (back under 48,000 they slowly return). Unsold goods lose half their value */
-  {let pI=0,pG=0,pH=0,pA=0;n.pDem=n.pDem||{};n.fabK={};
+  {let pI=0,pG=0,pH=0,pA=0,phWC=0,phSold=0,phCapT=0,phRev=0;n.pDem=n.pDem||{};n.fabK={};
    for(const k in PRODS){const D=PRODS[k],cnt=B[D.b]||0;let ca=0;if(n.fabBy)for(const h in n.fabBy)ca+=n.fabBy[h][D.b]||0;n.fabK[k]=ca;if(!cnt&&!ca){n.pDem[k]=1;continue;}
      let pr=1;for(const r in D.use){const need=D.use[r]*cnt*fPr*dt;if(need>0)pr=Math.min(pr,clamp((n[r]||0)/need,0,1));}
      for(const r in D.use)n[r]=Math.max(0,(n[r]||0)-D.use[r]*cnt*fPr*pr*dt);
+     /* phones: your factories sell to your people (each replaces a phone every 3 years), sharing them with any foreign factories on
+        your land; factories abroad sell to the host's people in its money and pay it tax at its interest rate */
+     if(k==='phone'){
+       const mx=phMix(fco);if(fco){fco.pf=fco.pf||{};fco.pf.phone=clamp((fco.pf.phone||0)+(mx.dem<0.999?(1-mx.dem)/240:-1/180)*dt,0,0.5);}
+       const fat=fco&&fco.pf?fco.pf.phone||0:0,want=popOf(n)/PH_LIFE,tc=(G.phCap&&G.phCap[n.id])||0,capH=cnt*PH_FAB*fPr*pr;
+       const reach=capH>0?Math.min(capH,want*capH/Math.max(tc,want,1e-9)):0,rv=reach*mx.rev*(1-fat);
+       pI+=rv;pG+=cnt*D.gdp*pr;n.pDem.phone=mx.dem*(1-fat);phWC+=rv*n.fx;phSold+=reach*mx.dem*(1-fat);phCapT+=capH;phRev+=rv;
+       if(cnt&&mx.dem<0.999)pH=Math.min(pH,-clamp(10+40*(1-mx.dem),0,30)*Math.min(1,0.25+cnt/20));
+       if(ca)for(const h in n.fabBy){const Hn=G.nations[h],c2=n.fabBy[h][D.b]||0;if(!c2||!Hn||!Hn.alive||atWar(n.id,Hn.id))continue;
+         let pa=1;for(const r in D.use){const need=D.use[r]*c2*fPr*dt;if(need>0)pa=Math.min(pa,clamp((n[r]||0)/need,0,1));}
+         for(const r in D.use)n[r]=Math.max(0,(n[r]||0)-D.use[r]*c2*fPr*pa*dt);
+         const wH=popOf(Hn)/PH_LIFE,tH=(G.phCap&&G.phCap[Hn.id])||0,cA=c2*PH_FAB*fPr*pa,rA=cA>0?Math.min(cA,wH*cA/Math.max(tH,wH,1e-9)):0;
+         const rvH=rA*mx.rev*(1-fat),tx=rvH*clamp(Hn.irate||0,0,1),net=(rvH-tx)*Hn.fx;Hn.money+=tx*dt;
+         pA+=net/n.fx;phWC+=net;phSold+=rA*mx.dem*(1-fat);phCapT+=cA;phRev+=net/n.fx;}
+       continue;}
      const px=fco&&fco.pp&&fco.pp[k]>0?fco.pp[k]:D.px0,pm=px/D.px0;
      if(fco){fco.pf=fco.pf||{};fco.pf[k]=clamp((fco.pf[k]||0)+(px>=PROD_REACT?1/240:-1/180)*dt,0,0.5);}
      const pd=(px>=PROD_REACT?Math.pow(px/PROD_REACT,-1.2):1)*(1-(fco&&fco.pf?fco.pf[k]||0:0)),pb=cnt*D.base*pr*fm*prod*nom*fPr;
@@ -2863,7 +2893,9 @@ function economy(n,dt){
        for(const r in D.use)n[r]=Math.max(0,(n[r]||0)-D.use[r]*c2*fPr*pa*dt);
        const rv=c2*D.base*pa*fPr*(Hn.prodv||1)*(Hn.nomv||1)*Hn.fx*(pm*pd-0.5*(1-pd)),tx=Math.max(0,rv)*clamp(Hn.irate||0,0,1);
        Hn.money+=tx/Hn.fx*dt;pA+=(rv-tx)/n.fx;}}
-   inc.prod=pI+pA;n.pAbroad=pA;n.pGdp=pG;n.pHp=pH;}
+   inc.prod=pI+pA;n.pAbroad=pA;n.pGdp=pG;n.pHp=pH;n.phSold=phSold;n.phCapN=phCapT;n.phRev=phRev;
+   /* phone sales back the currency: up to PH_SUP (50%) of the money in circulation, built up over a minute or so */
+   {const cl=Math.max(CLAIM0,gdpM(n)*60)+n.printed+n.imported,tg=Math.min(cl*PH_SUP,phWC*120);n.phSup=(n.phSup||0)+(tg-(n.phSup||0))*Math.min(1,0.02*dt);n.phSupF=n.phSup/Math.max(1,cl);}}
   n.oil+=(oilP-oilNeed*run)*dt;inc.oil=0;{const oc=oilCap(n);if(n.oil>oc){inc.oil=(n.oil-oc)/dt*1.5*nom;n.oil=oc;}}
   n.rate.oil=oilP-oilNeed*run;
   n.gp+=(1-n.gp)*Math.min(1,0.004*dt);
@@ -3162,7 +3194,7 @@ function buyForex(A,X,frac){
   if(A.locked)return `Sanctions lock the ${A.cur} out of currency exchange.`;
   if(X.locked)return `The ${X.cur} is frozen by sanctions and cannot be bought.`;
   if(sanctioned(A.id,X.id))return `Sanctions block currency deals between you and ${X.name}.`;
-  const spend=Math.floor(A.money*clamp(frac||0.2,0.01,1));if(spend<20)return 'Not enough money to buy foreign currency.';
+  const spend=Math.floor(A.money*clamp(frac||0.2,1e-9,1));if(spend<20)return 'Not enough money to buy foreign currency.';
   const wc=spend*A.fx,units=wc*0.98/X.fx;
   A.money-=spend;A.fxh[X.id]+=units;X.support+=wc*0.4;
   {const f=spend/Math.max(1,spend+A.money),drop=Math.min(0.2,0.2*f),cA=Math.max(CLAIM0,gdpM(A)*60)+A.printed+A.imported;if(drop>0.0005){A.imported+=cA*drop/(1-drop);A.fx*=1-drop;A.rfx*=1-drop;}}
@@ -3534,7 +3566,9 @@ function aiThink(n,iv){
       if(!Q.locked&&!sanctioned(n.id,Q.id)&&rq>-20&&(Q.fxB||Q.fx)>bf){bf=Q.fxB||Q.fx;buy=Q.id;}
     }
     if(dump>=0){if(!G.wp)dumpForex(n,G.nations[dump]);}
-    else if(buy>=0&&n.money>2000*n.pl&&bf>n.fx*0.9)buyForex(n,G.nations[buy]);
+    else if(buy>=0&&n.money>2000*n.pl&&bf>n.fx*0.9){const Q=G.nations[buy],cQ=Math.max(CLAIM0,gdpM(Q)*60)+Q.printed+Q.imported;
+      /* an AI buys at most a tenth of that currency's money in circulation at a time, however rich it is (phone money) */
+      buyForex(n,Q,Math.min(0.2,cQ*0.1/Math.max(1,n.money*n.fx)));}
   }
   if(n.b.city>0&&R()<0.15){for(const b of G.buildings){if(b.dead||b.type!=='city'||b.owner!==n.id||(b.lvl||1)>=cityMaxLvl(n)||(b.res||0)<(b.lvl||1)*1e6*0.7)continue;const c=cityUpCost(n,b);if(canAfford(n,c)&&n.money>c.money*2)upgradeCity(n,b.tile);break;}}
   /* diplomacy */
@@ -3630,7 +3664,10 @@ function secondly(){
     n.wfxm=1+((n.wfxm||1)-1)*0.995;if(n.sfxm!=null&&n.sfxm<1&&!(n.sCap>0))n.sfxm=1-(1-n.sfxm)*0.997;n.printed*=0.997;n.imported*=0.985;n.pump=(n.pump||0)*0.97;n.support*=0.9975;n.tarSup=(n.tarSup||0)*0.98;n.xSup=(n.xSup||0)*0.985;n.issuedB=(n.issuedB||0)*0.997;{const gc=backingBars(n);if(n.issuedB>gc){/* gold sold from under printed money: the share left unbacked weakens the currency in proportion (all of it unbacked: about half its value), while the gold still held keeps backing the rest */
       const u=(n.issuedB-gc)/n.issuedB,dd=clamp(u*0.5,0,0.5),cX=Math.max(CLAIM0,gdpM(n)*60)+n.printed+n.imported;if(dd>0.0005)n.printed+=cX*dd/(1-dd);n.issuedB=gc;}}
     const claims=Math.max(CLAIM0,gdpM(n)*60)+n.printed+n.imported;
-    const tb=n.reserve*GOLD_WC+n.support+(n.tarSup||0)+(n.pump||0)+(n.xSup||0),back=tb<=claims?tb:claims+Math.sqrt((tb-claims)*claims);n.str=(back+gdpM(n)*60)/claims*(1+(n.irate-0.05)*3);
+    /* foreign buying props a currency up to at most SUP_MAX times the money in circulation (normal play stays under it; it keeps
+       the huge sums phone giants can spend from blowing other currencies up a hundredfold) */
+    if(n.support>claims*SUP_MAX)n.support=claims*SUP_MAX;
+    const tb=n.reserve*GOLD_WC+n.support+(n.tarSup||0)+(n.pump||0)+(n.xSup||0)+(n.phSup||0),back=tb<=claims?tb:claims+Math.sqrt((tb-claims)*claims);n.str=(back+gdpM(n)*60)/claims*(1+(n.irate-0.05)*3);
     /* gold sets the trend: 5,000+ bars lift a currency about 1% a minute; with no gold or oil, or gold and oil worth less than the money
        you hold, it slides step by step (10 -> 8.9 -> 8.1 -> 7.5 a minute apart); otherwise it holds. Spending money does not move it.
        Cash brought home by dumping foreign currency is backed by what was sold, so it is left out of that comparison. */
@@ -3651,7 +3688,7 @@ function secondly(){
         if(n.sGain>0){const st=Math.min(0.002,n.sGain);n.sCap*=1+st;n.sGain-=st;}n.str=Math.min(n.str,n.sCap);}
       n.sLastB=bN;}
     /* the currency's value without a buy-back pump: city taxes support the currency at this rate, so a pump fades instead of feeding itself */
-    {const tb0=n.reserve*GOLD_WC+n.support+(n.tarSup||0)+(n.xSup||0),b0=tb0<=claims?tb0:claims+Math.sqrt((tb0-claims)*claims),s0=(b0+gdpM(n)*60)/claims*(1+(n.irate-0.05)*3)*gmul;n.fxB=(n.fxB||n.fx)+(Math.max(0.05,s0)-(n.fxB||n.fx))*0.1;if(n.sCap>0)n.fxB=Math.min(n.fxB,n.sCap);}
+    {const tb0=n.reserve*GOLD_WC+n.support+(n.tarSup||0)+(n.xSup||0)+(n.phSup||0),b0=tb0<=claims?tb0:claims+Math.sqrt((tb0-claims)*claims),s0=(b0+gdpM(n)*60)/claims*(1+(n.irate-0.05)*3)*gmul;n.fxB=(n.fxB||n.fx)+(Math.max(0.05,s0)-(n.fxB||n.fx))*0.1;if(n.sCap>0)n.fxB=Math.min(n.fxB,n.sCap);}
     const w=gdpM(n)+1;sum+=n.str*w;wsum+=w;
   }
   const avg=wsum?sum/wsum:1;let best=-1,bv=-1,bt=0,mt=0;for(const n of ns)if(n.alive&&n.gdp>mt)mt=n.gdp;
@@ -4252,6 +4289,9 @@ function coTrade(A,cid,q){
 /* run your food company: production 50-150%, hire or lay off staff 500 at a time, pay out 10-50% of profit as dividends */
 function foodCoAct(A,cid,what,v){
   const c=(G.cos||[])[cid];if(!c||c.k!==-2||c.o!==A.id||!A.alive)return null;
+  if(/^f\d$/.test(what)){const i=+what[1],m=PHONES[i];if(!m)return null;const p=clamp(Math.round(+v)||m.px,1,PH_MAX);c.php=c.php||PHONES.map((q,j)=>phPx(c,j));if(p===c.php[i])return null;c.php[i]=p;
+    mv(A,'fcph'+i,`set the price of the ${m.nm} at ${c.nm} to ${fmt(p)} ${A.cur}`,'mv');const lim=m.px*PH_REACT;
+    return {msg:`The ${m.nm} now sells for ${fmt(p)} ${A.cur}${p===m.px?' (normal)':''}.${p>lim?` Above ${fmt(lim)} (twice its normal price) fewer people buy it, your citizens are unhappy, and up to half its buyers walk away.`:` Buyers keep buying it up to ${fmt(lim)} (twice its normal price).`}`,kind:p>lim?'warn':'good'};}
   if(what==='pphone'||what==='pappl'){const k=what.slice(1),D=PRODS[k],p=clamp(Math.round(+v)||D.px0,100,PRICE_MAX);c.pp=c.pp||{};if(p===(c.pp[k]||D.px0))return null;c.pp[k]=p;
     mv(A,'fcpp'+k,`set ${D.name.toLowerCase()} prices at ${c.nm} to ${fmt(p)} ${A.cur}`,'mv');
     return {msg:`${c.nm} now sells ${D.name.toLowerCase()} for ${fmt(p)} ${A.cur}${p===D.px0?' (normal)':''}.${p>=PROD_REACT?' At 48,000 or more fewer people buy, your citizens are unhappy, and up to half your customers walk away over about two years.':' Customers keep buying everything below 48,000.'}`,kind:p>=PROD_REACT?'warn':'good'};}
@@ -7846,7 +7886,7 @@ function updateAsm(){
 }
 function bindAsm(){
   ['Rally','Ads','Door','Debate','Promise'].forEach(k=>{$('cp'+k).onclick=()=>issue('cp',k.toLowerCase());});
-  $('coList').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.co-mi input')){const r=e.target.closest('.co-mi'),v=+e.target.value;if(v>0){issue('fc',+e.target.closest('.co').dataset.id,'m'+r.dataset.mi,Math.max(1,Math.min(MENU_MAX,v)));e.target.blur();}return;}
+  $('coList').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.co-mi input')){const r=e.target.closest('.co-mi'),v=+e.target.value;if(v>0){if(r.dataset.pi!=null)issue('fc',+e.target.closest('.co').dataset.id,'f'+r.dataset.pi,Math.max(1,Math.min(PH_MAX,v)));else issue('fc',+e.target.closest('.co').dataset.id,'m'+r.dataset.mi,Math.max(1,Math.min(MENU_MAX,v)));e.target.blur();}return;}
     if(e.key==='Enter'&&e.target.matches('.co-ppi input')){const b=e.target.parentElement.querySelector('[data-fcpm]'),v=+e.target.value;if(b&&v>0){issue('fc',+e.target.closest('.co').dataset.id,'p'+b.dataset.fcpm,Math.max(100,Math.min(PRICE_MAX,v)));e.target.value='';e.target.blur();}return;}
     if(e.key==='Enter'&&e.target.matches('.co-mp input')){const co=e.target.closest('.co'),v=+e.target.value;if(v>0){issue('fc',+co.dataset.id,'price',Math.max(100,Math.min(PRICE_MAX,v)));e.target.value='';e.target.blur();}return;}
     if(e.key==='Enter'&&e.target.matches('.co-name input')){const co=e.target.closest('.co');issue('fcn',+co.dataset.id,e.target.value);e.target.blur();}});
@@ -7857,6 +7897,7 @@ function bindAsm(){
     const fq=e.target.closest('button[data-fcqv]');if(fq){fcHire=+fq.dataset.fcqv;fq.closest('[data-fcq]').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===fq)));if(me())updateRealm();return;}
     const pv=e.target.closest('button[data-fcpv]');if(pv){issue('fc',+pv.closest('.co').dataset.id,'p'+pv.closest('[data-fcpp]').dataset.fcpp,+pv.dataset.fcpv);return;}
     const pm=e.target.closest('button[data-fcpm]');if(pm){const co=pm.closest('.co'),inp=pm.parentElement.querySelector('input'),v=+inp.value;if(v>0){issue('fc',+co.dataset.id,'p'+pm.dataset.fcpm,Math.max(100,Math.min(PRICE_MAX,v)));inp.value='';inp.blur();}return;}
+    const phb=e.target.closest('button[data-fcph]');if(phb){const co=phb.closest('.co'),inp=phb.parentElement.querySelector('input'),v=+inp.value;if(v>0){issue('fc',+co.dataset.id,'f'+phb.dataset.fcph,Math.max(1,Math.min(PH_MAX,v)));inp.blur();}return;}
     const mi=e.target.closest('button[data-fcmi]');if(mi){const co=mi.closest('.co'),inp=mi.parentElement.querySelector('input'),v=+inp.value;if(v>0){issue('fc',+co.dataset.id,'m'+mi.dataset.fcmi,Math.max(1,Math.min(MENU_MAX,v)));inp.blur();}return;}
     const fm2=e.target.closest('button[data-fcm]');if(fm2){const co=fm2.closest('.co'),inp=co.querySelector('.co-mp input'),v=+inp.value;if(v>0){issue('fc',+co.dataset.id,'price',Math.max(100,Math.min(PRICE_MAX,v)));inp.value='';inp.blur();}return;}
     const fn=e.target.closest('button[data-fcn]');if(fn){const co=fn.closest('.co');issue('fcn',+co.dataset.id,co.querySelector('.co-name input').value);co.querySelector('.co-name input').blur();return;}const b=e.target.closest('button[data-co]');if(b)issue('co',+b.dataset.co,+b.dataset.ok);};
@@ -8488,7 +8529,7 @@ function updateRealm(){
    const val=c=>c.usd>0?`≈ $${c.usd>=1000?(c.usd/1000).toFixed(2)+'T':c.usd+'B'}`:c.usd===0?'State-owned':c.usd===-2?'Founded by you':'Local firm';
    const typing=document.activeElement&&box.contains(document.activeElement)&&document.activeElement.matches('.co-name input,.co-mp input,.co-ppi input,.co-mi input');
    if(box.dataset.k!==key&&!typing){box.dataset.k=key;
-     box.innerHTML=list.length?list.map(c=>`<div class="co" data-id="${c.id}"><div class="co-h"><b class="co-n">${esc(c.nm)}</b><span class="co-v">${val(c)}</span><button type="button" class="btn ghost sm co-chart" data-cochart="${c.id}" title="Candlestick chart of its stock">Chart</button></div><div class="co-s">${esc(c.sec)} · CEO ${esc(c.ceo)}</div><div class="co-has">Owns ${esc(c.has)}</div><div class="co-m"><span>Mood</span><div class="meter"><div></div></div><span class="co-mv"></span></div><div class="co-i"></div><div class="co-px"></div>${/Bank/.test(c.sec)?`<div class="cp-acts co-bank"><button type="button" class="btn ghost" data-bk="loan"><span class="bk-l">Borrow</span><span class="bk-s"></span></button><button type="button" class="btn ghost" data-bk="credit"><span class="bk-l">Bank credit</span><span class="bk-s"></span></button></div>`:''}${c.off?`<div class="co-off"><p class="co-ot"></p><div class="co-acts"><button type="button" class="btn" data-co="${c.id}" data-ok="1">Accept</button><button type="button" class="btn ghost" data-co="${c.id}" data-ok="0">Decline</button></div></div>`:''}${c.thr>0?'<div class="co-thr"></div>':''}${c.k===-2?`<div class="co-ctl"><div class="co-name"><input type="text" maxlength="32" value="${esc(c.nm)}" aria-label="Company name" spellcheck="false"><button type="button" class="btn ghost sm" data-fcn="1">Rename</button></div><p class="co-val"></p><div class="co-menu"><b class="co-plh">Menu <small class="co-mt"></small></b>${MENU.map((m,i)=>`<div class="co-mi" data-mi="${i}"><span class="co-mn">${m.nm}<small>normal ${m.px}</small></span><input type="number" min="1" step="1" inputmode="numeric" aria-label="Price of ${m.nm}, any price from 1"><button type="button" class="btn ghost sm" data-fcmi="${i}">Set</button></div>`).join('')}</div><p class="co-dem"></p>${Object.keys(PRODS).map(k=>`<div class="co-pl" data-pl="${k}"><b class="co-plh">${PRODS[k].name}</b><div class="fxamt"><span>Price</span><div class="seg mini co-prod" data-fcpp="${k}">${[[PRODS[k].px0,'Normal'],[1000,'1K'],[5000,'5K'],[10000,'10K'],[20000,'20K'],[40000,'40K'],[50000,'50K']].map(([v,l])=>`<button type="button" data-fcpv="${v}" aria-pressed="false">${l}</button>`).join('')}</div></div><div class="co-name co-ppi"><input type="number" min="100" max="50000" step="100" inputmode="numeric" aria-label="${PRODS[k].name} price from 100 to 50,000" placeholder="Any price, 100 to 50,000"><button type="button" class="btn ghost sm" data-fcpm="${k}">Set price</button></div><p class="co-pd"></p></div>`).join('')}<div class="fxamt"><span>Production</span><div class="seg mini co-prod" data-fcw="prod">${[50,100,150,200,300,400,500].map(v=>`<button type="button" data-fcv="${v}" aria-pressed="false">${v}%</button>`).join('')}</div></div><div class="fxamt"><span>Dividends</span><div class="seg mini" data-fcw="pay">${[10,20,30,40,50].map(v=>`<button type="button" data-fcv="${v}" aria-pressed="false">${v}%</button>`).join('')}</div></div><div class="fxamt"><span>Hire</span><div class="seg mini" data-fcq>${[[500,'500'],[5000,'5K'],[25000,'25K'],[100000,'100K']].map(([v,l])=>`<button type="button" data-fcqv="${v}" aria-pressed="${v===fcHire}">${l}</button>`).join('')}</div></div><div class="co-staff"><span class="co-st"></span><button type="button" class="btn sm" data-fch="1">Hire</button><button type="button" class="btn ghost sm" data-fch="-1">Lay off</button></div><p class="co-fi"></p></div>`:''}</div>`).join(''):'<p class="hint">Your companies arrive when the war for the map begins.</p>';}
+     box.innerHTML=list.length?list.map(c=>`<div class="co" data-id="${c.id}"><div class="co-h"><b class="co-n">${esc(c.nm)}</b><span class="co-v">${val(c)}</span><button type="button" class="btn ghost sm co-chart" data-cochart="${c.id}" title="Candlestick chart of its stock">Chart</button></div><div class="co-s">${esc(c.sec)} · CEO ${esc(c.ceo)}</div><div class="co-has">Owns ${esc(c.has)}</div><div class="co-m"><span>Mood</span><div class="meter"><div></div></div><span class="co-mv"></span></div><div class="co-i"></div><div class="co-px"></div>${/Bank/.test(c.sec)?`<div class="cp-acts co-bank"><button type="button" class="btn ghost" data-bk="loan"><span class="bk-l">Borrow</span><span class="bk-s"></span></button><button type="button" class="btn ghost" data-bk="credit"><span class="bk-l">Bank credit</span><span class="bk-s"></span></button></div>`:''}${c.off?`<div class="co-off"><p class="co-ot"></p><div class="co-acts"><button type="button" class="btn" data-co="${c.id}" data-ok="1">Accept</button><button type="button" class="btn ghost" data-co="${c.id}" data-ok="0">Decline</button></div></div>`:''}${c.thr>0?'<div class="co-thr"></div>':''}${c.k===-2?`<div class="co-ctl"><div class="co-name"><input type="text" maxlength="32" value="${esc(c.nm)}" aria-label="Company name" spellcheck="false"><button type="button" class="btn ghost sm" data-fcn="1">Rename</button></div><p class="co-val"></p><div class="co-menu"><b class="co-plh">Menu <small class="co-mt"></small></b>${MENU.map((m,i)=>`<div class="co-mi" data-mi="${i}"><span class="co-mn">${m.nm}<small>normal ${m.px}</small></span><input type="number" min="1" step="1" inputmode="numeric" aria-label="Price of ${m.nm}, any price from 1"><button type="button" class="btn ghost sm" data-fcmi="${i}">Set</button></div>`).join('')}</div><p class="co-dem"></p>${Object.keys(PRODS).map(k=>k==='phone'?`<div class="co-pl" data-pl="phone"><b class="co-plh">Phones <small class="co-pht"></small></b><div class="co-menu co-phl">${PHONES.map((m,i)=>`<div class="co-mi" data-pi="${i}"><span class="co-mn">${m.nm}<small>normal ${fmt(m.px)}</small></span><input type="number" min="1" step="100" inputmode="numeric" aria-label="Price of the ${m.nm}"><button type="button" class="btn ghost sm" data-fcph="${i}">Set</button></div>`).join('')}</div><p class="co-pd"></p></div>`:`<div class="co-pl" data-pl="${k}"><b class="co-plh">${PRODS[k].name}</b><div class="fxamt"><span>Price</span><div class="seg mini co-prod" data-fcpp="${k}">${[[PRODS[k].px0,'Normal'],[1000,'1K'],[5000,'5K'],[10000,'10K'],[20000,'20K'],[40000,'40K'],[50000,'50K']].map(([v,l])=>`<button type="button" data-fcpv="${v}" aria-pressed="false">${l}</button>`).join('')}</div></div><div class="co-name co-ppi"><input type="number" min="100" max="50000" step="100" inputmode="numeric" aria-label="${PRODS[k].name} price from 100 to 50,000" placeholder="Any price, 100 to 50,000"><button type="button" class="btn ghost sm" data-fcpm="${k}">Set price</button></div><p class="co-pd"></p></div>`).join('')}<div class="fxamt"><span>Production</span><div class="seg mini co-prod" data-fcw="prod">${[50,100,150,200,300,400,500].map(v=>`<button type="button" data-fcv="${v}" aria-pressed="false">${v}%</button>`).join('')}</div></div><div class="fxamt"><span>Dividends</span><div class="seg mini" data-fcw="pay">${[10,20,30,40,50].map(v=>`<button type="button" data-fcv="${v}" aria-pressed="false">${v}%</button>`).join('')}</div></div><div class="fxamt"><span>Hire</span><div class="seg mini" data-fcq>${[[500,'500'],[5000,'5K'],[25000,'25K'],[100000,'100K']].map(([v,l])=>`<button type="button" data-fcqv="${v}" aria-pressed="${v===fcHire}">${l}</button>`).join('')}</div></div><div class="co-staff"><span class="co-st"></span><button type="button" class="btn sm" data-fch="1">Hire</button><button type="button" class="btn ghost sm" data-fch="-1">Lay off</button></div><p class="co-fi"></p></div>`:''}</div>`).join(''):'<p class="hint">Your companies arrive when the war for the map begins.</p>';}
    for(const c of list){const el=box.querySelector(`.co[data-id="${c.id}"]`);if(!el)continue;const m=Math.round(c.mood),mood=m>=62?'Happy':m<=30?'Angry':'Neutral';
      el.className='co'+(m<=30?' sad':m<62?' meh':'');el.querySelector('.meter>div').style.width=m+'%';el.querySelector('.co-mv').textContent=`${mood} ${m}`;
      el.querySelector('.co-i').textContent=`Investment ${Math.round(c.inv*100)}% · adds ${(CO_GDP*c.w*c.inv*100).toFixed(1)}% to GDP and income${c.owe>0?` · loan due in ${mmss(c.oweT)}`:''}`;
@@ -8502,8 +8543,15 @@ function updateRealm(){
        el.querySelectorAll('[data-fcw="prod"] button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.fcv===pr)));
        {const mp=Math.round(P.dMm>0?8*P.dMm:8),dem=P.dDem==null?1:P.dDem,fat=c.fat||0,hpm=P.hParts&&P.hParts.mealpx||0;
         const mt=menuTot(c),mte=el.querySelector('.co-mt');if(mte){mte.textContent=`· total ${fmt(mt)} of 48,000`;mte.className='co-mt'+(mt>=MENU_REACT?' bad':'');}
-        el.querySelectorAll('.co-mi').forEach(r=>{const i=+r.dataset.mi,px=menuPx(c,i),inp=r.querySelector('input');if(document.activeElement!==inp)inp.value=String(px);r.classList.toggle('hi',mt>=MENU_REACT);r.classList.toggle('up',px>MENU[i].px&&mt<MENU_REACT);});
+        el.querySelectorAll('.co-mi[data-mi]').forEach(r=>{const i=+r.dataset.mi,px=menuPx(c,i),inp=r.querySelector('input');if(document.activeElement!==inp)inp.value=String(px);r.classList.toggle('hi',mt>=MENU_REACT);r.classList.toggle('up',px>MENU[i].px&&mt<MENU_REACT);});
         for(const k in PRODS){const D=PRODS[k],pl=el.querySelector(`.co-pl[data-pl="${k}"]`);if(!pl)continue;const cnt=P.b[D.b]||0,px=c.pp&&c.pp[k]>0?c.pp[k]:D.px0,pd=P.pDem&&P.pDem[k]!=null?P.pDem[k]:1,pf=c.pf&&c.pf[k]||0;
+          if(k==='phone'){const mx=phMix(c),ca=(P.fabK&&P.fabK.phone)||0,want=popOf(P)/PH_LIFE,t=pl.querySelector('.co-pd'),sp=Math.round((P.phSupF||0)*100);
+            pl.querySelector('.co-pht').textContent=`· average ${fmt(mx.avg)} ${P.cur}`;
+            pl.querySelectorAll('.co-mi[data-pi]').forEach(r=>{const i=+r.dataset.pi,p=phPx(c,i),inp=r.querySelector('input');if(document.activeElement!==inp)inp.value=String(p);r.classList.toggle('hi',p>PHONES[i].px*PH_REACT);r.classList.toggle('up',p>PHONES[i].px&&p<=PHONES[i].px*PH_REACT);});
+            t.className='co-pd'+(pf>0.25||mx.dem<0.9?' bad':mx.dem<0.999?' warn':'');
+            t.textContent=cnt||ca?`${cnt} phone factor${cnt===1?'y':'ies'}${ca?` + ${ca} abroad`:''} make up to ${fmt(P.phCapN||0)} phones a second. Your ${fmt(popOf(P))} people each own a phone and replace it every 3 years: ${fmt(want)} a second. You sell ${fmt(P.phSold||0)} a second, earning ${fmt(P.phRev||0)} ${P.cur} a second${sp>=1?`, and phone sales back the ${P.cur} (+${sp}%)`:''}.${pf>0.005?` ${Math.round(pf*100)}% of buyers walked away over high prices (at most half).`:''} Buyers of a model react once it costs over twice its normal price; abroad your phones sell for the same numbers in the host's money.`
+              :`Build a Phone Factory (Modern era) to sell phones: each makes up to ${fmt(PH_FAB)} a second, and your ${fmt(popOf(P))} people want ${fmt(want)} a second. You can set the prices now.`;
+            continue;}
           pl.querySelectorAll('[data-fcpv]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.fcpv===px)));
           const t=pl.querySelector('.co-pd');t.className='co-pd'+(pf>0.25||px>=PROD_REACT?' bad':px>D.px0?' warn':'');
           const ca=(P.fabK&&P.fabK[k])||0;
