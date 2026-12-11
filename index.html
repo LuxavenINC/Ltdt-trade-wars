@@ -1088,6 +1088,37 @@ em.hos{font-style:normal;font-weight:600}em.hos.h0{color:var(--good)}em.hos.h1{c
 .ta-btn{min-height:32px}
 .ta-menu button,.ta-cols label{min-height:34px}
 @media (max-width:760px){.ta-btn{min-height:36px}.ta-menu button{min-height:38px}}
+/* a compact panel: smaller cards with smaller titles, icons and text, tighter rows, so more fits and it reads at a glance */
+.pane{gap:14px}
+.rlm{gap:10px}
+.rlm .rcard{gap:6px;padding:8px 10px 9px;border-radius:6px}
+.rlm .rhead{gap:8px;align-items:flex-start}
+.rlm .ric{width:24px;height:24px;margin-top:1px}
+.rlm svg.sic,.rlm .ric svg,.rlm .pc svg{width:15px;height:15px}
+.rlm .rhead h4{font-size:12.5px;letter-spacing:.06em}
+.rlm .rhead h4 b{font-size:12px}
+.rlm .explain{margin-top:1px;font-size:12px;line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;cursor:pointer}
+.rlm .explain.open{display:block;-webkit-line-clamp:unset;line-clamp:none}
+.rlm .explain:hover{color:var(--paper)}
+.kv{gap:2px 10px;font-size:12.5px}
+.kv dd{font-size:12px}
+.kv.big,.kv.big dd{font-size:13.5px}
+.parts{gap:1px 10px;font-size:12.5px}
+.rlm .stiles{gap:6px}
+.rlm .stile{padding:6px 8px}
+.rlm .stile .sl{font-size:10px}
+.rlm .stile .sv{font-size:17px}
+.rlm .stile .ss{font-size:11.5px}
+.rlm .ppl{gap:4px}
+.rlm .pc{padding:5px 3px}
+.rlm .pc b{font-size:13px}
+.rlm .pc span{font-size:10.5px}
+.rlm .nextstep{padding:6px 9px;font-size:12.5px}
+.rlm .kv dt .q{font-size:10.5px}
+.hint{font-size:12px}
+@media (min-width:761px) and (min-height:521px){
+  #ledger .pane{grid-template-columns:repeat(auto-fill,minmax(270px,1fr));column-gap:14px;row-gap:10px}
+}
 </style>
 
 <div id="app">
@@ -7944,6 +7975,7 @@ function bindAsm(){
   $('ntList').addEventListener('change',e=>{if(e.target.id==='ntShSel'){const P=me();if(P)updateNationTrade(P);}});
   $('ntFr').onclick=()=>{if(ntPartner>=0)issue('frq',ntPartner);};
   $('ntFb').onclick=()=>{if(ntPartner>=0)issue('fbq',ntPartner);};
+  document.querySelectorAll('.rlm .explain').forEach(e=>{e.title='Tap to read more';e.tabIndex=0;const t=()=>{e.classList.toggle('open');e.title=e.classList.contains('open')?'Tap to fold':'Tap to read more';};e.addEventListener('click',t);e.addEventListener('keydown',k=>{if(k.key==='Enter'||k.key===' '){k.preventDefault();t();}});});
   $('ntOffers').onclick=e=>{const b=e.target.closest('button[data-ans]');if(!b)return;issue('nta',+b.closest('.ntoff').dataset.id,+b.dataset.ans);};
   document.querySelectorAll('#ntQty button').forEach(b=>b.onclick=()=>{ntQty=+b.dataset.q;document.querySelectorAll('#ntQty button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const P=me();if(P)updateNationTrade(P);});
   document.querySelectorAll('#ntPay button').forEach(b=>b.onclick=()=>{ntPay=b.dataset.p;document.querySelectorAll('#ntPay button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const P=me();if(P)updateNationTrade(P);});
@@ -8527,7 +8559,7 @@ function updateRealm(){
   $('happyVal').textContent=`${Math.round(P.happiness)} → ${Math.round(P.hTarget)}`;$('happyFill').style.width=clamp(P.happiness,0,100)+'%';
   const L={base:'Baseline',tax:'Income tax',rations:'Rations',markets:'Trade centers',inflation:'Prices (inflation)',reserve:'Reserve printing (no gold cover)',council:'Council decrees',famine:'Famine',foodpx:'Food prices (shortage)',dining:'Restaurants',mealpx:'Meal prices',prodpx:'Product prices',winter:'Winter',betrayal:'Betrayal',politics:'Election result',poverty:'Poverty (food prices)',cars:'Electric cars',gov:'Seat of government'};
   $('happyParts').innerHTML=Object.entries(P.hParts).filter(([k,v])=>k==='base'||Math.abs(v)>=0.5).map(([k,v])=>`<li><span>${L[k]||k}</span><span class="pv ${v<0?'neg':k==='base'?'':'pos'}">${k==='base'?'':v>0?'+':'−'}${Math.round(Math.abs(v))}</span></li>`).join('');
-  $('happyHint').textContent=P.happiness<25?'Your people are very angry. Parts of your land break away until happiness is back above 25.':P.happiness<40?'People are getting unhappy. Below 25, parts of your land break away.':'Happy people grow faster and work harder.';
+  $('happyHint').textContent=P.happiness<25?'Your people are very angry. Parts of your land break away until happiness is back above 25.':P.happiness<40?'People are getting unhappy. Below 25, parts of your land break away.':'';$('happyHint').hidden=P.happiness>=40;
   $('stFood').textContent=`${fmt(P.food)} / ${fmt(P.foodCap)}`;
   for(const [id,v] of [['rtFood',P.rate.food],['rtWood',P.rate.wood],['rtStone',P.rate.stone],['rtOil',P.rate.oil||0],['rtMoney',P.rate.money],['rtRes',P.rate.reserve]]){const el=$(id);el.textContent=fmtRate(v);el.className='n '+(v<-0.05?'neg':'pos');}
   $('stWood').textContent=fmt(P.wood);$('stStone').textContent=fmt(P.stone);$('stOil').textContent=fmt(P.oil||0);$('stMoney').textContent=fmt(P.money)+' '+P.cur;$('stRes').textContent=fmt(P.reserve);
