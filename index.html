@@ -1159,6 +1159,22 @@ em.hos{font-style:normal;font-weight:600}em.hos.h0{color:var(--good)}em.hos.h1{c
 .co-ceo-ed[hidden]{display:none}
 .co-ceo-ed input{flex:1;min-width:120px;font:500 13px var(--f-ui);padding:5px 8px;min-height:32px;background:var(--panel-2);color:var(--paper);border:1px solid var(--rule-hi);border-radius:4px}
 .co-ceo-ed input:focus{border-color:var(--gold);outline:none}
+/* the Richest panel: on the map it sits right of the currency chart (below it when there is no room); with the Markets screen open it moves in beside it */
+#rich{position:absolute;top:12px;left:max(16px,env(safe-area-inset-left,0px));width:min(300px,calc(100% - 32px));z-index:3;padding:10px 12px;display:flex;flex-direction:column;gap:6px;max-height:calc(100% - 24px);overflow-y:auto}
+body.home #rich{display:none}
+#richCv{width:100%;height:110px;display:block}
+#rich.min{width:auto;padding:6px 8px}
+#rich.min #richCv,#rich.min .econ-leg,#rich.min .seg,#rich.min .econ-note{display:none}
+#rich .econ-leg .nm small{color:var(--muted);font-size:10.5px;margin-left:5px}
+#rich .econ-leg .nm .cap{font:600 9px var(--f-ui);letter-spacing:.06em;color:var(--gold);border:1px solid var(--gold);border-radius:3px;padding:0 3px;margin-left:5px}
+.mk-sheet.has-rich{flex-wrap:wrap;gap:12px;align-content:flex-start}
+@media (min-width:900px){.mk-sheet.has-rich{flex-wrap:nowrap}.mk-sheet.has-rich .mk-in{width:min(760px,calc(100% - 342px))}}
+.mk-sheet #rich{position:static;width:min(330px,100%);max-height:none;overflow:visible;flex:none;align-self:flex-start;padding:12px 14px}
+.mk-sheet #rich .econ-min{display:none}
+.mk-sheet #richCv{height:200px}
+.mk-docked #rich{width:auto;margin:0;padding:8px 10px;box-shadow:none}
+.mk-docked #richCv{height:120px}
+@media (max-width:760px){#richCv{height:80px}}
 .rich .cap{font:600 9.5px var(--f-ui);letter-spacing:.08em;color:var(--gold);border:1px solid var(--gold);border-radius:3px;padding:0 4px;margin-left:5px;vertical-align:1px}
 </style>
 
@@ -1227,6 +1243,14 @@ em.hos{font-style:normal;font-weight:600}em.hos.h0{color:var(--good)}em.hos.h1{c
         </div>
         <canvas id="candleCv" aria-label="Candlestick chart of your currency's exchange rate"></canvas>
       </div>
+    </div>
+    <div id="rich" class="hudbox">
+      <div class="econ-head"><span class="econ-t"><i></i>Richest</span>
+        <div class="seg mini" role="group" aria-label="Which list"><button type="button" data-rv="trd" aria-pressed="true">Traders</button><button type="button" data-rv="ceo" aria-pressed="false">CEOs</button></div>
+        <button type="button" class="econ-min" id="richMin" aria-label="Minimise the richest people chart">–</button></div>
+      <canvas id="richCv" aria-label="Line chart of the fortunes of the richest traders or CEOs, in US dollars"></canvas>
+      <ol class="econ-leg" id="richLeg"></ol>
+      <p class="econ-note" id="richNote"></p>
     </div>
     <button type="button" id="zNorth" class="zb compass" aria-label="Turn the view to face north" title="Tap to face north" hidden><svg viewBox="0 0 20 20" id="zNorthSvg"><path d="M10 2.2l3.1 7.8H6.9z" fill="#ff6b5e" stroke="none"/><path d="M10 17.8l-3.1-7.8h6.2z" fill="currentColor" stroke="none" opacity=".7"/></svg></button>
     <div id="modeChip" class="hudbox" hidden><span id="modeText"></span><button type="button" class="btn ghost sm" id="modeCancel">Cancel</button></div>
@@ -5963,7 +5987,7 @@ function hudSafe(){
     const a=[r.left-cr.left,r.top-cr.top,r.right-cr.left,r.bottom-cr.top];return a[2]<0||a[3]<0||a[0]>cw||a[1]>ch?null:a;};
   for(const id of ['armyBar','warBar','walkPad','modeChip','asmChip','spawnBanner']){const a=rect($(id));if(a){R.push(a);if(a[1]>ch*0.4)y1=Math.min(y1,a[1]);}}
   document.querySelectorAll('#dock .zb').forEach(el=>{const a=rect(el);if(a){R.push(a);if(a[0]>cw*0.6)x1=Math.min(x1,a[0]);}});
-  for(const el of [$('econ'),document.querySelector('.compass'),document.querySelector('#dock .zoom.open .ztray'),...document.querySelectorAll('#toasts .toast')]){const a=rect(el);if(a)R.push(a);}
+  for(const el of [$('econ'),$('rich'),document.querySelector('.compass'),document.querySelector('#dock .zoom.open .ztray'),...document.querySelectorAll('#toasts .toast')]){const a=rect(el);if(a)R.push(a);}
   const m=28;let box=[m,m,x1-m,y1-m];if(box[2]-box[0]<120||box[3]-box[1]<100)box=[m,m,cw-m,ch-m];
   HUDS={t:now,cw,ch,R,box};return HUDS;
 }
@@ -7714,6 +7738,73 @@ function updateEconLegend(){
   }).join('');
 }
 
+/* ---------- Richest panel: the richest traders or CEOs, a line chart of their fortunes (US dollars) and the list ---------- */
+let RH=null,richView=(()=>{try{return localStorage.getItem('ltdt-rich-v')==='ceo'?'ceo':'trd';}catch(e){return 'trd';}})(),richPrevMin=false;
+const RICH_COL=['#5ee3f2','#e2b44f','#ff6b5e','#8be37a','#b48cff','#f78fd0'];
+/* one sample every 2 seconds, like the market chart: every trader's and every CEO's fortune */
+function richSample(){
+  if(!G||G.demo||G.phase!=='play')return;
+  if(!RH||RH.g!==G)RH={g:G,t:[],tr:[],ceo:{},lt:-1e9};
+  if(G.time-RH.lt<2)return;RH.lt=G.time;const u=usdFx(),L=RH.t.length;RH.t.push(G.time);
+  (G.trd||[]).forEach((t,i)=>{let a=RH.tr[i];if(!a)a=RH.tr[i]=new Array(L).fill(NaN);a.push((t.w||trWorth(t))/u);});
+  for(const c of G.cos||[]){let a=RH.ceo[c.id];if(!a)a=RH.ceo[c.id]=new Array(L).fill(NaN);const H=G.nations[c.o];a.push(H&&H.alive?coVal(c)*coCs(c)/u:NaN);}
+  if(RH.t.length>150){RH.t.shift();for(const a of RH.tr)if(a)a.shift();for(const k in RH.ceo)RH.ceo[k].shift();}
+}
+/* the people on the chart and list: the six richest of the chosen group, with their history */
+function richRows(){
+  const u=usdFx(),rows=[];
+  if(richView==='trd'){for(const t of G.trd||[])rows.push({nm:t.nm,sub:TR_STY[t.sty],cap:!!t.capd,w:(t.w||0)/u,sr:RH&&RH.tr[t.i],me:false});}
+  else for(const c of G.cos||[]){const H=G.nations[c.o];if(!H||!H.alive)continue;rows.push({nm:c.ceo,sub:`${c.nm} · owns ${coPct(coCs(c))}`,cap:false,w:coVal(c)*coCs(c)/u,sr:RH&&RH.ceo[c.id],me:c.ceoP===ME&&c.o===ME});}
+  rows.sort((a,b)=>b.w-a.w);return rows.slice(0,6);
+}
+function drawRich(){
+  const box=$('rich');if(!G||G.demo||!box||box.classList.contains('min'))return;
+  const c=$('richCv'),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
+  if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);}
+  const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);
+  x.strokeStyle='rgba(94,227,242,.1)';x.lineWidth=1;for(let k=1;k<4;k++){const y=Math.round(h*k/4)+0.5;x.beginPath();x.moveTo(0,y);x.lineTo(w,y);x.stroke();}
+  const L=RH&&RH.g===G?RH.t.length:0;
+  if(G.phase!=='play'||L<2){x.fillStyle=TK.muted;x.font=`500 11px ${FN}`;x.textAlign='center';x.textBaseline='middle';x.fillText(G.phase==='play'?'Collecting data…':'Traders start when the war begins',w/2,h/2);return;}
+  const rows=richRows();let lo=Infinity,hi=-Infinity;
+  for(const r of rows){if(r.sr)for(const v of r.sr)if(v>0){if(v<lo)lo=v;if(v>hi)hi=v;}if(r.w>0){lo=Math.min(lo,r.w);hi=Math.max(hi,r.w);}}
+  if(!isFinite(lo))return;const logy=hi/lo>8;const q=v=>logy?Math.log10(v):v;let a=q(lo),b=q(hi);if(b-a<1e-9){b+=logy?0.1:Math.max(1,hi*0.05);a-=logy?0.1:Math.max(1,hi*0.05);}
+  const pad=(b-a)*0.08;a-=pad;b+=pad;const pw=w-40,X=i=>i/(L-1)*pw,Y=v=>h-4-(q(v)-a)/(b-a)*(h-8);
+  /* the 500 million dollar limit for traders */
+  if(richView==='trd'&&TR_CAP>=lo*0.5&&TR_CAP<=hi*1.6){const y=Math.round(Y(TR_CAP))+0.5;if(y>2&&y<h-2){x.strokeStyle='rgba(226,180,79,.6)';x.setLineDash([4,3]);x.beginPath();x.moveTo(0,y);x.lineTo(pw,y);x.stroke();x.setLineDash([]);x.fillStyle=TK.gold;x.font=`600 9px ${FN}`;x.textAlign='left';x.textBaseline='bottom';x.fillText('$500M limit',2,y-1);}}
+  rows.forEach((r,k)=>{if(!r.sr)return;x.beginPath();let pen=false;for(let i=0;i<L;i++){const v=i===L-1?r.w:r.sr[i];if(!(v>0)){pen=false;continue;}const px=X(i),py=Y(v);if(!pen){x.moveTo(px,py);pen=true;}else x.lineTo(px,py);}
+    x.strokeStyle=RICH_COL[k%RICH_COL.length];x.globalAlpha=k===0||r.me?1:0.75;x.lineWidth=k===0||r.me?2:1.3;x.stroke();x.globalAlpha=1;
+    if(r.w>0){x.fillStyle=RICH_COL[k%RICH_COL.length];x.beginPath();x.arc(X(L-1),Y(r.w),2.6,0,Math.PI*2);x.fill();}});
+  x.fillStyle=TK.muted;x.font=`500 9.5px ${FN}`;x.textAlign='right';const qa=y=>a+(h-4-y)/(h-8)*(b-a),lab=y=>'$'+fmt2(logy?Math.pow(10,qa(y)):qa(y));
+  x.textBaseline='top';x.fillText(lab(1),w,1);x.textBaseline='bottom';x.fillText(lab(h-1),w,h-1);x.textBaseline='middle';for(let k=1;k<4;k++){const y=Math.round(h*k/4);x.fillText(lab(y),w,y);}
+}
+function updateRichLeg(){
+  const box=$('rich');if(!G||G.demo||!box||box.classList.contains('min'))return;
+  const rows=richRows(),L=RH&&RH.g===G?RH.t.length:0,back=Math.max(0,L-31);
+  const h=rows.length?rows.map((r,k)=>{const old=r.sr&&r.sr[back];let d='<span class="d"></span>';if(old>0&&L>3){const chg=(r.w-old)/old*100;d=`<span class="d ${chg<0?'neg':'pos'}">${chg>=0?'+':'−'}${Math.abs(chg).toFixed(1)}%</span>`;}
+    return `<li><span class="rk">${k+1}</span><span class="sw" style="background:${RICH_COL[k%RICH_COL.length]}"></span><span class="nm${r.me?' me':''}" title="${esc(r.nm)} · ${esc(r.sub)}">${esc(r.nm)}${r.me?' (you)':''}${r.cap?'<span class="cap">500M</span>':''}<small>${esc(r.sub)}</small></span><span class="v">$${fmt2(r.w)}</span>${d}</li>`;}).join(''):'<li><span></span><span></span><span class="nm">Nobody yet</span><span></span><span></span></li>';
+  const leg=$('richLeg');if(leg.dataset.k!==h){leg.dataset.k=h;leg.innerHTML=h;}
+  const n=$('richNote'),t=richView==='trd'?'Fortunes in US dollars, last 5 minutes. A trader can never own more than $500 million (the gold line). The change is over the last minute.':"Fortunes in US dollars: each CEO's stake in their company, last 5 minutes. The change is over the last minute. Rename a CEO, or make yourself CEO, in the Realm tab.";
+  if(n.textContent!==t)n.textContent=t;
+}
+/* on the map: to the right of the currency chart, or under it when the map is too narrow */
+function placeRich(){
+  const r=$('rich');if(!r||r.parentNode!==stage)return;const e=$('econ'),st=stage.getBoundingClientRect();
+  if(e.parentNode!==stage||!e.offsetWidth){r.style.left='';r.style.top='';return;}
+  const er=e.getBoundingClientRect(),Lx=er.right-st.left+10,w=r.offsetWidth;
+  if(Lx+w<=st.width-8){r.style.left=Math.round(Lx)+'px';r.style.top=Math.round(er.top-st.top)+'px';}
+  else{r.style.left=Math.round(er.left-st.left)+'px';r.style.top=Math.round(er.bottom-st.top+8)+'px';}
+}
+/* with the Markets screen open the panel moves in beside it (under the chart on phones) and back onto the map afterwards */
+function richToSheet(on){
+  const r=$('rich'),s=$('mkSheet'),inn=s.querySelector('.mk-in');
+  if(on){const dock=s.classList.contains('mk-docked'),want=dock?inn:s;
+    if(r.parentNode===stage){richPrevMin=r.classList.contains('min');r.classList.remove('min');$('richMin').textContent='–';}
+    if(r.parentNode!==want){if(dock)inn.insertBefore(r,inn.querySelector(':scope>.hint'));else s.appendChild(r);}
+    s.classList.toggle('has-rich',!dock);r.style.left='';r.style.top='';}
+  else{if(r.parentNode===stage)return;s.classList.remove('has-rich');stage.insertBefore(r,$('dock'));if(richPrevMin){r.classList.add('min');$('richMin').textContent='+';}placeRich();}
+  drawRich();updateRichLeg();
+}
+function richMinSet(m){const r=$('rich');r.classList.toggle('min',m);$('richMin').textContent=m?'+':'–';$('richMin').setAttribute('aria-label',m?'Show the richest people chart':'Minimise the richest people chart');try{localStorage.setItem('ltdt-rich-min',m?'1':'0');}catch(e){}placeRich();drawRich();updateRichLeg();}
 /* ---------- Toasts ---------- */
 const recentToasts=new Map();
 function toast(text,kind,actions,ttl){
@@ -8358,7 +8449,7 @@ function buildStaticUI(){
   setEconView(econView);
   /* phones: the folded market chip opens the full Markets screen instead of spreading a chart over the map */
   $('econ').querySelector('.econ-t').addEventListener('click',()=>{if(window.matchMedia(PHONE_MQ).matches&&$('econ').classList.contains('min')&&$('mkSheet').hidden)openMarkets();});
-  $('econMin').onclick=()=>{if(window.matchMedia(PHONE_MQ).matches&&$('mkSheet').hidden&&$('econ').classList.contains('min')){openMarkets();return;}const e=$('econ'),m=e.classList.toggle('min');$('econMin').textContent=m?'+':'–';$('econMin').setAttribute('aria-label',m?'Show market chart':'Minimise market chart');drawEcon();updateEconLegend();};
+  $('econMin').onclick=()=>{if(window.matchMedia(PHONE_MQ).matches&&$('mkSheet').hidden&&$('econ').classList.contains('min')){openMarkets();return;}const e=$('econ'),m=e.classList.toggle('min');$('econMin').textContent=m?'+':'–';$('econMin').setAttribute('aria-label',m?'Show market chart':'Minimise market chart');drawEcon();updateEconLegend();placeRich();};
   document.querySelectorAll('#rationSeg button').forEach(b=>b.onclick=()=>issue('rat',+b.dataset.r));
   $('btnEra').onclick=()=>issue('era');
   $('zIn').onclick=()=>zoomBy(1.4);$('zOut').onclick=()=>zoomBy(1/1.4);$('zFit').onclick=()=>fitCam();
@@ -8385,6 +8476,13 @@ function buildStaticUI(){
   try{if(localStorage.getItem('ltdt-panel-off')==='1')setPanelOff(true);}catch(e){}
   $('mkBtn').onclick=$('zMk').onclick=()=>{if($('mkSheet').hidden)openMarkets();else closeMarkets();};
   $('mkClose').onclick=closeMarkets;
+  /* the Richest panel: Traders or CEOs, fold it away; on phones its folded chip opens the Markets screen, where it sits under the chart */
+  {const r=$('rich');let m=null;try{m=localStorage.getItem('ltdt-rich-min');}catch(e){}r.classList.toggle('min',m==null?window.matchMedia(PHONE_MQ).matches:m==='1');$('richMin').textContent=r.classList.contains('min')?'+':'–';
+   r.querySelectorAll('[data-rv]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.rv===richView));b.onclick=()=>{richView=b.dataset.rv==='ceo'?'ceo':'trd';try{localStorage.setItem('ltdt-rich-v',richView);}catch(e){}r.querySelectorAll('[data-rv]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));drawRich();updateRichLeg();};});
+   const phoneOpen=()=>window.matchMedia(PHONE_MQ).matches&&$('mkSheet').hidden&&r.classList.contains('min');
+   $('richMin').onclick=()=>{if(phoneOpen()){openMarkets();return;}richMinSet(!r.classList.contains('min'));};
+   r.querySelector('.econ-t').addEventListener('click',()=>{if(phoneOpen())openMarkets();else if(r.classList.contains('min')&&r.parentNode===stage)richMinSet(false);});
+   window.addEventListener('resize',()=>placeRich());}
   $('mkSheet').addEventListener('click',e=>{if(e.target.id==='mkSheet')closeMarkets();});
   /* Trade: open the Treasury tab (central bank and foreign exchange) under the chart */
   $('mkTrade').onclick=()=>{if(document.body.classList.contains('fullmap'))setFullMap(false);$('ledger').classList.remove('collapsed');openTab('treasury');const pn=$('pane-treasury');if(pn)pn.scrollTop=0;requestAnimationFrame(()=>{resize();placeMarkets();});};
@@ -8453,7 +8551,7 @@ let mkPrevMin=false;
 function openMarkets(){
   if(!G||G.demo)return;const s=$('mkSheet'),e=$('econ');
   if(s.hidden){mkPrevMin=e.classList.contains('min');e.classList.remove('min');$('econMin').textContent='–';$('mkSlot').appendChild(e);s.hidden=false;$('mkBtn').setAttribute('aria-expanded','true');}
-  placeMarkets();updateMarkets();drawEcon();updateEconLegend();
+  placeMarkets();updateMarkets();drawEcon();updateEconLegend();richToSheet(true);
 }
 /* phones: Markets sits over the map area only (not the whole screen), so the Treasury tab stays usable while watching the chart */
 function placeMarkets(){
@@ -8463,6 +8561,7 @@ function placeMarkets(){
   else if(s.parentNode!==document.body)document.body.insertBefore(s,$('overlay'));
   const h=dock?Math.round(s.clientHeight):0,old=s.style.getPropertyValue('--mkH');
   if(dock&&old!==h+'px'){s.style.setProperty('--mkH',h+'px');drawEcon();}
+  if($('rich').parentNode!==stage)richToSheet(true);
   /* messages appear just under the Markets title bar, so they never hide Trade or Close */
   $('toasts').style.top=dock?Math.round(s.getBoundingClientRect().top+s.querySelector('.mk-head').offsetHeight+6)+'px':'';
 }
@@ -8470,7 +8569,7 @@ function closeMarkets(){
   const s=$('mkSheet'),e=$('econ');if(s.hidden)return;
   s.hidden=true;$('toasts').style.top='';$('stage').insertBefore(e,$('dock'));$('mkBtn').setAttribute('aria-expanded','false');
   if(mkPrevMin){e.classList.add('min');$('econMin').textContent='+';}
-  drawEcon();updateEconLegend();
+  drawEcon();updateEconLegend();richToSheet(false);
 }
 /* change over the last minute of samples (one every 2 seconds) */
 function mkChg(a){if(!a||a.length<2)return null;const L=a.length,now=a[L-1];let then=NaN;for(let i=Math.max(0,L-31);i<L-1;i++)if(a[i]>0){then=a[i];break;}return then>0&&now>0?now/then-1:null;}
@@ -10484,8 +10583,8 @@ function frame(now){
     updateWalkers(gdt);
     if(V3.on)render3D(gdt>0?rdt:0,rdt);else draw(gdt>0?rdt:0);
     if(ASMV.open)drawAsm();
-    sampleHist();sampleCandles();
-    econAcc+=rdt;if(econAcc>=0.5){econAcc=0;drawEcon();updateEconLegend();updateMarkets();}
+    sampleHist();sampleCandles();richSample();
+    econAcc+=rdt;if(econAcc>=0.5){econAcc=0;drawEcon();updateEconLegend();updateMarkets();placeRich();drawRich();updateRichLeg();}
     uiAcc+=rdt;if(uiAcc>=0.25){uiAcc=0;updateUI();}
     wwTick(now);
     const P=me();
