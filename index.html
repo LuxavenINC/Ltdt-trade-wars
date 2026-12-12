@@ -1449,7 +1449,7 @@ body.home #rich{display:none}
       <div class="block bank">
         <div class="eyebrow">Central bank <b id="bkCur">LTDT</b></div>
         <div class="fxline"><span class="fx-big" id="bkFx">1.00</span><span class="fx-sub" id="bkFxSub">World credits per LTDT</span><span class="chip holo" id="bkTop" hidden>Reserve currency</span><span class="chip bad" id="bkLock" hidden>Sanction lockout</span></div>
-        <dl class="kv"><dt>Gold reserve</dt><dd id="bkRes">0</dd><dt title="Only 22 tons of gold (about 707,000 one-ounce bars) exist, plus what gold mines dig">World gold</dt><dd id="bkWg">0</dd><dt>Gold price</dt><dd id="bkGold">0</dd><dt>Gold + oil backing</dt><dd id="bkBack">0</dd><dt>Currency trend</dt><dd id="bkTrend">Steady</dd><dt>Tariff backing</dt><dd id="bkTar">None</dd><dt>Unbacked money</dt><dd id="bkPrinted">0</dd><dt>Foreign pressure</dt><dd id="bkImp">0</dd><dt>Price level</dt><dd id="bkPl">1.00×</dd><dt>Poverty</dt><dd id="bkPov">None</dd><dt>Economy</dt><dd id="bkEco">0</dd><dt>Valuation</dt><dd id="bkVal">0</dd></dl>
+        <dl class="kv"><dt>Gold reserve</dt><dd id="bkRes">0</dd><dt title="Only 22 tons of gold (about 707,000 one-ounce bars) exist, plus what gold mines dig">World gold</dt><dd id="bkWg">0</dd><dt title="Bars sold go into the world's storage; Buy bars takes from it first">Gold for sale</dt><dd id="bkGst">0</dd><dt>Gold price</dt><dd id="bkGold">0</dd><dt>Gold + oil backing</dt><dd id="bkBack">0</dd><dt>Currency trend</dt><dd id="bkTrend">Steady</dd><dt>Tariff backing</dt><dd id="bkTar">None</dd><dt>Unbacked money</dt><dd id="bkPrinted">0</dd><dt>Foreign pressure</dt><dd id="bkImp">0</dd><dt>Price level</dt><dd id="bkPl">1.00×</dd><dt>Poverty</dt><dd id="bkPov">None</dd><dt>Economy</dt><dd id="bkEco">0</dd><dt>Valuation</dt><dd id="bkVal">0</dd></dl>
         <label class="slider-head" for="irR"><span>Interest rate</span><b id="irV">5%</b></label>
         <input type="range" id="irR" min="0" max="15" step="1" value="5">
         <p class="hint" id="irHint"></p>
@@ -1485,22 +1485,29 @@ body.home #rich{display:none}
       <div class="block">
         <div class="eyebrow">Import and export <b id="cmTot"></b></div>
         <div class="fxamt"><span>Amount</span><div class="seg mini" id="cmQty" role="group" aria-label="Amount in each trade"><button type="button" data-q="100" aria-pressed="true">100</button><button type="button" data-q="1000" aria-pressed="false">1K</button><button type="button" data-q="10000" aria-pressed="false">10K</button><button type="button" data-q="100000" aria-pressed="false">100K</button></div></div>
-        <div class="sthead"><span></span><span>Resource</span><span>Price WC</span><span>You have</span><span></span></div>
+        <div class="sthead"><span></span><span>Resource</span><span id="cmPxH">Price WC</span><span>You have</span><span></span></div>
         <div class="stlist" id="cmList"></div>
         <div class="bk-acts"><button type="button" class="btn ghost bk-wide" id="cmSur"><span class="bk-l">Sell all surplus</span><span class="bk-s" id="cmSurS"></span></button></div>
-        <p class="hint" id="cmHint">Buy what you need and sell what you have too much of, at world prices. Food gets dear in winter and when the world runs low; oil gets dear in war. "Sell extra" keeps half your food, two minutes of wood and stone, and 15,000 oil. Oil helps back your money, so selling it weakens your money a little. You can store oil worth up to 10 trillion.</p>
+        <p class="hint" id="cmHint">Buy what you need from the world's storage and sell what you have too much of into it. Prices are in the world reserve currency, and every import is paid in it (that props the reserve up a little). When storage runs low a good gets dearer; when it is full, cheaper. Food gets dear in winter, oil in war. "Sell all surplus" keeps half your food, two minutes of wood and stone, and 15,000 oil. Selling oil weakens your money a little: oil helps back it.</p>
+      </div>
+      <div class="block" id="cxBlock">
+        <div class="eyebrow">From countries with extra <b id="cxTot"></b></div>
+        <div class="sthead"><span></span><span>Resource</span><span id="cxPxH">Price</span><span>Extra</span><span></span></div>
+        <div class="stlist" id="cxList"></div>
+        <div class="fxamt"><span>Sell my extra</span><div class="seg mini" id="cxSell" role="group" aria-label="Let other countries buy your extra at your price"><button type="button" data-sx="0" aria-pressed="true">Off</button><button type="button" data-sx="1" aria-pressed="false">On</button></div></div>
+        <p class="hint" id="cxHint">The cheapest country that has extra of each good, at its own price (in its money, shown in yours). Buying uses the Amount above. AI countries sell what they don't need; players sell only when they turn on "Sell my extra". Turn yours on and other countries buy your extra at your price: you keep half your granaries, two minutes of wood and stone, 15,000 oil and half your gold.</p>
       </div>
       <div class="block">
         <div class="eyebrow">Trade with a nation <b id="ntTot"></b></div>
         <div class="fxamt ntpick"><span>Nation</span><select id="ntSel" aria-label="Nation to trade with"></select></div>
         <div class="fxamt"><span>Amount</span><div class="seg mini" id="ntQty" role="group" aria-label="Amount in each trade"><button type="button" data-q="100" aria-pressed="true">100</button><button type="button" data-q="1000" aria-pressed="false">1K</button><button type="button" data-q="10000" aria-pressed="false">10K</button><button type="button" data-q="100000" aria-pressed="false">100K</button></div></div>
-        <div class="fxamt"><span>Paid in</span><div class="seg mini" id="ntPay" role="group" aria-label="How the trade is paid"><button type="button" data-p="money" aria-pressed="true">Money</button><button type="button" data-p="food" aria-pressed="false">Food</button><button type="button" data-p="wood" aria-pressed="false">Wood</button><button type="button" data-p="stone" aria-pressed="false">Stone</button><button type="button" data-p="oil" aria-pressed="false">Oil</button><button type="button" data-p="gold" aria-pressed="false" hidden>Gold</button></div></div>
+        <div class="fxamt"><span>Paid in</span><div class="seg mini" id="ntPay" role="group" aria-label="How the trade is paid"><button type="button" data-p="money" aria-pressed="true">Money</button><button type="button" data-p="food" aria-pressed="false">Food</button><button type="button" data-p="wood" aria-pressed="false">Wood</button><button type="button" data-p="stone" aria-pressed="false">Stone</button><button type="button" data-p="oil" aria-pressed="false">Oil</button><button type="button" data-p="gold" aria-pressed="false">Gold</button></div></div>
         <div class="sthead"><span></span><span>Resource</span><span id="ntPxH">Their price</span><span>They have</span><span></span></div>
         <div class="stlist" id="ntList"></div>
         <div class="bk-acts"><button type="button" class="btn ghost bk-wide" id="ntFr"><span class="bk-l">Ask to open restaurants</span><span class="bk-s"></span></button><button type="button" class="btn ghost bk-wide" id="ntFb"><span class="bk-l">Ask to build factories</span><span class="bk-s"></span></button></div>
         <div class="ntoffers" id="ntOffers" hidden></div>
         <p class="hint" id="ntFood"></p>
-        <p class="hint" id="ntHint">Each nation sells at its own price in its own money. If its money is weaker than yours, its goods are cheap for you. Selling abroad makes your money stronger for about a minute; buying abroad weakens it a little. AI nations only sell what they can spare and buy at or below the world price; players have 45 seconds to say yes. With an ally you can also trade gold bars and company shares. Sanctions block all trade.</p>
+        <p class="hint" id="ntHint">Each nation sells at its own price in its own money. If its money is weaker than yours, its goods are cheap for you. Selling abroad makes your money stronger for about a minute; buying abroad weakens it a little. AI nations only sell what they can spare and buy at or below the world price; players have 45 seconds to say yes. With an ally you can also trade gold bars and company shares. Gold bars trade with anyone; company shares only with an ally. Sanctions block all trade.</p>
       </div>
       <div class="block">
         <div class="eyebrow">Who holds each currency <b id="frTot"></b></div>
@@ -2960,7 +2967,7 @@ function processNukes(dt){for(let k=G.nukes.length-1;k>=0;k--){const nk=G.nukes[
    government building, trade ships, raider prizes, the World Assembly and the gold market all draw on what is left of it, shared
    fairly when it runs short; only gold mines dig new gold, and what they dig adds to the world's gold. Gold sold returns to it */
 const GOLD_WORLD=Math.round(22e6/31.1035);
-function goldOwned(){let s=0;for(const n of G.nations)if(n.alive&&n.reserve>0)s+=n.reserve;for(const v of G.villages||[])if(v.alive&&v.gold>0)s+=v.gold;return s;}
+function goldOwned(){let s=G.gSt||0;for(const n of G.nations)if(n.alive&&n.reserve>0)s+=n.reserve;for(const v of G.villages||[])if(v.alive&&v.gold>0)s+=v.gold;return s;}
 function goldWorld(){return GOLD_WORLD+(G.gMined||0);}
 function goldLeft(){return Math.max(0,goldWorld()-goldOwned());}
 function goldTick(){const f=goldLeft();G.gPool=f;G.gK=G.gDem>0?clamp(f/G.gDem,0,1):1;G.gDem=0;}
@@ -3130,7 +3137,7 @@ function economy(n,dt){
    inc.prod=pI+pA;n.pAbroad=pA;n.pGdp=pG;n.pHp=pH;n.phSold=phSold;n.phCapN=phCapT;n.phRev=phRev;
    /* phone sales back the currency: up to PH_SUP (50%) of the money in circulation, built up over a minute or so */
    {const cl=Math.max(CLAIM0,gdpM(n)*60)+n.printed+n.imported,tg=Math.min(cl*PH_SUP,phWC*120);n.phSup=(n.phSup||0)+(tg-(n.phSup||0))*Math.min(1,0.02*dt);n.phSupF=n.phSup/Math.max(1,cl);}}
-  n.oil+=(oilP-oilNeed*run)*dt;inc.oil=0;{const oc=oilCap(n);if(n.oil>oc){inc.oil=(n.oil-oc)/dt*1.5*nom;n.oil=oc;}}
+  n.oil+=(oilP-oilNeed*run)*dt;inc.oil=0;{const oc=oilCap(n);if(n.oil>oc){inc.oil=(n.oil-oc)/dt*1.5*nom;if(G.cm&&G.cm.oil)G.cm.oil.st=cmSt('oil')+(n.oil-oc);n.oil=oc;}}
   n.rate.oil=oilP-oilNeed*run;
   n.gp+=(1-n.gp)*Math.min(1,0.004*dt);
   if(n.coBreak>0){inc.tax*=0.85;inc.urban*=0.85;}
@@ -3405,8 +3412,8 @@ function buyGold(A){
   if(A.locked)return `Sanctions lock the ${A.cur} out of the gold market.`;
   const price=goldPrice(A)*1.02,spend=Math.floor(A.money*0.25);
   if(spend<price)return 'Not enough money to buy a bar of gold.';
-  const left=Math.floor(goldLeft());if(left<1)return `All the world's gold is owned: 22 tons plus ${fmt(G.gMined||0)} bars dug by mines. Build a gold mine, or buy bars from another nation (Treasury, Trade with a nation).`;
-  const bars=Math.min(Math.floor(spend/price),left),cost=bars*price;A.money-=cost;A.reserve+=bars;if(G.gPool!=null)G.gPool=Math.max(0,G.gPool-bars);
+  const st=Math.floor(G.gSt||0),left=st+Math.floor(goldLeft());if(left<1)return `No gold for sale: the world's gold storage is empty and all 22 tons (plus ${fmt(G.gMined||0)} bars dug by mines) are owned. Build a gold mine, or buy bars from a country with extra (Treasury).`;
+  const bars=Math.min(Math.floor(spend/price),left),fs=Math.min(bars,st),cost=bars*price;A.money-=cost;A.reserve+=bars;G.gSt=Math.max(0,(G.gSt||0)-fs);if(G.gPool!=null)G.gPool=Math.max(0,G.gPool-(bars-fs));
   mv(A,'bg',`bought ${fmt(bars)} gold bars for ${fmt(cost)} ${A.cur}`,'good');
   return {bars,cost,price:goldPrice(A)};
 }
@@ -3426,8 +3433,8 @@ function buyCurrency(A){
 function sellGold(A){
   if(A.locked)return `Sanctions lock the ${A.cur} out of the gold market.`;
   const bars=Math.floor(A.reserve*0.25);if(bars<1)return 'You have no gold to sell.';
-  const got=bars*goldPrice(A)*0.98;A.reserve-=bars;A.money+=got;
-  mv(A,'sg',`sold ${fmt(bars)} gold bars for ${fmt(got)} ${A.cur}`,'warn');
+  const got=bars*goldPrice(A)*0.98;A.reserve-=bars;A.money+=got;G.gSt=(G.gSt||0)+bars;
+  mv(A,'sg',`sold ${fmt(bars)} gold bars into the world's storage for ${fmt(got)} ${A.cur}`,'warn');
   return {bars,got,price:goldPrice(A)};
 }
 /* foreign exchange: hold other nations' currencies, then dump them to crash their value */
@@ -3604,6 +3611,7 @@ function applyCmd(s,type,a){
       else if(campOpen(A)||A.opp>0)r={msg:'You cannot switch parties in the middle of a campaign.',kind:'warn'};
       else if(v!==A.party){A.party=v;mv(A,'pty',`joined the ${p.parties[v]}`,'pol');r={msg:`You now lead the ${p.parties[v]}.`,kind:'good'};}
       break;}
+    case 'sx':A.sellX=!!a[0];r={msg:A.sellX?'Other countries can now buy your extra food, wood, stone, oil and gold at your price. You keep half your granaries, two minutes of wood and stone, 15,000 oil and half your gold.':'Other countries can no longer buy your extra without asking.',kind:'info'};break;
     case 'mw':{const v=clamp(Math.round(+a[0]||WAGE_MIN),WAGE_MIN,WAGE_MAX);if(v!==(A.wage||WAGE_MIN))mv(A,'mw',`set the minimum wage to ${v} ${A.cur} an hour`,'pol');A.wage=v;break;}
     case 'tax':{if(A.opp>0){r={msg:`The opposition sets taxes for another ${Math.ceil(A.opp)}s. Win the snap election to set them again.`,kind:'warn'};break;}const v=clamp(a[0]|0,0,60)/100;if(v!==A.tax)mv(A,'tax',`set income tax to ${Math.round(v*100)}%`,'pol');A.tax=v;break;}
     case 'tar':{const v=clamp(a[0]|0,0,50)/100;if(v!==A.tariff)mv(A,'tar',`set its trade tariff to ${Math.round(v*100)}%`,'pol');A.tariff=v;break;}
@@ -4652,7 +4660,13 @@ function bankAct(A,cid,kind){
 /* base prices match the price board at the start: food 2.50, wood 1.50, stone 2.00 WC; a barrel of oil is worth 1/60 of a gold bar */
 const CM_RES=['food','wood','stone','oil'],CM_BASE={food:2.5,wood:1.5,stone:2,oil:125},CM_DEPTH={food:80000,wood:300000,stone:250000,oil:10000};
 function cmBase(r){return r==='oil'?(G.gpx||GOLD_PX)*FX0/60:CM_BASE[r];}
-function cmInit(){G.cm={};for(const r of CM_RES)G.cm[r]={px:cmBase(r),prem:0,d:1};}
+/* world storage: what countries export goes into it and imports come out of it. It starts with a stock of each good and drifts
+   slowly back toward it (producers outside the map); a short store makes a good dearer, a full one cheaper. Prices are set in the
+   world reserve currency: every import is paid in it, which props the reserve up a little */
+const CM_ST0={food:200000,wood:300000,stone:250000,oil:20000};
+function cmInit(){G.cm={};for(const r of CM_RES)G.cm[r]={px:cmBase(r),prem:0,d:1,st:CM_ST0[r]};}
+function cmSt(r){const m=G.cm[r];if(m.st==null)m.st=CM_ST0[r];return m.st;}
+function cmRes(A,wc){const T=G.top>=0?G.nations[G.top]:null;if(T&&T.alive&&T!==A&&wc>0)T.support+=wc*0.1;}
 function cmPx(r){const m=G.cm&&G.cm[r];return m?m.px*(1+(m.prem||0)):cmBase(r);}
 /* trading moves the price: buying pushes it up, selling pushes it down, more in thin markets (oil). A trade fills at the
    average price along the way, so buying and selling straight back always loses the spread */
@@ -4670,12 +4684,13 @@ function cmTrade(A,r,q){
   if(q>0){
     const room=r==='food'?Math.max(0,A.foodCap-A.food):r==='oil'?Math.max(0,oilCap(A)-A.oil):Infinity;q=Math.min(q,Math.floor(room));
     if(q<1)return {msg:r==='food'?'Your granaries are full.':'Your oil tanks are full.',kind:'warn'};
+    q=Math.min(q,Math.floor(cmSt(r)));if(q<1)return {msg:`The world's storage has no ${r} left. Wait for countries to export some, or buy from a country with extra (Treasury).`,kind:'warn'};
     const px=cmPx(r)*1.03,can=Math.floor(Math.max(0,A.money)*A.fx/px);if(can<1)return {msg:`1 ${r} costs ${fmt(px/A.fx)} ${A.cur}.`,kind:'warn'};
-    q=Math.min(q,can);let pay=cmFill(r,q)*1.03*q/A.fx;if(pay>A.money&&pay>0){q=Math.max(1,Math.floor(q*A.money/pay));pay=Math.min(pay,Math.max(0,A.money));}A.money-=pay;A[r]+=q;importFx(A,pay*A.fx);mv(A,'cmb'+r,`imported ${r}`,'good');
+    q=Math.min(q,can);let pay=cmFill(r,q)*1.03*q/A.fx;if(pay>A.money&&pay>0){q=Math.max(1,Math.floor(q*A.money/pay));pay=Math.min(pay,Math.max(0,A.money));}A.money-=pay;A[r]+=q;G.cm[r].st=Math.max(0,G.cm[r].st-q);importFx(A,pay*A.fx);cmRes(A,pay*A.fx);mv(A,'cmb'+r,`imported ${r}`,'good');
     return {msg:`You imported ${fmt(q)} ${r} for ${fmt(pay)} ${A.cur}.`,kind:'good'};
   }
   q=Math.min(-q,Math.floor(A[r]));if(q<1)return {msg:`You have no ${r} to sell.`,kind:'info'};
-  const got=cmFill(r,-q)*0.97*q/A.fx;A[r]-=q;A.money+=got;exportFx(A,got*A.fx);mv(A,'cms'+r,`exported ${r}`,'mv');
+  const got=cmFill(r,-q)*0.97*q/A.fx;A[r]-=q;A.money+=got;G.cm[r].st=cmSt(r)+q;exportFx(A,got*A.fx);mv(A,'cms'+r,`exported ${r}`,'mv');
   return {msg:`You exported ${fmt(q)} ${r} for ${fmt(got)} ${A.cur}.`,kind:'good'};
 }
 function cmSurplus(A){
@@ -4684,7 +4699,7 @@ function cmSurplus(A){
   if(A.locked)return {msg:'Sanctions lock you out of the markets.',kind:'warn'};
   if(!G.cm)cmInit();
   let got=0;const sold=[];
-  for(const r of CM_RES){const q=Math.floor(A[r]-cmKeep(A,r));if(q<1)continue;const g=cmFill(r,-q)*0.97*q/A.fx;A[r]-=q;A.money+=g;got+=g;sold.push(`${fmt(q)} ${r}`);}
+  for(const r of CM_RES){const q=Math.floor(A[r]-cmKeep(A,r));if(q<1)continue;const g=cmFill(r,-q)*0.97*q/A.fx;A[r]-=q;A.money+=g;G.cm[r].st=cmSt(r)+q;got+=g;sold.push(`${fmt(q)} ${r}`);}
   if(!sold.length)return {msg:'No surplus to sell: you keep half your granaries, two minutes of wood and stone, and 15,000 oil.',kind:'info'};
   exportFx(A,got*A.fx);mv(A,'cmsur','sold surplus resources','mv');
   return {msg:`You exported ${sold.join(', ')} for ${fmt(got)} ${A.cur}.`,kind:'good'};
@@ -4694,9 +4709,9 @@ function cmSurplus(A){
    one. Pay in money, or in another resource valued at the payer's home price. AI countries answer at once (they sell what they can spare
    and buy what they need at a fair price); players get an offer to accept within 45 seconds. */
 const NT_PAY=['money','food','wood','stone','oil','gold'];
-/* goods between nations: the four resources with anyone; gold bars and company shares ("sh" + company number) with allies only */
+/* goods between nations: the four resources and gold bars with anyone; company shares ("sh" + company number) with allies only */
 function ntGood(r){return CM_RES.includes(r)||r==='gold'||/^sh\d+$/.test(r);}
-function ntAllyOnly(r){return r==='gold'||/^sh\d+$/.test(r);}
+function ntAllyOnly(r){return /^sh\d+$/.test(r);}
 function ntCo(r){return /^sh\d+$/.test(r)?(G.cos||[])[+r.slice(2)]:null;}
 function ntName(r){const c=ntCo(r);return c?`shares of ${c.nm}`:r==='gold'?'gold bars':r;}
 function ntHave(n,r){const c=ntCo(r);return c?((c.hold&&c.hold[n.id])||0):r==='gold'?Math.max(0,n.reserve):Math.max(0,n[r]||0);}
@@ -4766,9 +4781,10 @@ function ntTrade(A,pid,r,q,pay){
   if(ntCo(r)&&!G.nations[ntCo(r).o])return null;
   if(G.phase!=='play')return {msg:'Trade between nations opens when the war for the map begins.',kind:'info'};
   const why=ntBlock(A,D);if(why)return {msg:why,kind:'warn'};
-  if((ntAllyOnly(r)||pay==='gold')&&!isAllied(A.id,D.id))return {msg:`Gold and company shares trade only between allies. Ally with ${D.name} first.`,kind:'warn'};
+  if(ntAllyOnly(r)&&!isAllied(A.id,D.id))return {msg:`Company shares trade only between allies. Ally with ${D.name} first.`,kind:'warn'};
   if(ntCo(r)){const S=coShares(ntCo(r));q=clamp(q,-S,S);}
-  if(!D.human)return ntExec(A,D,r,q,pay,false);
+  if(!D.human||(D.sellX&&q>0&&pay==='money'&&(CM_RES.includes(r)||r==='gold'))){const h0=ntHave(D,r),res=ntExec(A,D,r,q,pay,false),sold=h0-ntHave(D,r);
+    if(D.human&&sold>0)log(D.id,`${A.name} bought ${fmt(sold)} ${ntName(r)} of your extra at your price.`,null,'good');return res;}
   G.tro=G.tro||[];
   if(G.tro.filter(o=>o.f===A.id).length>=3)return {msg:'You already have 3 offers waiting for an answer.',kind:'warn'};
   const o={id:(G.troN=(G.troN||0)+1),f:A.id,t:D.id,r,q,pay,left:45};G.tro.push(o);
@@ -4827,12 +4843,19 @@ function ntExec(A,D,r,q,pay,ok){
   mv(A,'nt'+D.id,buy?`bought ${nm} from ${D.name}`:`sold ${nm} to ${D.name}`,buy?'good':'mv');
   return {msg:buy?`You bought ${fmt(n)} ${nm1} from ${D.name} for ${cost}.`:`You sold ${fmt(n)} ${nm1} to ${D.name} for ${cost}.`,kind:'good'};
 }
+function aiBuy(n,r,q){
+  if(!(q>0))return;const av=fxAvg();let best=null,bp=cmPx(r)*1.03;
+  for(const S of G.nations){if(S===n||!S.alive||!S.spawned||(S.human&&!S.sellX)||ntBlock(n,S))continue;if(Math.floor(S[r]-cmKeep(S,r))<Math.min(q,100))continue;
+    const px=Math.max(exportPx(S,r,av),cmPx(r)*0.8/S.fx)*S.fx;if(px<bp){bp=px;best=S;}}
+  if(best){const h0=best[r],res=ntExec(n,best,r,q,'money',false),sold=h0-best[r];if(sold>0){if(best.human)log(best.id,`${n.name} bought ${fmt(sold)} ${r} of your extra at your price.`,null,'good');return;}}
+  cmTrade(n,r,q);
+}
 function aiCommodities(n){
-  if(n.food<n.foodCap*0.15&&n.rate.food<0)cmTrade(n,'food',Math.round(n.foodCap*0.3));
+  if(n.food<n.foodCap*0.15&&n.rate.food<0)aiBuy(n,'food',Math.round(n.foodCap*0.3));
   else if(n.food>n.foodCap*0.9)cmTrade(n,'food',-Math.round(n.food*0.3));
-  for(const r of ['wood','stone']){if(n[r]>20000)cmTrade(n,r,-Math.round(n[r]*0.12));else if(n[r]<100)cmTrade(n,r,300);}
+  for(const r of ['wood','stone']){if(n[r]>20000)cmTrade(n,r,-Math.round(n[r]*0.12));else if(n[r]<100)aiBuy(n,r,300);}
   /* oil: an AI imports a couple of minutes of what it uses when its tanks run low */
-  {const need=(n.oilNeed||0)+((n.b.phonefab||0)*0.3+(n.b.applfab||0)*0.2)-(n.oilP||0);if(need>0.01&&n.oil<need*60)cmTrade(n,'oil',Math.ceil(need*150));}
+  {const need=(n.oilNeed||0)+((n.b.phonefab||0)*0.3+(n.b.applfab||0)*0.2)-(n.oilP||0);if(need>0.01&&n.oil<need*60)aiBuy(n,'oil',Math.ceil(need*150));}
 }
 function cmTick(){
   if(!G.cm)cmInit();
@@ -4847,6 +4870,7 @@ function cmTick(){
     m.d=clamp((m.d||1)+(1-(m.d||1))*0.004+(R()-0.5)*0.03,0.7,1.5);let tg=b*m.d;
     if(r==='food')tg*=(0.6+1.2*(1-clamp(fs/Math.max(1,fc),0,1)))*(G.season===3?1.2:1);
     if(r==='oil')tg*=1+0.6*war;
+    {const st=cmSt(r);m.st=Math.max(0,st+(CM_ST0[r]-st)*0.002);tg*=clamp(Math.sqrt(CM_ST0[r]/Math.max(m.st,CM_ST0[r]*0.05)),0.7,2.5);}
     m.px+=(tg-m.px)*0.02;m.px*=1+(R()-0.5)*0.012;m.px=clamp(m.px,b*0.3,b*4);m.prem=(m.prem||0)*0.97;}
   for(const n of G.nations)if(!n.human&&n.alive&&n.spawned){n.cmT=(n.cmT==null?20+n.id*2:n.cmT)-1;if(n.cmT<=0){n.cmT=20+Math.floor(R()*20);aiCommodities(n);}}
 }
@@ -4955,7 +4979,7 @@ function serialize(){
     attacks:G.attacks.map(a=>a.lm!=null?{a:a.a,t:a.t,troops:a.troops,lm:a.lm}:{a:a.a,t:a.t,troops:a.troops}),boats:G.boats.map(b=>Object.assign({},b)),air:G.air.map(a=>Object.assign({},a)),reqs:G.reqs,
     time:G.time,tick:G.tick,phase:G.phase,spawnLeft:G.spawnLeft,season:G.season,year:G.year,cardYear:G.cardYear,peaceT:G.peaceT,peaceOver:G.peaceOver,top:G.top,topTemp:G.topTemp,gpx:G.gpx,rpB:G.rpB||0,
     rel:Array.from(G.rel),ally:Array.from(G.ally),sanc:Array.from(G.sanc),log:G.log.slice(-60),over:G.over,asm:G.asm?JSON.parse(JSON.stringify(G.asm)):null,asmN:G.asmN||0,
-    cos:G.cos?JSON.parse(JSON.stringify(G.cos)):null,trd:G.trd?JSON.parse(JSON.stringify(G.trd)):null,gMined:G.gMined||0,wp:G.wp?Object.assign({},G.wp):null,wwN:G.wwN||0,wwT:G.wwT||0,pow:G.pow?G.pow.slice():null,cm:G.cm?JSON.parse(JSON.stringify(G.cm)):null,fperm:G.fperm?Object.assign({},G.fperm):{},pperm:G.pperm?Object.assign({},G.pperm):{},tro:G.tro?JSON.parse(JSON.stringify(G.tro)):[],troN:G.troN||0,
+    cos:G.cos?JSON.parse(JSON.stringify(G.cos)):null,trd:G.trd?JSON.parse(JSON.stringify(G.trd)):null,gMined:G.gMined||0,gSt:G.gSt||0,wp:G.wp?Object.assign({},G.wp):null,wwN:G.wwN||0,wwT:G.wwT||0,pow:G.pow?G.pow.slice():null,cm:G.cm?JSON.parse(JSON.stringify(G.cm)):null,fperm:G.fperm?Object.assign({},G.fperm):{},pperm:G.pperm?Object.assign({},G.pperm):{},tro:G.tro?JSON.parse(JSON.stringify(G.tro)):[],troN:G.troN||0,
     villages:(G.villages||[]).filter(v=>v.alive).map(v=>Object.assign({},v,{tl:v.tl.filter(t=>G.vil[t]===v.id)}))};
 }
 function restore(s){
@@ -4968,7 +4992,7 @@ function restore(s){
   G.boats=s.boats||[];G.air=s.air||[];G.ships=[];G.raids=[];G.reqs=s.reqs||[];if(s.road){G.road.set(s.road);G.roadN=s.roadN||1;}
   for(const k of ['time','tick','phase','spawnLeft','season','year','cardYear','peaceT','peaceOver','top','topTemp','gpx','over'])G[k]=s[k];G.rpB=s.rpB||0;
   G.wp=s.wp||null;G.wwN=s.wwN!=null?s.wwN:(s.phase==='play'&&(s.peaceOver||!(s.peaceT>0))?1:0);G.wwT=s.wwT||0;G.pow=s.pow||null;
-  G.cos=s.cos||null;G.trd=s.trd||null;G.gMined=s.gMined||0;G.gPool=null;G.gDem=0;G.cm=s.cm||null;G.fperm=s.fperm||{};G.pperm=s.pperm||{};G.tro=s.tro||[];G.troN=s.troN||0;
+  G.cos=s.cos||null;G.trd=s.trd||null;G.gMined=s.gMined||0;G.gSt=s.gSt||0;G.gPool=null;G.gDem=0;G.cm=s.cm||null;G.fperm=s.fperm||{};G.pperm=s.pperm||{};G.tro=s.tro||[];G.troN=s.troN||0;
   G.rel.set(s.rel);G.ally.set(s.ally);G.sanc.set(s.sanc);G.log=s.log||[];G.asm=s.asm||null;G.asmN=s.asmN||0;
   G.diff=DIFF[s.opts.difficulty]||DIFF.normal;
   /* villages: as saved (a war saved before villages existed has none) */
@@ -8294,6 +8318,8 @@ function bindAsm(){
     const mi=e.target.closest('button[data-fcmi]');if(mi){const co=mi.closest('.co'),inp=mi.parentElement.querySelector('input'),v=+inp.value;if(v>0){issue('fc',+co.dataset.id,'m'+mi.dataset.fcmi,Math.max(1,Math.min(MENU_MAX,v)));inp.blur();}return;}
     const fm2=e.target.closest('button[data-fcm]');if(fm2){const co=fm2.closest('.co'),inp=co.querySelector('.co-mp input'),v=+inp.value;if(v>0){issue('fc',+co.dataset.id,'price',Math.max(100,Math.min(PRICE_MAX,v)));inp.value='';inp.blur();}return;}
     const fn=e.target.closest('button[data-fcn]');if(fn){const co=fn.closest('.co');issue('fcn',+co.dataset.id,co.querySelector('.co-name input').value);co.querySelector('.co-name input').blur();return;}const b=e.target.closest('button[data-co]');if(b)issue('co',+b.dataset.co,+b.dataset.ok);};
+  $('cxList').onclick=e=>{const b=e.target.closest('button[data-cx]');if(!b)return;const row=b.closest('.strow'),r=row.dataset.r,n=row.dataset.n;if(n==='')return;issue('nt',+n,r,cmQty,'money');};
+  $('cxSell').querySelectorAll('button').forEach(b=>b.onclick=()=>issue('sx',b.dataset.sx==='1'?1:0));
   $('cmList').onclick=e=>{const b=e.target.closest('button[data-cm]');if(!b)return;issue('cm',b.closest('.strow').dataset.r,b.dataset.cm==='b'?cmQty:-cmQty);};
   $('cmSur').onclick=()=>issue('cmsur');
   $('ntSel').onchange=e=>{ntPartner=+e.target.value;const P=me();if(P)updateNationTrade(P);};
@@ -9066,9 +9092,9 @@ function updateNationTrade(P){
     const off=!play||!!why||ntPay===r;bb.disabled=off||(!D.human&&sp<1);sb.disabled=off||(P[r]||0)<1;
     bb.title=ntPay===r?`You can't pay for ${r} with ${r}.`:`Buy ${fmt(ntQty)} ${r} from ${D.name}, paid in ${ntPay}`;sb.title=ntPay===r?`You can't be paid for ${r} in ${r}.`:`Sell ${fmt(ntQty)} ${r} to ${D.name}, paid in ${ntPay}`;}
   /* allies: gold bars and company shares */
-  {const gb=$('ntPay').querySelector('[data-p="gold"]');gb.hidden=!ally;if(!ally&&ntPay==='gold'){ntPay='money';$('ntPay').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.p==='money')));}
-   const gr=box.querySelector('.strow[data-r="gold"]'),sr=box.querySelector('.strow[data-r="sh"]');gr.hidden=sr.hidden=!ally;
-   if(ally){const [bb,sb]=gr.querySelectorAll('button'),tp=goldPrice(D),inMine=tp*D.fx/P.fx,sp=D.human?Math.floor(D.reserve):Math.max(0,Math.floor(D.reserve*0.5));
+  {const gb=$('ntPay').querySelector('[data-p="gold"]');gb.hidden=false;
+   const gr=box.querySelector('.strow[data-r="gold"]'),sr=box.querySelector('.strow[data-r="sh"]');gr.hidden=!D;sr.hidden=!ally;
+   if(D){const [bb,sb]=gr.querySelectorAll('button'),tp=goldPrice(D),inMine=tp*D.fx/P.fx,sp=D.human?Math.floor(D.reserve):Math.max(0,Math.floor(D.reserve*0.5));
      gr.querySelector('.nm small').textContent=`you sell at ${fxv(goldPrice(P))} a bar · you hold ${fmt(P.reserve)}`;gr.querySelector('.px').innerHTML=`${fxv(inMine)}<small>${fxv(tp)} ${esc(D.cur)}</small>`;gr.querySelector('.own').textContent=fmt(sp);
      const off=!play||!!why||ntPay==='gold';bb.disabled=off||sp<1;sb.disabled=off||P.reserve<1;
      const cos=(G.cos||[]).filter(c=>{const H=G.nations[c.o];return H&&H.alive&&((c.hold&&(c.hold[P.id]||c.hold[D.id]))||0)>0;}),sel=$('ntShSel'),k2=cos.map(c=>c.id+c.nm).join(',');
@@ -9098,20 +9124,47 @@ function updateNationTrade(P){
    $('ntFood').textContent=`Food at home costs ${fxv(foodPrice(P))} ${P.cur}${m>1.05?` (${m.toFixed(1)}× more because food is short)`:''}. Your food lasts ${t}. The price stays low while you have food saved and goes up when it runs low or is sold off fast. If food gets 2.2× dearer while people eat more than you grow, they riot.`;
    $('ntFood').className='hint'+(P.fRiot?' bad':'');}
 }
+/* the cheapest country with extra of a good, at its own price (what an AI asks, or a player who sells their extra) */
+function cxBest(P,r){
+  const av=fxAvg();let best=null,bw=Infinity,bsp=0;
+  for(const S of G.nations){if(S===P||!S.alive||!S.spawned||(S.human&&!S.sellX)||ntBlock(P,S))continue;
+    const sp=r==='gold'?Math.floor(S.reserve-ntKeep(S,'gold')):Math.floor((S[r]||0)-cmKeep(S,r));if(sp<1)continue;
+    const wc=r==='gold'?goldPrice(S)*S.fx:Math.max(exportPx(S,r,av),cmPx(r)*0.8/S.fx)*S.fx;if(wc<bw){bw=wc;best=S;bsp=sp;}}
+  return best?{S:best,wc:bw,sp:bsp}:null;
+}
+function updateExtra(P){
+  const box=$('cxList');if(!box)return;const play=G.phase==='play',RS=CM_RES.concat('gold');
+  if(!box.dataset.k){box.dataset.k='1';box.innerHTML=RS.map(r=>`<div class="strow" data-r="${r}"><span class="sw" style="background:${r==='gold'?TK.gold:CM_COL[r]}"></span><span class="nm"><b>${r==='gold'?'Gold bars':CM_NAME[r]}</b><small></small></span><span class="num px"></span><span class="num own"></span><span class="acts"><button type="button" class="btn sm" data-cx="b">Buy</button></span></div>`).join('');}
+  $('cxPxH').textContent='Price '+P.cur;
+  for(const r of RS){const el=box.querySelector(`.strow[data-r="${r}"]`),b=el.querySelector('button'),x=play?cxBest(P,r):null;
+    const wp=r==='gold'?goldPrice(P)*1.02:cmPx(r)*1.03/P.fx;
+    if(!x){el.querySelector('.nm small').textContent=play?'No country has extra right now':'Opens when the war for the map begins';el.querySelector('.px').textContent='–';el.querySelector('.own').textContent='–';b.disabled=true;b.title='';el.dataset.n='';continue;}
+    const lp=x.wc/P.fx,their=x.wc/x.S.fx,room=r==='gold'?Infinity:r==='food'?P.foodCap-P.food:r==='oil'?oilCap(P)-P.oil:Infinity,q=Math.min(cmQty,x.sp,room);
+    el.dataset.n=x.S.id;el.querySelector('.nm small').textContent=`${x.S.name} · ${fxv(their)} ${x.S.cur}`;
+    el.querySelector('.px').innerHTML=`${fxv(lp)}<small class="${lp<wp?'pos':lp>wp?'neg':''}">${r==='gold'?'bank':'world'} ${fxv(wp)}</small>`;
+    el.querySelector('.px').title=`${x.S.name} sells 1 ${r==='gold'?'gold bar':r} for ${fxv(their)} ${x.S.cur}: ${fxv(lp)} ${P.cur} at today's exchange rate. ${r==='gold'?'Your bank buys a bar':'The world storage sells it'} for ${fxv(wp)} ${P.cur}.`;
+    el.querySelector('.own').textContent=fmt(x.sp);el.querySelector('.own').title=`${x.S.name} can spare ${fmt(x.sp)} ${r==='gold'?'gold bars':r}`;
+    b.disabled=!play||P.locked||q<1||Math.max(0,P.money)<lp;b.title=`Buy ${fmt(q)} ${r==='gold'?'gold bars':r} from ${x.S.name} for about ${fmt(lp*q)} ${P.cur}`;}
+  $('cxSell').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String((x.dataset.sx==='1')===!!P.sellX)));
+  $('cxTot').textContent=play?(P.sellX?'you sell your extra':'their prices'):'';
+}
 function updateCommodities(P){
   const box=$('cmList');if(!box)return;const play=G.phase==='play';
   if(!box.dataset.k){box.dataset.k='1';box.innerHTML=CM_RES.map(r=>`<div class="strow" data-r="${r}"><span class="sw" style="background:${CM_COL[r]}"></span><span class="nm"><b>${CM_NAME[r]}</b><small></small></span><span class="num px"></span><span class="num own"></span><span class="acts"><button type="button" class="btn sm" data-cm="b">Buy</button><button type="button" class="btn ghost sm" data-cm="s">Sell</button></span></div>`).join('');}
-  const L=HIST.t.length,back=Math.max(0,L-31);let sur=0;
-  for(const r of CM_RES){const el=box.querySelector(`.strow[data-r="${r}"]`),px=cmPx(r),have=Math.floor(P[r]||0),rt=(P.rate&&P.rate[r])||0,old=HIST.r&&HIST.r[r]&&HIST.r[r][back];
-    el.querySelector('.nm small').textContent=`${rt>=0?'+':'−'}${fmt(Math.abs(rt))}/s${r==='food'?` · granaries ${fmt(P.foodCap)}`:''}`;
-    const chg=old>0&&L>3?(px-old)/old*100:null;el.querySelector('.px').innerHTML=`${px.toFixed(2)}<small class="${chg==null?'':chg<0?'neg':'pos'}">${chg==null?'':(chg>=0?'+':'−')+Math.abs(chg).toFixed(1)+'%'}</small>`;
-    el.querySelector('.px').title=`1 ${r} = ${fmt(px/P.fx)} ${P.cur}`;el.querySelector('.own').textContent=fmt(have);
-    const [bb,sb]=el.querySelectorAll('button'),room=r==='food'?P.foodCap-P.food:r==='oil'?oilCap(P)-P.oil:Infinity;
-    bb.disabled=!play||P.locked||room<1||P.money*P.fx<px*1.03;sb.disabled=!play||P.locked||have<1;
-    bb.title=`Import ${fmt(Math.min(cmQty,room))} ${r} for about ${fmt(px*1.03*Math.min(cmQty,room)/P.fx)} ${P.cur}`;sb.title=`Export ${fmt(Math.min(cmQty,have))} ${r} for about ${fmt(px*0.97*Math.min(cmQty,have)/P.fx)} ${P.cur}`;
+  const L=HIST.t.length,back=Math.max(0,L-31);let sur=0;const T=G.top>=0&&G.nations[G.top]&&G.nations[G.top].alive?G.nations[G.top]:null,rf=T?T.fx:1,rc=T?T.cur:'WC';
+  $('cmPxH').textContent='Price '+rc;
+  for(const r of CM_RES){const el=box.querySelector(`.strow[data-r="${r}"]`),px=cmPx(r),have=Math.floor(P[r]||0),rt=(P.rate&&P.rate[r])||0,old=HIST.r&&HIST.r[r]&&HIST.r[r][back],st=G.cm&&G.cm[r]?Math.floor(cmSt(r)):0;
+    el.querySelector('.nm small').textContent=`storage ${fmt(st)}`;
+    el.querySelector('.nm').title=`You make ${rt>=0?'+':'−'}${fmt(Math.abs(rt))} a second. The world's storage holds ${fmt(st)} ${r}${G.cm&&st<CM_ST0[r]*0.5?': running low, so it is dear':G.cm&&st>CM_ST0[r]*1.5?': plenty, so it is cheap':''}.${r==='food'?` Your granaries hold ${fmt(P.foodCap)}.`:''}`;
+    const chg=old>0&&L>3?(px-old)/old*100:null,lp=px/rf;el.querySelector('.px').innerHTML=`${lp>=100?fmt(lp):lp.toFixed(2)}<small class="${chg==null?'':chg<0?'neg':'pos'}">${chg==null?'':(chg>=0?'+':'−')+Math.abs(chg).toFixed(1)+'%'}</small>`;
+    el.querySelector('.px').title=`1 ${r} = ${fxv(lp)} ${rc}${T?' (the world reserve currency)':''} = ${fxv(px/P.fx)} ${P.cur}`;el.querySelector('.own').textContent=fmt(have);
+    const [bb,sb]=el.querySelectorAll('button'),room=r==='food'?P.foodCap-P.food:r==='oil'?oilCap(P)-P.oil:Infinity,qb=Math.min(cmQty,room,st);
+    bb.disabled=!play||P.locked||room<1||st<1||P.money*P.fx<px*1.03;sb.disabled=!play||P.locked||have<1;
+    bb.title=st<1?`The world's storage has no ${r} left`:`Import ${fmt(qb)} ${r} for about ${fmt(px*1.03*qb/P.fx)} ${P.cur} (${fxv(px*1.03*qb/rf)} ${rc})`;sb.title=`Export ${fmt(Math.min(cmQty,have))} ${r} into the world's storage for about ${fmt(px*0.97*Math.min(cmQty,have)/P.fx)} ${P.cur}`;
     const q=Math.floor((P[r]||0)-cmKeep(P,r));if(q>0)sur+=q*px*0.97/P.fx;}
   $('cmSur').disabled=!play||P.locked||sur<1;$('cmSurS').textContent=sur>=1?`About ${fmt(sur)} ${P.cur} for what you don't need`:'No surplus right now';
-  $('cmTot').textContent=play?'world prices':'';
+  $('cmTot').textContent=play?(T?`in ${rc}, the reserve`:'world prices'):'';
+  updateExtra(P);
 }
 /* which money the Treasury's trades use: the president's own wallet or the country's treasury */
 function acctW(){return tAcct==='wal';}
@@ -9292,7 +9345,8 @@ function updateTreasury(){
   const ir=Math.round(P.irate*100);
   $('irHint').textContent=`High rates protect the ${P.cur} but slow work (${ir>5?'−':'+'}${Math.abs(Math.round((P.irate-0.05)*200))}% now). Low rates speed up work but weaken your money.`;
   const pb=$('btnPrint');pb.disabled=!play||P.printCd>0||!P.alive;{const pa=printAmount(P,printPct),bk=pa>0?Math.min(1,goldRoom(P)/pa):1;$('btnPrintS').textContent=P.printCd>0?`Mint ready in ${Math.ceil(P.printCd)}s`:`${fmt(pa)} ${P.cur} · ${Math.round(bk*100)}% backed`;}
-  const price=goldPrice(P)*1.02,buy=Math.floor(Math.floor(P.money*0.25)/price),sell=Math.floor(P.reserve*0.25);
+  const price=goldPrice(P)*1.02,buy=Math.min(Math.floor(Math.floor(P.money*0.25)/price),Math.floor(G.gSt||0)+Math.floor(goldLeft())),sell=Math.floor(P.reserve*0.25);
+  {const e=$('bkGst');e.textContent=`${fmt(G.gSt||0)} bars in the world's storage${goldLeft()>=1?` + ${fmt(goldLeft())} unowned`:''}`;}
   const bb=$('btnBuyG'),sb=$('btnSellG');
   $('btnBuyGS').textContent=`${fmt(buy)} bars`;bb.disabled=!play||P.locked||buy<1;
   $('btnSellGS').textContent=`${fmt(sell)} bars`;sb.disabled=!play||P.locked||sell<1;
