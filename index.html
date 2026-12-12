@@ -1097,9 +1097,7 @@ em.hos{font-style:normal;font-weight:600}em.hos.h0{color:var(--good)}em.hos.h1{c
 .rlm svg.sic,.rlm .ric svg,.rlm .pc svg{width:15px;height:15px}
 .rlm .rhead h4{font-size:12.5px;letter-spacing:.06em}
 .rlm .rhead h4 b{font-size:12px}
-.rlm .explain{margin-top:1px;font-size:12px;line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;cursor:pointer}
-.rlm .explain.open{display:block;-webkit-line-clamp:unset;line-clamp:none}
-.rlm .explain:hover{color:var(--paper)}
+.rlm .explain{margin-top:1px;font-size:12px;line-height:1.35}
 .kv{gap:2px 10px;font-size:12.5px}
 .kv dd{font-size:12px}
 .kv.big,.kv.big dd{font-size:13.5px}
@@ -1118,7 +1116,25 @@ em.hos{font-style:normal;font-weight:600}em.hos.h0{color:var(--good)}em.hos.h1{c
 .hint{font-size:12px}
 @media (min-width:761px) and (min-height:521px){
   #ledger .pane{grid-template-columns:repeat(auto-fill,minmax(270px,1fr));column-gap:14px;row-gap:10px}
+  #ledger .rlm .rcard.hero{grid-column:1/-1}
+  #ledger .rlm .rcard.hero .stiles{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+/* Realm cards fold down to one line (title and its number); tap the title to open the card and read what it means */
+.rlm .rcard.fold>:not(.rhead){display:none!important}
+.rlm .rcard.fold .explain{display:none}
+.rlm .rcard.fold{padding:7px 10px}
+.rlm .rcard.fold .rhead{align-items:center}
+.rlm .rcard:not(.hero) .rhead{cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.rlm .rcard:not(.hero) .rhead:focus-visible{outline:2px solid var(--holo);outline-offset:3px;border-radius:4px}
+.rlm .rchev{flex:none;align-self:center;position:relative;width:20px;height:20px;display:grid;place-items:center;color:var(--muted)}
+.rlm .rchev svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.rlm .rcard.fold .rchev svg{transform:rotate(-90deg)}
+.rlm .rhead:hover .rchev{color:var(--paper)}
+.rlm .rcard.need .rchev::after{content:'';position:absolute;top:0;right:0;width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 6px var(--gold)}
+.rlm .rcard:not(.fold) .rsum{display:none}
+#ledger .blist{grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))}
+#ledger .bld .ds{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+#ledger .bld[aria-pressed="true"] .ds{display:block;-webkit-line-clamp:unset;line-clamp:none}
 </style>
 
 <div id="app">
@@ -1320,7 +1336,7 @@ em.hos{font-style:normal;font-weight:600}em.hos.h0{color:var(--good)}em.hos.h1{c
         <p class="hint" id="happyHint"></p>
       </div>
       <div class="block rcard">
-        <div class="rhead"><span class="ric"><svg><use href="#ic-leader"/></svg></span><div><h4>Your leader</h4><p class="explain" id="campExplain">Your country votes on its real-world schedule. Voters reward a growing economy: grow it and campaign before each vote.</p></div></div>
+        <div class="rhead"><span class="ric"><svg><use href="#ic-leader"/></svg></span><div><h4>Your leader <b class="rsum" id="rsLead"></b></h4><p class="explain" id="campExplain">Your country votes on its real-world schedule. Voters reward a growing economy: grow it and campaign before each vote.</p></div></div>
         <div class="eyebrow"><span id="presLbl">President</span> <b id="presName">–</b></div>
         <div class="eyebrow">Approval <b id="apprVal">60%</b></div>
         <div class="meter vote"><div id="apprFill"></div></div>
@@ -1343,18 +1359,18 @@ em.hos{font-style:normal;font-weight:600}em.hos.h0{color:var(--good)}em.hos.h1{c
         <p class="hint" id="electHint"></p>
       </div>
       <div class="block rcard" id="coCard">
-        <div class="rhead"><span class="ric"><svg><use href="#ic-coin"/></svg></span><div><h4>Companies</h4><p class="explain">Your country's big companies power its economy. They like low taxes, peace, steady money and a calm government. Happy companies offer deals; angry ones threaten to leave.</p></div></div>
+        <div class="rhead"><span class="ric"><svg><use href="#ic-coin"/></svg></span><div><h4>Companies <b class="rsum" id="rsCo"></b></h4><p class="explain">Your country's big companies power its economy. They like low taxes, peace, steady money and a calm government. Happy companies offer deals; angry ones threaten to leave.</p></div></div>
         <div class="eyebrow">Company boost <b id="coBoost">–</b></div>
         <div class="co-list" id="coList"></div>
         <p class="hint">Values are rounded real-world values. Company names are changed a little, and every boss is made up.</p>
       </div>
       <div class="block rcard">
-        <div class="rhead"><span class="ric"><svg><use href="#ic-scales"/></svg></span><div><h4>World Assembly</h4><p class="explain">Every 4 years the leaders vote to punish a country that attacks others. That country earns half its income, can't buy gold, and must not attack anyone until the next vote, or the whole world goes to war with it. Leaders who vote get 5,000 gold bars (the punished one gets 1,000); if nobody votes, everyone gets 200.</p></div></div>
+        <div class="rhead"><span class="ric"><svg><use href="#ic-scales"/></svg></span><div><h4>World Assembly <b class="rsum" id="rsAsm"></b></h4><p class="explain">Every 4 years the leaders vote to punish a country that attacks others. That country earns half its income, can't buy gold, and must not attack anyone until the next vote, or the whole world goes to war with it. Leaders who vote get 5,000 gold bars (the punished one gets 1,000); if nobody votes, everyone gets 200.</p></div></div>
         <dl class="kv"><dt>Next session</dt><dd id="asmNextV">Year 4</dd><dt>Sanctioned now</dt><dd id="asmNowV">Nobody</dd><dt>Your hostility</dt><dd id="asmHosV">Peaceful</dd><dt>Last verdict</dt><dd id="asmLastV">None yet</dd></dl>
         <button type="button" class="btn ghost sm" id="asmOpenB">Open the chamber</button>
       </div>
       <div class="block rcard">
-        <div class="rhead"><span class="ric"><svg><use href="#ic-box"/></svg></span><div><h4>Supplies</h4><p class="explain">What you have now, and how much you gain (+) or lose (−) every second.</p></div></div>
+        <div class="rhead"><span class="ric"><svg><use href="#ic-box"/></svg></span><div><h4>Supplies <b class="rsum" id="rsSup"></b></h4><p class="explain">What you have now, and how much you gain (+) or lose (−) every second.</p></div></div>
         <table class="ledger"><tbody>
           <tr><td>Food</td><td class="n" id="stFood">0</td><td class="n" id="rtFood">0</td></tr>
           <tr><td>Wood</td><td class="n" id="stWood">0</td><td class="n" id="rtWood">0</td></tr>
@@ -1366,7 +1382,7 @@ em.hos{font-style:normal;font-weight:600}em.hos.h0{color:var(--good)}em.hos.h1{c
         <p class="hint" id="seasonNote"></p>
       </div>
       <div class="block rcard">
-        <div class="rhead"><span class="ric"><svg><use href="#ic-law"/></svg></span><div><h4>Council laws</h4><p class="explain">Special laws your council gave you. Point at one to read it.</p></div></div>
+        <div class="rhead"><span class="ric"><svg><use href="#ic-law"/></svg></span><div><h4>Council laws <b class="rsum" id="rsLaw"></b></h4><p class="explain">Special laws your council gave you. Point at one to read it.</p></div></div>
         <div class="chips" id="cardList"></div>
       </div>
     </section>
@@ -7975,7 +7991,7 @@ function bindAsm(){
   $('ntList').addEventListener('change',e=>{if(e.target.id==='ntShSel'){const P=me();if(P)updateNationTrade(P);}});
   $('ntFr').onclick=()=>{if(ntPartner>=0)issue('frq',ntPartner);};
   $('ntFb').onclick=()=>{if(ntPartner>=0)issue('fbq',ntPartner);};
-  document.querySelectorAll('.rlm .explain').forEach(e=>{e.title='Tap to read more';e.tabIndex=0;const t=()=>{e.classList.toggle('open');e.title=e.classList.contains('open')?'Tap to fold':'Tap to read more';};e.addEventListener('click',t);e.addEventListener('keydown',k=>{if(k.key==='Enter'||k.key===' '){k.preventDefault();t();}});});
+  rcFoldInit();
   $('ntOffers').onclick=e=>{const b=e.target.closest('button[data-ans]');if(!b)return;issue('nta',+b.closest('.ntoff').dataset.id,+b.dataset.ans);};
   document.querySelectorAll('#ntQty button').forEach(b=>b.onclick=()=>{ntQty=+b.dataset.q;document.querySelectorAll('#ntQty button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const P=me();if(P)updateNationTrade(P);});
   document.querySelectorAll('#ntPay button').forEach(b=>b.onclick=()=>{ntPay=b.dataset.p;document.querySelectorAll('#ntPay button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const P=me();if(P)updateNationTrade(P);});
@@ -8041,6 +8057,7 @@ function buildStaticUI(){
      b.innerHTML=`<canvas width="68" height="68"></canvas><span><span class="nm">${AIR[k].name}</span><span class="ds">${AIR_DESC[k]}</span></span><span class="cost"></span>`;b.title=AIR_DESC[k];
      b.onclick=()=>{setMode(mode.k==='air'&&mode.kind===k&&!quick?{k:'attack'}:{k:'air',kind:k});if(quick)closeQuickBuild();};host.appendChild(b);}};
    mk($('alist'),false);mk($('qbAir'),true);}
+  document.querySelectorAll('#blist .bld,#wlist .bld,#btnRaid').forEach(b=>{const d=b.querySelector('.ds');if(d&&!b.title)b.title=d.textContent;});
   /* quick build panel: the same buildings, compact, so players can build from the map (3D, full screen, phones) */
   {const ql=$('qbList');for(const k of BLD_KEYS){const b=document.createElement('button');b.type='button';b.className='bld';b.dataset.type=k;b.setAttribute('aria-pressed','false');
     b.innerHTML=`<canvas width="68" height="68"></canvas><span><span class="nm">${BLD[k].name}<small></small></span><span class="ds">${BLD[k].desc}</span></span><span class="cost"></span>`;b.title=BLD[k].desc;
@@ -8519,6 +8536,22 @@ function updateHUD(){
   $('speedGrp').hidden=!!NET.match;$('mpChip').hidden=!NET.match;
   if(NET.match){const hum=G.nations.filter(n=>n.human&&n.alive).length;$('mpText').textContent=`${NET.srvName} · ${hum} online`;}
 }
+/* Realm cards start folded to one line; tap a title to open the card and read what it means. Your choice is remembered. */
+let RC_FO={};
+function rcFoldSet(c,f){c.classList.toggle('fold',f);const h=c.querySelector('.rhead');h.setAttribute('aria-expanded',String(!f));h.title=f?'Tap to open and read what this means':'Tap to fold';}
+function rcFoldInit(){
+  try{RC_FO=JSON.parse(localStorage.getItem('ltdt-fold')||'{}')||{};}catch(e){RC_FO={};}
+  document.querySelectorAll('#pane-realm .rcard:not(.hero)').forEach((c,i)=>{
+    const h=c.querySelector('.rhead'),k=c.dataset.fk=((c.querySelector('h4')||{}).firstChild?.textContent||'card'+i).trim().toLowerCase();
+    h.setAttribute('role','button');h.tabIndex=0;
+    h.insertAdjacentHTML('beforeend','<span class="rchev" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 8l5 5 5-5"/></svg></span>');
+    rcFoldSet(c,RC_FO[k]!==0);
+    const t=()=>{const f=!c.classList.contains('fold');rcFoldSet(c,f);RC_FO[k]=f?1:0;try{localStorage.setItem('ltdt-fold',JSON.stringify(RC_FO));}catch(e){}};
+    h.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea'))return;t();});
+    h.addEventListener('keydown',e=>{if(e.target!==h)return;if(e.key==='Enter'||e.key===' '){e.preventDefault();t();}});});
+}
+/* open the Realm card holding this element (for the tour) */
+function rcOpen(id){const e=$(id),c=e&&e.closest('#pane-realm .rcard.fold');if(c)rcFoldSet(c,false);}
 function updateRealm(){
   const P=me();
   $('eraName').textContent=ERAS[P.era].name;$('eraNum').textContent=ERAS[P.era].num+' / IV';
@@ -8636,6 +8669,14 @@ function updateRealm(){
        const [hb,lb]=el.querySelectorAll('[data-fch]');hb.disabled=G.phase!=='play'||(c.staff||0)>=cap2;hb.textContent=`Hire ${fmt(fcHire)}`;lb.textContent=`Lay off ${fmt(fcHire)}`;lb.disabled=G.phase!=='play'||!(c.staff>0);
        el.querySelector('.co-fi').textContent=`${k} restaurant${k===1?'':'s'} use ${fmt(k*3*pr/100)} food a second and earn ${fxv(P.inc.diner||0)} ${P.cur} a second after paying ${fxv(P.dWage||0)} in wages. Owners get ${pay}% of the profit: ${fxv(coPx(c)*CO_EARN*coPay(c)*hold/P.fx)} ${P.cur} a second in all, ${fxv(coPx(c)*CO_EARN*coPay(c)*((c.hold&&c.hold[ME])||0)/P.fx)} of it to you. Lower dividends help the company grow (up to +10% meals and a higher share price); higher dividends pay owners more now.${hq?' Your HQ adds 10% meals.':''}`;}}
    $('coBoost').textContent=G.phase==='play'?`+${Math.round(((P.coMul||1)-1)*100)}% GDP and income${P.coBreak>0?` · tax break for ${mmss(P.coBreak)}`:''}`:'–';}
+  {const a=$('asmNextV').textContent;$('rsLead').textContent=Math.round(P.approval)+'% approval';
+   $('rsCo').textContent=G.phase==='play'?`+${Math.round(((P.coMul||1)-1)*100)}% boost`:'';
+   $('rsAsm').textContent=a.startsWith('In session')?'In session now':a.includes('· in ')?'Vote in '+a.split('· in ')[1]:a;
+   $('rsSup').textContent=`${fmtRate(P.rate.money)} money`;
+   $('rsLaw').textContent=P.cards.length?`${P.cards.length} law${P.cards.length===1?'':'s'}`:'None yet';
+   for(const [c,v] of [[$('btnEra').closest('.rcard'),P.era<3&&canAfford(P,eraCost(P))],[$('presName').closest('.rcard'),!!(P.vote&&(campOpen(P)||P.opp>0))],[$('coCard'),(G.cos||[]).some(c=>c.o===P.id&&(c.off||c.thr>0))]]){
+     const was=c.classList.contains('need');c.classList.toggle('need',v);
+     if(v&&!was&&c.classList.contains('fold')&&!(G.time-(c._ao??-1e9)<60)){c._ao=G.time;rcFoldSet(c,false);}}}
   $('cardList').innerHTML=P.cards.length?P.cards.map(id=>{const c=CARDS.find(x=>x.id===id);return `<span class="chip gold" title="${esc(c.text)}">${esc(c.name)}</span>`;}).join(''):'<span class="hint">None yet. Each new era and every other year, the council offers a decree.</span>';
 }
 const CITY_NAMES=['Aurelia','Novagrad','Solace','Meridian','Halcyon','Vantor','Kestrel','Orion','Lumen','Cascade','Zenith','Aston','Pyra','Sable','Corvina','Tessaly','Arcadia','Helix','Ostra','Valen','Quillon','Brightwater','Ironvale','Sunhold','Caldera','Verdant','Highmark','Saltmere'];
@@ -9030,7 +9071,7 @@ const TOUR=[
     task:'Pick <b>Farm</b>, then <b>tap your land</b> to place it.'},
   {el:['#blist'],prep:()=>{setMode({k:'attack'});openTab('build');},title:'What to build first',
     body:()=>`<ul><li><b>Farms</b> and a <b>Lumber Mill</b> so food and wood never run out.</li><li><b>Houses</b> when your population is near its limit.</li><li>A <b>Quarry</b>: stone unlocks the next era.</li><li><b>Trade Centers</b> for money and happiness.</li></ul><p>Greyed-out buildings belong to a later era.</p>`},
-  {el:['#btnEra','#eraNext'],prep:()=>openTab('realm'),title:'Advance through four eras',
+  {el:['#btnEra','#eraNext'],prep:()=>{openTab('realm');rcOpen('btnEra');},title:'Advance through four eras',
     body:()=>`<p>Medieval, Renaissance, Industrial, Modern. Each era unlocks stronger buildings and weapons. When you can pay the cost shown, press <b>Advance era</b>.</p><p>Each new era, and every two years, your council proposes three decrees. You pass one.</p>`},
   {el:['#nextTip'],box:el=>el.closest('.nextstep')||el,prep:()=>openTab('realm'),title:'Not sure what to do?',
     body:()=>`<p>The <b>Next step</b> tip on the Realm tab always tells you what your empire needs right now.</p><p>The Realm tab also shows your happiness, your elections and the World Assembly. Keep happiness above 25 or rebels take land.</p><p>Your country votes on its real-world schedule. Voters reward a growing economy, and in the last 2 minutes before each vote you can campaign: rallies, ads, town halls, a debate and a promise. Lose, and the opposition governs for 3 minutes.</p><p>Your country's big companies add up to 30% to your GDP and income. Keep taxes low and the country peaceful and stable, and they offer deals; anger them and they pull their money out.</p>`},
