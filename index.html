@@ -1368,6 +1368,8 @@ body.home #rich{display:none}
         </div>
         <dl class="kv">
           <dt>Homes used<span class="q">Soldiers and workers out of the room your houses give</span></dt><dd id="rAW">0</dd>
+          <dt>Ages<span class="q">Nobody lives past 100</span></dt><dd id="rAge">–</dd>
+          <dt>Old age<span class="q">You and CEOs never age</span></dt><dd id="rOld">–</dd>
           <dt>Land</dt><dd id="rLand">0</dd>
           <dt>Coast</dt><dd id="rCoast">0</dd>
         </dl>
@@ -3004,6 +3006,26 @@ const TR_N=16,TR_OFF=5000,TR_CAP=5e8,TR_STY=['currency trend trader','currency b
 function usdFx(){const U=G.nations.find(q=>q.alive&&q.cur==='USD');return U?U.fx:1;}
 function trInit(){G.trd=[];const u=usdFx();for(let i=0;i<TR_N;i++){const h=((Math.imul((G.opts.seed>>>0)^Math.imul(i+311,2654435761),2246822519)>>>0)%1000)/1000;
   G.trd.push({i,nm:presName(G.opts.seed,900+i,77),sty:i%4,cash:(1+19*h)*1e6*u,fx:{},fc:{},lf:{},lp:{},n:0,lt:'',real:0,w:0,capd:0});}}
+/* old age: a year is YEAR_S (120) seconds and nobody lives past AGE_MAX (100) years. Each nation keeps the share of its people at
+   each age; babies start at 0, every new year everyone turns a year older, and those aged 99 die through the year as they reach 100. New people are babies at up to AGE_BIRTH (2%) of the people a year; the
+   rest of a nation's growth are settlers of every age (AGE_S). Other leaders and the traders die at 100 too and an heir takes over;
+   players and company CEOs never age */
+const AGE_MAX=100,AGE_B=1,AGE_N=AGE_MAX/AGE_B,AGE_BIRTH=0.02;
+const AGE_S=(()=>{const a=[];let t=0;for(let i=0;i<AGE_N;i++){a.push(Math.exp(-(i*AGE_B+AGE_B/2)/35));t+=a[i];}return a.map(x=>x/t);})();
+function ageH(a,b){return ((Math.imul((G.opts.seed>>>0)^Math.imul(a+1,2654435761)^Math.imul(b+5,40503),2246822519)>>>0)%1000)/1000;}
+function agInit(n){const a=AGE_S.slice();
+  n.ag=a;n.agP=Math.floor((G.year-1)/AGE_B);n.agY=G.year;n.agDy=0;n.agDl=0;}
+function agAge(b){return Math.floor((G.time-b)/YEAR_S);}
+function ageTick(){
+  for(const n of G.nations){if(!n.alive||n.human)continue;if(n.pb==null)n.pb=G.time-(45+30*ageH(n.id,17))*YEAR_S;
+    if(G.time-n.pb<AGE_MAX*YEAR_S||(G.cos||[]).some(c=>c.ceoP===n.id))continue;
+    const old=n.pres,off=polOf(n).office.toLowerCase();n.pg=(n.pg||0)+1;n.pres=presName(G.opts.seed,n.id,5000+n.pg*97+G.year);n.pb=G.time-(40+25*ageH(n.id,G.year*3+2))*YEAR_S;
+    log(-1,null,`${old}, ${off} of ${n.name}, died of old age at 100. ${n.pres} takes over.`,'info');mv(n,'age',`${old} died of old age at 100; ${n.pres} took over`,'pol');}
+  for(const t of G.trd||[]){if(t.b==null)t.b=G.time-(25+55*ageH(900+t.i,23))*YEAR_S;
+    if(G.time-t.b<AGE_MAX*YEAR_S)continue;
+    const old=t.nm;t.g=(t.g||0)+1;t.nm=presName(G.opts.seed,900+t.i,77+t.g*13);t.b=G.time-(25+20*ageH(900+t.i,t.g*7+1))*YEAR_S;t.lt=`inherited ${old}'s fortune`;
+    log(-1,null,`The trader ${old} died of old age at 100. ${t.nm} inherits the fortune.`,'info');}
+}
 function trWorth(t){let w=t.cash;for(const j in t.fx){const X=G.nations[j];if(X&&X.alive)w+=t.fx[j]*X.fx;}const k=TR_OFF+t.i;for(const c of G.cos||[]){const h=c.hold&&c.hold[k];if(h>0)w+=h*coPx(c);}return w;}
 function trTick(){
   if(!G.trd)trInit();const u=usdFx(),cap=TR_CAP*u;
@@ -3194,6 +3216,15 @@ function economy(n,dt){
   if(n.starving)g=Math.min(g,0)-pop*0.006;
   g*=dt;
   n.troops+=g*n.troopRatio;n.workers+=g*(1-n.troopRatio);
+  {if(!n.ag)agInit(n);const ag=n.ag,P0=popOf(n);let dd=0;
+   if(n.agY!==G.year){n.agDl=n.agDy||0;n.agDy=0;n.agY=G.year;}
+   const gn=Math.max(0,g)+(n.agIn||0);n.agIn=0;
+   if(gn>0&&P0>0){const bb=Math.min(gn,Math.max(0,P0-gn)*AGE_BIRTH*dt/YEAR_S)/P0,st=Math.min(1,gn/P0)-bb;for(let i=0;i<AGE_N;i++)ag[i]=ag[i]*(1-bb-st)+AGE_S[i]*st;ag[0]+=bb;}
+   const per=Math.floor((G.year-1)/AGE_B);
+   if(n.agP!==per){n.agP=per;dd=ag[AGE_N-1];for(let i=AGE_N-1;i>0;i--)ag[i]=ag[i-1];ag[0]=0;}
+   else{const tl=(per+1)*AGE_B*YEAR_S-G.time,d=ag[AGE_N-1]*Math.min(1,dt/Math.max(dt,tl));ag[AGE_N-1]-=d;dd=d;}
+   if(dd>0){const k=1/Math.max(1e-9,1-dd);let t=0;for(let i=0;i<AGE_N;i++){ag[i]*=k;t+=ag[i];}if(t>0&&Math.abs(t-1)>1e-9)for(let i=0;i<AGE_N;i++)ag[i]/=t;
+     if(P0>0){const ua=n.urbanArmy||0,rt=Math.max(0,n.troops-ua)*dd;n.troops-=rt;n.workers-=n.workers*dd;n._aAdd=(n._aAdd||0)-rt;n.agU=(n.agU||0)+dd;n.agDy=(n.agDy||0)+dd*P0;}}}
   const ua=n.urbanArmy||0,tgt=(n.troops-ua+n.workers)*n.troopRatio,sh=(tgt-(n.troops-ua))*Math.min(1,0.1*dt);
   n.troops+=sh;n.workers-=sh;n._aAdd=(n._aAdd||0)+g*n.troopRatio+sh;
   /* the Army share also applies to city citizens: that share of every city serves as troops (1:1), the rest work and pay city taxes */
@@ -3980,10 +4011,12 @@ function secondly(){
   for(const b of G.buildings){
     if(b.dead||b.type!=='city')continue;
     const n=ns[b.owner];if(!b.lvl){b.lvl=1;b.res=b.res||150000;}if(b.lvl>CITY_MAX)b.lvl=CITY_MAX;
+    if(n.agU>0)b.res*=1-Math.min(0.5,n.agU);
     const cap=b.lvl*1e6*(n.popK||1);b.cap=cap;
-    if(n.starving)b.res*=0.985;else if(n.poverty>0.25)b.res*=1-0.006*n.poverty;else b.res+=(cap-b.res)*0.008*(0.4+n.happiness/100);
+    if(n.starving)b.res*=0.985;else if(n.poverty>0.25)b.res*=1-0.006*n.poverty;else{const gr=(cap-b.res)*0.008*(0.4+n.happiness/100);b.res+=gr;if(gr>0)n.agIn=(n.agIn||0)+gr;}
     if(b.res>cap)b.res=cap;n.urban+=b.res;n.urbanCap+=cap;
   }
+  for(const n of ns)n.agU=0;
   /* citizen soldiers share the army's losses; the fallen are gone from their cities */
   {const field=new Float64Array(ns.length);for(const a of G.attacks)field[a.a]+=Math.max(0,a.troops);for(const b of G.boats)field[b.o]+=Math.max(0,b.troops);
    for(const n of ns){
@@ -4022,6 +4055,7 @@ function secondly(){
     if(n.mandate>0)n.mandate=Math.max(0,n.mandate-1);
     if(G.phase==='play')campTick(n);
   }
+  ageTick();
   if(G.phase==='play'){coTick();cmTick();trTick();
     for(const n of ns)if(n.alive&&!n.human){const lc=WAGE_MIN*n.pl,w=n.wage||WAGE_MIN;if(w<lc*1.02||w>Math.max(WAGE_MIN,lc*1.6))n.wage=clamp(Math.ceil(lc*1.15),WAGE_MIN,WAGE_MAX);}}
   for(const n of ns)if(n.alive&&n.human&&n.poverty>0.2&&n.povLog<G.time-90){n.povLog=G.time;log(n.id,`Poverty is spreading: the ${n.cur} buys too little food and prices are ${n.pl.toFixed(1)}× normal. Buy back your currency with gold, raise interest rates or cut taxes before the people revolt.`,null,'bad');}
@@ -4936,7 +4970,7 @@ function holdElections(){
     if(won){kept++;n.mandate=120;n.crisis=0;keepPromise(n);}
     else{
       out++;n.mandate=0;n.money*=0.85;
-      if(!n.human){n.crisis=120;n.pres=presName(G.opts.seed,n.id,G.year);n.wal=0;n.pers={aggr:R(),build:R()};n.approval=55;if(p.dem)n.party=1-n.party;}
+      if(!n.human){n.crisis=120;n.pres=presName(G.opts.seed,n.id,G.year);n.pb=G.time-(40+25*ageH(n.id,G.year*3+1))*YEAR_S;n.wal=0;n.pers={aggr:R(),build:R()};n.approval=55;if(p.dem)n.party=1-n.party;}
       else{n.opp=OPP_LEN;n.crisis=OPP_LEN;}
     }
     if(n.human)log(n.id,won?(p.dem?`You won the ${p.vote} with ${pct}%. The economy grew ${gp}% since the last vote. Your mandate lifts happiness for 2 minutes.`:`${p.body[0].toUpperCase()+p.body.slice(1)} keeps you as ${p.office} with ${pct}% support. The economy grew ${gp}%. Your mandate lifts happiness for 2 minutes.`)
@@ -7788,7 +7822,7 @@ function richSample(){
 /* the people on the chart and list: the six richest of the chosen group, with their history */
 function richRows(){
   const u=usdFx(),rows=[];
-  if(richView==='trd'){for(const t of G.trd||[])rows.push({nm:t.nm,sub:TR_STY[t.sty],cap:!!t.capd,w:(t.w||0)/u,sr:RH&&RH.tr[t.i],me:false});}
+  if(richView==='trd'){for(const t of G.trd||[])rows.push({nm:t.nm,sub:(t.b!=null?`age ${agAge(t.b)} · `:'')+TR_STY[t.sty],cap:!!t.capd,w:(t.w||0)/u,sr:RH&&RH.tr[t.i],me:false});}
   else for(const c of G.cos||[]){const H=G.nations[c.o];if(!H||!H.alive)continue;rows.push({nm:c.ceo,sub:`${c.nm} · owns ${coPct(coCs(c))}`,cap:false,w:coVal(c)*coCs(c)/u,sr:RH&&RH.ceo[c.id],me:c.ceoP===ME&&c.o===ME});}
   rows.sort((a,b)=>b.w-a.w);return rows.slice(0,6);
 }
@@ -8768,7 +8802,7 @@ function giftGoldAmount(){const P=me();return Math.max(1,Math.floor((P?P.reserve
 function updateInspector(){
   if(!G||selNation<0||!$('iName'))return;
   const n=G.nations[selNation],P=me();if(!n||!P)return;
-  $('iPres').textContent=n.pres+(n.id===ME?' (you)':'');
+  $('iPres').textContent=n.pres+(n.id===ME?' (you)':!n.human&&n.pb!=null?`, age ${agAge(n.pb)}`:'');
   {const pol=polOf(n),pty=pol.parties[n.party===1?1:0],gv=n.opp>0?`The opposition (${pol.parties[n.party===1?0:1]}) governs, ${mmss(n.opp)} left`:pty;
    {const cl=(G.cos||[]).filter(c=>c.o===n.id);$('iCos').textContent=cl.length?cl.slice(0,4).map(c=>c.nm).join(', ')+(cl.length>4?` and ${cl.length-4} more`:'')+` · +${Math.round(((n.coMul||1)-1)*100)}% GDP`:'None';}
    $('iOffice').textContent=pol.office;$('iGovt').textContent=G.phase!=='play'||!n.vote?`${pol.country} · ${pol.vote} every ${pol.term} years`:`${gv} · ${pol.country} · next vote Year ${n.vote}${campOpen(n)||n.opp>0?` · polling ${Math.round(n.poll||50)}%`:''}`;}$('iAppr').textContent=Math.round(n.approval)+'%'+(n.lastElect?` · ${n.lastElect.won?'won':'lost'} with ${n.lastElect.pct}% in Year ${n.lastElect.year}`:'');$('iVal').textContent=fmt(n.val)+' WC';$('iCur').textContent=`${n.cur} · ${fxv(n.fx)} WC · gold ${fxv(goldPrice(n))} ${n.cur}/bar`;$('iEco').textContent=`GDP ${fmt(n.gdp)} · #${gdpRank(n)}${n.id===G.top?' · world reserve':''}`;$('iGold').textContent=fmt(n.reserve)+' bars';
@@ -8926,7 +8960,10 @@ function updateRealm(){
   }else{$('eraNext').textContent='Your empire has reached the final era.';be.hidden=true;}
   const pop=P.troops+P.workers;
   {const cit=pop+(P.urban||0),cap=P.maxPop+(P.urbanCap||0);$('rPopTxt').textContent=`${fmt(cit)} / ${fmt(cap)}`;$('popFill').style.width=clamp(cit/cap*100,0,100)+'%';
-   $('rAW').textContent=`${fmt(pop)} / ${fmt(P.maxPop)}`;$('rCity').textContent=fmt(P.urban||0);$('rCars').textContent=fmt(P.cars||0);}
+   $('rAW').textContent=`${fmt(pop)} / ${fmt(P.maxPop)}`;
+   if(P.ag){const ag=P.ag,tau=(G.time/YEAR_S)-Math.floor((G.year-1)/AGE_B)*AGE_B;let av=0,y=0,o=0;for(let i=0;i<AGE_N;i++){av+=ag[i]*Math.min(AGE_MAX,i*AGE_B+tau*(i?1:0.5));if(i*AGE_B<15)y+=ag[i];if(i*AGE_B>=65)o+=ag[i];}
+     $('rAge').textContent=`average ${Math.round(av)} · under 15: ${Math.round(y*100)}% · 65+: ${Math.round(o*100)}%`;
+     $('rOld').textContent=`${fmt(P.agDy||0)} died this year · ${fmt(P.agDl||0)} last year`;}$('rCity').textContent=fmt(P.urban||0);$('rCars').textContent=fmt(P.cars||0);}
   $('rArmy').textContent=fmt(P.troops);$('rWork').textContent=fmt(P.workers);
   $('rLand').textContent=`${fmt(P.tiles)} tiles · ${pct(P.tiles/G.totalLand)}`;$('rCoast').textContent=`${fmt(P.coastTiles)} tiles`;
   updateCities(P);
@@ -9239,7 +9276,7 @@ function walWorth(n){
 function richList(){
   const L=[];
   for(const n of G.nations){if(!n.alive||!n.spawned)continue;const ceoOf=(G.cos||[]).filter(c=>c.ceoP===n.id&&c.o===n.id).map(c=>c.nm);
-    L.push({nm:n.pres,role:`${polOf(n).office} of ${n.name}${ceoOf.length?` · CEO of ${ceoOf.join(', ')}`:''}`,w:walWorth(n).tot,me:n.id===ME,css:n.css});}
+    L.push({nm:n.pres,role:`${polOf(n).office} of ${n.name}${ceoOf.length?` · CEO of ${ceoOf.join(', ')}`:''}${!n.human&&n.pb!=null?` · age ${agAge(n.pb)}`:''}`,w:walWorth(n).tot,me:n.id===ME,css:n.css});}
   for(const c of G.cos||[]){const H=G.nations[c.o];if(!H||!H.alive||c.ceoP===c.o)continue;L.push({nm:c.ceo,role:`CEO of ${c.nm} · owns ${coPct(coCs(c))}`,w:coVal(c)*coCs(c),me:false,css:H.css});}
   L.sort((a,b)=>b.w-a.w);return L;
 }
@@ -9262,7 +9299,7 @@ function updateTraders(){
   const box=$('trdList'),P=me();if(!box||!P)return;
   if(!G.trd||G.phase!=='play'){const h='<li class="gap">Traders start trading when the war for the map begins.</li>';if(box.dataset.k!==h){box.dataset.k=h;box.innerHTML=h;}$('trdTot').textContent='';return;}
   const L=G.trd.slice().sort((a,b)=>(b.w||0)-(a.w||0)).slice(0,10),u=usdFx();
-  const h=L.map((t,i)=>`<li><span class="rk">${i+1}</span><span class="who"><b>${esc(t.nm)}${t.capd?'<span class="cap">500M limit</span>':''}</b><small>${esc(TR_STY[t.sty])}${t.lt?' · '+esc(t.lt):''}</small></span><span class="nw">${fmt2((t.w||0)/P.fx)} ${esc(P.cur)}<small style="display:block;font-weight:500;color:var(--muted)">$${fmt2((t.w||0)/u)}</small></span></li>`).join('');
+  const h=L.map((t,i)=>`<li><span class="rk">${i+1}</span><span class="who"><b>${esc(t.nm)}${t.capd?'<span class="cap">500M limit</span>':''}</b><small>${t.b!=null?`age ${agAge(t.b)} · `:''}${esc(TR_STY[t.sty])}${t.lt?' · '+esc(t.lt):''}</small></span><span class="nw">${fmt2((t.w||0)/P.fx)} ${esc(P.cur)}<small style="display:block;font-weight:500;color:var(--muted)">$${fmt2((t.w||0)/u)}</small></span></li>`).join('');
   if(box.dataset.k!==h){box.dataset.k=h;box.innerHTML=h;}
   $('trdTot').textContent=`${G.trd.length} traders`;
 }
