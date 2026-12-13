@@ -1752,8 +1752,8 @@ function phPx(c,i){return c&&c.php&&c.php[i]>0?Math.min(PH_MAX,c.php[i]):PHONES[
 /* a company's lineup at its prices: what each buyer brings on average (rev), the share still buying (dem) and the average price */
 function phMix(c){let r=0,d=0;for(let i=0;i<PHONES.length;i++){const m=PHONES[i],p=phPx(c,i),di=p>m.px*PH_REACT?Math.pow(p/(m.px*PH_REACT),-1.2):1;r+=m.w*p*di;d+=m.w*di;}return {rev:r,dem:d,avg:r/Math.max(1e-9,d)};}
 function popOf(n){return Math.max(0,n.troops-(n.urbanArmy||0)+n.workers+(n.urban||0));}
-/* your restaurants' dishes can have any price; customers and citizens react once the menu's prices add up to MENU_REACT (48,000) */
-const MENU_REACT=48000,MENU_MAX=1e12;
+/* your restaurants' dishes can have any price; customers and citizens react once the menu's prices add up to MENU_REACT (200,000) */
+const MENU_REACT=200000,MENU_MAX=1e12;
 function menuTot(c){let t=0;for(let i=0;i<MENU.length;i++)t+=menuPx(c,i);return t;}
 /* the Great Powers: four AI nations sign a pact when the game begins. They never fight each other, grow 30% faster, take other AI
    nations' land at 55% of the usual troop cost, and other AI nations need 2.2 times the troops to take theirs and rarely try */
@@ -3088,8 +3088,8 @@ function economy(n,dt){
   /* meal prices: 8 is normal. Dearer meals earn more on each sale but fewer people buy them, and the meals nobody buys are wasted
      (half their value lost). Held at 2,000 or more, customers drift away until, after about two years, nobody comes */
   /* the menu: each dish earns its price over the average normal order, weighted by its share of the orders. Dishes can have any
-     price; while the menu's prices add up to under MENU_REACT (48,000) customers buy as usual. From a total of 48,000 fewer people
-     buy, and while it stays there customers walk away (all gone after about two years); back under 48,000 they slowly come back */
+     price; while the menu's prices add up to under MENU_REACT (200,000) customers buy as usual. From a total of 200,000 fewer people
+     buy, and while it stays there customers walk away (all gone after about two years); back under 200,000 they slowly come back */
   let mm=0,mTot=0;for(let i=0;i<MENU.length;i++){const m=MENU[i],px=menuPx(fco,i);mm+=m.w*px/MENU_AVG;mTot+=px;}
   const dRaw=mTot>=MENU_REACT?Math.pow(mTot/MENU_REACT,-1.2):1;n.menuTot=mTot;
   if(fco){let ft=fco.fat||0;ft+=(mTot>=MENU_REACT?1/240:-1/180)*dt;fco.fat=clamp(ft,0,1);}
@@ -4608,9 +4608,9 @@ function foodCoAct(A,cid,what,v){
     return {msg:`${c.nm} now sells ${D.name.toLowerCase()} for ${fmt(p)} ${A.cur}${p===D.px0?' (normal)':''}.${p>=PROD_REACT?' At 48,000 or more fewer people buy, your citizens are unhappy, and up to half your customers walk away over about two years.':' Customers keep buying everything below 48,000.'}`,kind:p>=PROD_REACT?'warn':'good'};}
   if(/^m\d$/.test(what)){const i=+what[1],m=MENU[i];if(!m)return null;const p=clamp(Math.round(+v)||m.px,1,MENU_MAX);c.menu=c.menu||MENU.map((q,j)=>menuPx(c,j));if(p===c.menu[i])return null;c.menu[i]=p;
     mv(A,'fcm'+i,`set the price of ${m.nm.toLowerCase()} at ${c.nm} to ${fmt(p)} ${A.cur}`,'mv');const t=menuTot(c);
-    return {msg:`${m.nm} at ${c.nm} now costs ${fmt(p)} ${A.cur}${p===m.px?' (normal)':''}. Your menu totals ${fmt(t)}.${t>=MENU_REACT?' From a total of 48,000 fewer people buy, your citizens are unhappy, and customers walk away.':' Customers keep buying until the menu totals 48,000.'}`,kind:t>=MENU_REACT?'warn':'good'};}
+    return {msg:`${m.nm} at ${c.nm} now costs ${fmt(p)} ${A.cur}${p===m.px?' (normal)':''}. Your menu totals ${fmt(t)}.${t>=MENU_REACT?' From a total of 200,000 fewer people buy, your citizens are unhappy, and customers walk away.':' Customers keep buying until the menu totals 200,000.'}`,kind:t>=MENU_REACT?'warn':'good'};}
   if(what==='price'){const p=+v<=8?8:clamp(Math.round(+v),100,PRICE_MAX);c.menu=null;if(p===(c.mp||8))return null;const up=p>(c.mp||8);c.mp=p;mv(A,'fcm',`set meal prices at ${c.nm} to ${fmt(p)} ${A.cur}`,'mv');
-    return {msg:p===8?`${c.nm} is back to normal meal prices (8 ${A.cur}). Customers return as they forget the high prices.`:`${c.nm} now charges ${fmt(p)} ${A.cur} a meal.${menuTot(c)>=MENU_REACT?` Your menu totals ${fmt(menuTot(c))}: from a total of 48,000 fewer people buy, your citizens are unhappy, and customers walk away: after about two years nobody comes.`:` Your menu totals ${fmt(menuTot(c))}; customers keep buying until it reaches 48,000.`}`,kind:menuTot(c)>=MENU_REACT?'warn':'good'};}
+    return {msg:p===8?`${c.nm} is back to normal meal prices (8 ${A.cur}). Customers return as they forget the high prices.`:`${c.nm} now charges ${fmt(p)} ${A.cur} a meal.${menuTot(c)>=MENU_REACT?` Your menu totals ${fmt(menuTot(c))}: from a total of 200,000 fewer people buy, your citizens are unhappy, and customers walk away: after about two years nobody comes.`:` Your menu totals ${fmt(menuTot(c))}; customers keep buying until it reaches 200,000.`}`,kind:menuTot(c)>=MENU_REACT?'warn':'good'};}
   if(what==='prod'){const p=clamp(Math.round((+v||100)/25)*25,50,500)/100;if(p===(c.pr||1))return null;c.pr=p;mv(A,'fcp',`set ${c.nm}'s production to ${Math.round(p*100)}%`,'mv');
     return {msg:`${c.nm} now runs at ${Math.round(p*100)}% production: its restaurants use ${fmt((A.b.diner||0)*3*p)} food a second.`,kind:'good'};}
   if(what==='pay'){const p=clamp(Math.round((+v||30)/10)*10,10,50)/100,o=coPay(c);if(p===o)return null;c.pay=p;c.mood=clamp(c.mood+(p>o?2:-2),0,100);mv(A,'fcd',`set ${c.nm}'s dividends to ${Math.round(p*100)}% of profit`,'mv');
@@ -9000,7 +9000,7 @@ function updateRealm(){
      if(c.k===-2){const pr=Math.round((c.pr||1)*100),pay=Math.round(coPay(c)*100),k=P.b.diner||0,cap=k*500,st=Math.round(P.dStaff||0),hold=coHeld(c);
        el.querySelectorAll('[data-fcw="prod"] button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.fcv===pr)));
        {const mp=Math.round(P.dMm>0?8*P.dMm:8),dem=P.dDem==null?1:P.dDem,fat=c.fat||0,hpm=P.hParts&&P.hParts.mealpx||0;
-        const mt=menuTot(c),mte=el.querySelector('.co-mt');if(mte){mte.textContent=`· total ${fmt(mt)} of 48,000`;mte.className='co-mt'+(mt>=MENU_REACT?' bad':'');}
+        const mt=menuTot(c),mte=el.querySelector('.co-mt');if(mte){mte.textContent=`· total ${fmt(mt)} of 200,000`;mte.className='co-mt'+(mt>=MENU_REACT?' bad':'');}
         el.querySelectorAll('.co-mi[data-mi]').forEach(r=>{const i=+r.dataset.mi,px=menuPx(c,i),inp=r.querySelector('input');if(document.activeElement!==inp)inp.value=String(px);r.classList.toggle('hi',mt>=MENU_REACT);r.classList.toggle('up',px>MENU[i].px&&mt<MENU_REACT);});
         for(const k in PRODS){const D=PRODS[k],pl=el.querySelector(`.co-pl[data-pl="${k}"]`);if(!pl)continue;const cnt=P.b[D.b]||0,px=c.pp&&c.pp[k]>0?c.pp[k]:D.px0,pd=P.pDem&&P.pDem[k]!=null?P.pDem[k]:1,pf=c.pf&&c.pf[k]||0;
           if(k==='phone'){const mx=phMix(c),ca=(P.fabK&&P.fabK.phone)||0,want=popOf(P)/PH_LIFE,t=pl.querySelector('.co-pd'),sp=Math.round((P.phSupF||0)*100);
@@ -9016,7 +9016,7 @@ function updateRealm(){
           t.textContent=cnt||ca?`${cnt} ${D.b==='phonefab'?`phone factor${cnt===1?'y':'ies'}`:`appliance plant${cnt===1?'':'s'}`}${ca?` + ${ca} abroad`:''} · sold at ${fmt(px)} ${P.cur}${px===D.px0?' (normal)':` (${(px/D.px0).toFixed(px<D.px0*10?1:0)}× normal)`} · customers buy ${Math.round(Math.min(1,pd)*100)}%${pf>0.005?` · ${Math.round(pf*100)}% walked away (at most half)`:''}${px<PROD_REACT&&px>D.px0?' · they only mind from 48,000':''}`
             :`Build a${D.b==='applfab'?'n Appliance Plant (Industrial era)':' Phone Factory (Modern era)'} to make ${D.name.toLowerCase()}. You can set the price now.`;}
         const de=el.querySelector('.co-dem');de.className='co-dem'+(fat>0.5||hpm<=-15?' bad':mp>8?' warn':'');
-        de.textContent=`An average meal earns ${fmt(mp)} ${P.cur}${mp===8?' (normal)':` (${(mp/8).toFixed(mp<80?1:0)}× normal)`}. ${Math.round(Math.min(1,dem)*100)}% of meals sell${dem<0.999?' (the rest go to waste)':''}.${fat>0.005?` ${Math.round(fat*100)}% of customers left over high prices${mt>=MENU_REACT?' and more are leaving':' and they slowly come back'}.`:mt>=MENU_REACT?` The menu adds up to ${fmt(mt)}, over 48,000: customers start leaving.`:mp>8?` Customers only mind once the menu adds up to 48,000 (now ${fmt(mt)}).`:''}${hpm<-0.5?` Happiness ${Math.round(hpm)}.`:''}`;}
+        de.textContent=`An average meal earns ${fmt(mp)} ${P.cur}${mp===8?' (normal)':` (${(mp/8).toFixed(mp<80?1:0)}× normal)`}. ${Math.round(Math.min(1,dem)*100)}% of meals sell${dem<0.999?' (the rest go to waste)':''}.${fat>0.005?` ${Math.round(fat*100)}% of customers left over high prices${mt>=MENU_REACT?' and more are leaving':' and they slowly come back'}.`:mt>=MENU_REACT?` The menu adds up to ${fmt(mt)}, over 200,000: customers start leaving.`:mp>8?` Customers only mind once the menu adds up to 200,000 (now ${fmt(mt)}).`:''}${hpm<-0.5?` Happiness ${Math.round(hpm)}.`:''}`;}
        el.querySelectorAll('[data-fcw="pay"] button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.fcv===pay)));
        const cap2=Math.min(100000,cap),hq=!!P.b.hq,val=coVal(c);
        el.querySelector('.co-v').textContent=`Worth ${fmt(val/P.fx)} ${P.cur}`;el.querySelector('.co-v').title=`${fmt(val)} WC`;
@@ -10134,7 +10134,34 @@ function leaveGame(where){
 }
 
 /* ---------- Save ---------- */
-function saveQuiet(){try{const sv=serialize();localStorage.setItem(saveKey(),JSON.stringify(sv));try{localStorage.setItem(saveKey()+':meta',JSON.stringify({at:Date.now(),year:sv.year,emp:G.nations[ME]?G.nations[ME].name:''}));}catch(e){}accSaveSoon();return true;}catch(e){return false;}}
+/* the charts and candles go with the save, in their own slot next to it: the market lines (last 5 minutes), the candles of your
+   currency and of gold (30 minutes of second candles and a day of minute candles), each company's candles (4 minutes and 12 hours),
+   the lines you drew on charts and the Richest panel. Continuing the war (or reloading) brings them back instead of starting over.
+   If there is not enough room it keeps less, and the save itself always comes first */
+const r6=v=>v==null||!isFinite(v)?null:+(+v).toPrecision(6),aPk=a=>a?a.map(r6):a,aUn=a=>a?a.map(v=>v==null?NaN:v):a;
+function cPk(S,nb,nm){if(!S)return null;const k=c=>c?[c.t,r6(c.o),r6(c.h),r6(c.l),r6(c.c),+(+(c.v||0)).toFixed(1),+(+(c.d||0)).toFixed(1)]:null;
+  return {b:nb>0?(S.base||[]).slice(-nb).map(k):[],m:(S.min||[]).slice(-nm).map(k),c:k(S.cur),e:+(+(S.eps||0)).toFixed(5),l:S.lastT,lp:r6(S.lp),mb:S.maxB,mm:S.maxM};}
+function cUn(o){const u=a=>a?{t:a[0],o:a[1],h:a[2],l:a[3],c:a[4],v:a[5]||0,d:a[6]||0}:null,S={base:(o.b||[]).map(u),min:(o.m||[]).map(u),cur:u(o.c),eps:o.e||0,lastT:o.l==null?-1:o.l};if(o.lp)S.lp=o.lp;if(o.mb)S.maxB=o.mb;if(o.mm)S.maxM=o.mm;return S;}
+function chartsPack(lv){
+  if(!G||G.demo)return null;lv=lv||0;
+  const H={t:HIST.t.slice(),v:(HIST.v||[]).map(aPk),f:(HIST.f||[]).map(aPk),p:(HIST.p||[]).map(aPk),gm:aPk(HIST.gm||[]),c:(HIST.c||[]).map(aPk),r:{}};for(const k in HIST.r||{})H.r[k]=aPk(HIST.r[k]);
+  const cc={};if(lv<2)for(const id in CNDC)cc[id]=cPk(CNDC[id],lv?0:240,lv?240:720);
+  const rh=RH&&RH.g===G?{t:RH.t.slice(),tr:RH.tr.map(aPk),ceo:Object.fromEntries(Object.entries(RH.ceo).map(([k,a])=>[k,aPk(a)])),lt:RH.lt}:null;
+  return {v:1,seed:G.opts.seed,time:G.time,ht:histT,H,cnd:cPk(CND,lv>=2?0:1800,1440),cndg:cPk(CNDG,lv>=2?0:1800,1440),cc,sf:Object.assign({},coSfSeen),ta:TA.draws?JSON.parse(JSON.stringify(TA.draws)):{},rh};
+}
+function chartsApply(o){
+  if(!o||!G||G.demo||o.v!==1||o.seed!==G.opts.seed||Math.abs((o.time||0)-G.time)>1)return false;
+  try{const H=o.H||{};HIST={t:H.t||[],v:(H.v||[]).map(aUn),f:(H.f||[]).map(aUn),p:(H.p||[]).map(aUn),gm:aUn(H.gm||[]),c:(H.c||[]).map(aUn),r:{}};for(const k in H.r||{})HIST.r[k]=aUn(H.r[k]);
+    G.nations.forEach((n,k)=>{for(const a of [HIST.v,HIST.f,HIST.p])if(!a[k])a[k]=new Array(HIST.t.length).fill(NaN);});
+    histT=o.ht==null?-99:o.ht;if(o.cnd)CND=cUn(o.cnd);if(o.cndg)CNDG=cUn(o.cndg);
+    CNDC={};for(const id in o.cc||{})if(o.cc[id])CNDC[id]=cUn(o.cc[id]);
+    coSfSeen=Object.assign({},o.sf||{});TA.draws=o.ta||{};TA.pend=null;
+    if(o.rh){RH={g:G,t:o.rh.t||[],tr:(o.rh.tr||[]).map(aUn),ceo:{},lt:o.rh.lt==null?-1e9:o.rh.lt};for(const k in o.rh.ceo||{})RH.ceo[k]=aUn(o.rh.ceo[k]);}
+    return true;}catch(e){resetHist();return false;}
+}
+function chartsSave(){const k=saveKey()+':charts';try{localStorage.removeItem(k);}catch(e){}for(const lv of [0,1,2]){try{const o=chartsPack(lv);if(!o)return;localStorage.setItem(k,JSON.stringify(o));return;}catch(e){}}}
+function chartsLoad(){try{const s=localStorage.getItem(saveKey()+':charts');return s?chartsApply(JSON.parse(s)):false;}catch(e){return false;}}
+function saveQuiet(){try{const sv=serialize(),js=JSON.stringify(sv);try{localStorage.setItem(saveKey(),js);}catch(e){try{localStorage.removeItem(saveKey()+':charts');}catch(e2){}localStorage.setItem(saveKey(),js);}try{localStorage.setItem(saveKey()+':meta',JSON.stringify({at:Date.now(),year:sv.year,emp:G.nations[ME]?G.nations[ME].name:''}));}catch(e){}chartsSave();accSaveSoon();return true;}catch(e){return false;}}
 function loadSaved(){try{const s=localStorage.getItem(saveKey());return s?JSON.parse(s):null;}catch(e){return null;}}
 function hasSave(){try{return localStorage.getItem(saveKey())!==null;}catch(e){return false;}}
 
@@ -10591,7 +10618,7 @@ function bindHome(){
   $('ctaOnline').onclick=()=>{if(!curProfile()){needProfile();return;}$('srvPanel').scrollIntoView({behavior:'smooth',block:'start'});};
   $('ctaTour').onclick=()=>{if(!curProfile()){needProfile();return;}TOUR_FORCE=true;startSolo();if(!G||G.demo||G.phase!=='spawn')TOUR_FORCE=false;};
   $('ctaSolo').onclick=()=>{if(!curProfile()){needProfile();return;}$('soloPanel').scrollIntoView({behavior:'smooth',block:'start'});$('cmdName').focus({preventScroll:true});};
-  $('ctaContinue').onclick=()=>{if(!curProfile()){needProfile();return;}const s=loadSaved();if(!s)return;if(NET.r)leaveServer();try{restore(s);ME=0;enterGame();toast('Saved war restored.','good');}catch(err){toast('That save is from an older version and could not be read.','warn');}};
+  $('ctaContinue').onclick=()=>{if(!curProfile()){needProfile();return;}const s=loadSaved();if(!s)return;if(NET.r)leaveServer();try{restore(s);ME=0;enterGame();chartsLoad();toast('Saved war restored.','good');}catch(err){toast('That save is from an older version and could not be read.','warn');}};
   $('btnSolo').onclick=startSolo;
   const seg=(id,key)=>document.querySelectorAll(`#${id} button`).forEach(b=>b.onclick=()=>{homeOpts[key]=key==='rivals'?+b.dataset.v:b.dataset.v;document.querySelectorAll(`#${id} button`).forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
   seg('fRiv','rivals');seg('fDif','difficulty');
@@ -10652,9 +10679,9 @@ function frame(now){
 function boot(data){
   readTokens();resize();init3D();buildStaticUI();setView3D((()=>{try{return localStorage.getItem('ltdt-3d')!=='0';}catch(e){return true;}})());
   new ResizeObserver(()=>resize()).observe(stage);
-  window.claude?.hot?.snapshot?.(()=>({save:G&&!G.demo&&!NET.match&&me()?serialize():null,speed,paused,cam:{x:cam.x,y:cam.y,z:cam.z},tab:activeTab}));
+  window.claude?.hot?.snapshot?.(()=>{const sv=G&&!G.demo&&!NET.match&&me();return {save:sv?serialize():null,charts:sv?chartsPack(0):null,speed,paused,cam:{x:cam.x,y:cam.y,z:cam.z},tab:activeTab};});
   let ok=false;
-  if(data&&data.save){try{restore(data.save);ME=0;enterGame();speed=data.speed||1;paused=!!data.paused;setPauseIcon();syncSpeed();if(data.cam)Object.assign(cam,data.cam);if(data.tab)openTab(data.tab);ok=true;}catch(e){console.error(e);}}
+  if(data&&data.save){try{restore(data.save);ME=0;enterGame();if(data.charts)chartsApply(data.charts);speed=data.speed||1;paused=!!data.paused;setPauseIcon();syncSpeed();if(data.cam)Object.assign(cam,data.cam);if(data.tab)openTab(data.tab);ok=true;}catch(e){console.error(e);}}
   if(!ok)goHome('top');
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>paintBuildIcons());
   initRoom();
