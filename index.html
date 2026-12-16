@@ -1539,7 +1539,7 @@ body.home #rich{display:none}
         <p class="hint">A company is worth its real-world value (rounded) when its country's economy makes about 600 a second, and it grows or shrinks with that economy. Names are changed a little and every boss is made up: tap Rename to name a CEO, or make yourself the CEO.</p>
       </div>
       <div class="block rcard">
-        <div class="rhead"><span class="ric"><svg><use href="#ic-scales"/></svg></span><div><h4>World Assembly <b class="rsum" id="rsAsm"></b></h4><p class="explain">Every 4 years the leaders vote to punish a country that attacks others. That country earns half its income, can't buy gold, and must not attack anyone until the next vote, or the whole world goes to war with it. Leaders who vote get 5,000 gold bars (the punished one gets 1,000); if nobody votes, everyone gets 200.</p></div></div>
+        <div class="rhead"><span class="ric"><svg><use href="#ic-scales"/></svg></span><div><h4>World Assembly <b class="rsum" id="rsAsm"></b></h4><p class="explain">Every 4 years the leaders vote to punish a country that attacks others. That country earns half its income, can't buy gold, and must not attack anyone until the next vote, or the whole world goes to war with it. Leaders who vote get 5,000 gold bars (the punished one gets 1,000); if nobody votes, everyone gets 200. Allies vote together: when you vote, your allies vote the same way.</p></div></div>
         <dl class="kv"><dt title="When the leaders next meet to vote on a sanction">Next session</dt><dd id="asmNextV">Year 4</dd><dt title="The country being punished now: it earns half its income, cannot buy gold and must not attack">Sanctioned now</dt><dd id="asmNowV">Nobody</dd><dt title="How warlike the world thinks you are. Attacking others raises it, and the most warlike country can be sanctioned">Your hostility</dt><dd id="asmHosV">Peaceful</dd><dt title="What the last vote decided">Last verdict</dt><dd id="asmLastV">None yet</dd></dl>
         <button type="button" class="btn ghost sm" id="asmOpenB">Open the chamber</button>
       </div>
@@ -3868,7 +3868,12 @@ function applyCmd(s,type,a){
     case 'bd':if(BLD[a[0]]&&G.phase==='play'&&A.alive){const t=a[1]|0,e=build(A,a[0],t);r=e?{msg:e,kind:'warn'}:{msg:`${BLD[a[0]].name} built.`,kind:'good',silent:true,tile:t};}break;
     case 'nk':if(WEAPONS[a[0]]&&G.phase==='play'&&A.alive){const e=launchBarrage(A,a[0],a[1]|0);if(e)r={msg:e,kind:'warn'};}break;
     case 'su':if(A.alive&&G.phase==='play'){const t=a[0]|0,e=upgradeSilo(A,t);r=e?{msg:e,kind:'warn'}:{msg:`Missile silo upgraded to level ${G.buildings[G.bld[t]].lvl}: each launch now fires up to ${BARRAGE*G.buildings[G.bld[t]].lvl} bombs.`,kind:'good',tile:t};}break;
-    case 'vote':{const S=G.asm,t=a[0]|0,B=G.nations[t];if(S&&!S.done&&A.alive&&S.members.includes(A.id)&&B&&B.alive&&t!==A.id&&S.members.includes(t)){S.vt[A.id]=t;S.va[A.id]=G.time;mv(A,'vote',`voted in the World Assembly to sanction ${B.name}`,'pol');r={msg:`Your vote: sanction ${B.name}.`,kind:'info',silent:true};}break;}
+    case 'vote':{const S=G.asm,t=a[0]|0,B=G.nations[t];if(S&&!S.done&&A.alive&&S.members.includes(A.id)&&B&&B.alive&&t!==A.id&&S.members.includes(t)){S.vt[A.id]=t;S.va[A.id]=G.time;mv(A,'vote',`voted in the World Assembly to sanction ${B.name}`,'pol');r={msg:`Your vote: sanction ${B.name}.`,kind:'info',silent:true};
+      /* your AI allies vote with you (unless it is one of their own allies); your allies who are players hear how you voted */
+      const back=[];let k=0;for(const id of S.members){const q=G.nations[id];if(id===A.id||id===t||!q||!q.alive||!isAllied(A.id,id)||isAllied(id,t))continue;
+        if(q.human){log(id,`Your ally ${A.name} voted in the World Assembly to sanction ${B.name}.`,null,'info');continue;}
+        if(S.vt[id]!==t){S.vt[id]=t;S.va[id]=G.time+1+1.5*(k++);}back.push(q.name);}
+      if(back.length)log(A.id,`Your ${back.length>1?'allies':'ally'} ${back.join(', ')} ${back.length>1?'vote':'votes'} with you to sanction ${B.name}.`,null,'good');}break;}
     case 'air':if(AIR[a[0]]&&G.phase==='play'&&A.alive){const e=launchAir(A,a[0],a[1]|0);r=e?{msg:e,kind:'warn'}:{msg:a[0]==='jet'?'Jet strike on its way.':'Helicopters on their way.',kind:'good'};}break;
     case 'era':if(A.alive){const e=advanceEra(A);if(e)r={msg:e,kind:'warn'};}break;
     case 'cp':r=campaignAct(A,String(a[0]));break;
@@ -4352,6 +4357,11 @@ function openAssembly(){
   const S={n:(G.asmN||0)+1,year:G.year,t0:G.time,end:G.time+ASM_T,members:ms,vt:new Array(G.NN).fill(-1),va:new Array(G.NN).fill(0),done:false,res:null};
   /* AI votes are decided now and cast one by one through the session, in seat order */
   ms.forEach((id,i)=>{const n=G.nations[id];if(n.human)return;const t=asmPick(n,ms);if(t>=0){S.vt[id]=t;S.va[id]=G.time+ASM_T*(0.15+0.65*(i+0.5)/ms.length);}});
+  /* allies vote together: each AI votes with the biggest of its AI allies (or itself) that picked a country, unless that country is
+     itself or one of its allies */
+  {const pk=S.vt.slice();ms.forEach((id,i)=>{if(G.nations[id].human)return;let lead=-1,lt=-1;
+    for(const j of ms){if((j!==id&&!isAllied(id,j))||G.nations[j].human||pk[j]<0)continue;if(G.nations[j].tiles>lt){lt=G.nations[j].tiles;lead=j;}}
+    if(lead<0)return;const t=pk[lead];if(t===id||isAllied(id,t))return;if(S.vt[id]!==t){S.vt[id]=t;if(!(S.va[id]>0))S.va[id]=G.time+ASM_T*(0.15+0.65*(i+0.5)/ms.length);}});}
   G.asm=S;G.asmN=S.n;
   log(-1,null,`The World Assembly of Year ${G.year} is in session: every president votes on one country to sanction. Voting closes in ${ASM_T} seconds.`,'warn',true);
 }
@@ -5058,10 +5068,12 @@ function frAsk(A,hid){
   log(D.id,`${A.name} ${ntText(o,D)}. Answer in the Treasury within 45 seconds.`,null,'info');
   return {msg:`Request sent to ${D.name}. They have 45 seconds to answer.`,kind:'info'};
 }
+/* allies always trade with each other, even when sanctions lock one of them out of trade with everyone else */
 function ntBlock(A,D){
-  if(A.locked)return 'Sanctions lock you out of trade.';
-  if(D.locked)return `${D.name} is under sanctions and cannot trade.`;
-  if(G.sanc[A.id*G.NN+D.id]||G.sanc[D.id*G.NN+A.id])return `Sanctions between you and ${D.name} block trade.`;
+  const al=isAllied(A.id,D.id);
+  if(A.locked&&!al)return 'Sanctions lock you out of trade: only your allies can still trade with you.';
+  if(D.locked&&!al)return `${D.name} is under sanctions and cannot trade (only its allies can).`;
+  if(!al&&(G.sanc[A.id*G.NN+D.id]||G.sanc[D.id*G.NN+A.id]))return `Sanctions between you and ${D.name} block trade.`;
   if(atWar(A.id,D.id))return `You are at war with ${D.name}.`;
   if(rel(A.id,D.id)<-60)return `${D.name} refuses to trade with you.`;
   return null;
