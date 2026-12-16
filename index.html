@@ -1190,6 +1190,7 @@ em.hos{font-style:normal;font-weight:600}em.hos.h0{color:var(--good)}em.hos.h1{c
 .pgx .btn{border-radius:7px}
 .pgx .btn.sm{min-height:32px}
 .pgx .insp .row{gap:6px;flex-wrap:wrap}
+.insp .iland{flex-wrap:wrap}.insp .iland input[type=range]{flex:1;min-width:110px;accent-color:var(--gold)}.insp .iland b{min-width:36px;text-align:right}
 .pgx .emo{min-width:36px;min-height:36px;border-radius:8px}
 .pgx .insp-card .cmp-wrap>.eyebrow{cursor:pointer;user-select:none;display:flex;align-items:center;gap:6px}
 .pgx .insp-card .cmp-wrap>.eyebrow::after{content:'';width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);margin-left:4px;transition:transform .15s}
@@ -3820,6 +3821,32 @@ function defaultLoan(n){
 function cityMaxLvl(n){return [1,2,3,3][n.era];}
 function cityUpCost(n,b){const f=1-(n.pw||0);return {stone:Math.round(200*(b.lvl||1)*f),money:Math.round(600*(b.lvl||1)*n.pl*f)};}
 /* expand a city as far as it can go now (to 3 million from the Industrial era), as far as you can pay for */
+/* giving land: a country can give another 1% to LAND_MAX (30%) of its land. Only empty land goes (no buildings, no villages, never
+   its capital), so the other can build cities on it; the land nearest the other country goes first, so the two stay joined where
+   they meet. The receiver is grateful. AI countries give land to allies that are much smaller and out of room */
+const LAND_MAX=30;
+function giveLand(A,D,pct){
+  if(!A||!D||!A.alive||!D.alive||A===D)return null;
+  if(G.phase!=='play')return {msg:'You can give land once the war for the map begins.',kind:'info'};
+  if(atWar(A.id,D.id))return {msg:`You are at war with ${D.name}.`,kind:'warn'};
+  const tl=k=>`${fmt(k)} tile${k===1?'':'s'}`,p=clamp(Math.round(+pct||0),1,LAND_MAX),want=Math.max(1,Math.floor(A.tiles*p/100)),ok=i=>G.bld[i]<0&&i!==A.capital&&!(G.vil&&G.vil[i]>=0);
+  /* nearest the other country first: a walk through your land from where it touches theirs */
+  const dist=new Int32Array(N).fill(-1),q=[];
+  for(let i=0;i<N;i++){if(G.owner[i]!==A.id)continue;const x=i%W,y=(i/W)|0;
+    if((x>0&&G.owner[i-1]===D.id)||(x<W-1&&G.owner[i+1]===D.id)||(y>0&&G.owner[i-W]===D.id)||(y<H-1&&G.owner[i+W]===D.id)){dist[i]=0;q.push(i);}}
+  const pick=[];
+  for(let h=0;h<q.length&&pick.length<want;h++){const i=q[h];if(ok(i))pick.push(i);const x=i%W,y=(i/W)|0;
+    for(const j of [x>0?i-1:-1,x<W-1?i+1:-1,y>0?i-W:-1,y<H-1?i+W:-1]){if(j<0||dist[j]>=0||G.owner[j]!==A.id)continue;dist[j]=dist[i]+1;q.push(j);}}
+  /* land that does not touch theirs: what lies closest to them */
+  if(pick.length<want){const rest=[];for(let i=0;i<N;i++)if(G.owner[i]===A.id&&dist[i]<0&&ok(i)){const dx=i%W-D.lx,dy=((i/W)|0)-D.ly;rest.push([dx*dx+dy*dy,i]);}
+    rest.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);for(const r of rest){if(pick.length>=want)break;pick.push(r[1]);}}
+  if(!pick.length)return {msg:'You have no empty land to give: build-free land is needed.',kind:'info'};
+  for(const i of pick)setOwner(i,D.id);
+  relAdd(A.id,D.id,Math.min(25,5+p));
+  mv(A,'gl'+D.id,`gave ${tl(pick.length)} of land (${p}%) to ${D.name}`,'good');mv(D,'gr'+A.id,`received ${tl(pick.length)} of land from ${A.name}`,'good');
+  log(D.id,`${A.name} gave you ${tl(pick.length)} of empty land. Build cities on it.`,`${A.name} gave ${D.name} ${tl(pick.length)} of land.`,'good');
+  return {msg:`You gave ${D.name} ${tl(pick.length)} of empty land (${p}% of yours${pick.length<want?'; that was all your empty land':''}).`,kind:'good'};
+}
 function cityToMax(A,t){let k=0,e=null;while(!(e=upgradeCity(A,t)))k++;return k>0?k:e;}
 function citiesToMax(A){let c=0,lv=0,e=null;for(const b of G.buildings){if(b.dead||b.type!=='city'||b.owner!==A.id)continue;const r=cityToMax(A,b.tile);if(typeof r==='number'){c++;lv+=r;}else if(!e)e=r;}
   return c?{c,lv}:(e||'You have no cities to expand.');}
@@ -3925,6 +3952,7 @@ function applyCmd(s,type,a){
       if(!emoFrom(B.id,A.id))r={msg:`${B.name} has not sent you an emoji. You can call off your attacks once it reaches out.`,kind:'warn'};
       else{const k=stopAttacks(A,B);r=k?{msg:`You called off ${k} attack${k===1?'':'s'} on ${B.name}. Your troops are coming home.`,kind:'good'}:{msg:`You have no attacks on ${B.name}.`,kind:'info'};
         if(k){relAdd(A.id,B.id,8);mv(A,'sa'+B.id,`stopped its attacks on ${B.name}`,'good');if(B.human)log(B.id,`${A.name} answered your emoji and called off its attacks on you.`,null,'good');log(-1,null,`${A.name} stopped its attacks on ${B.name}.`,'info',false,A.id);}}}break;}
+    case 'gl':{const B=natArg(a[0]);r=giveLand(A,B,+a[1]);break;}
     case 'gg':{const B=natArg(a[0]);if(B&&B.alive&&B!==A&&A.alive){const g=giftGold(A,B,clamp(Math.floor(+a[1]||0),0,1e24));if(typeof g==='string')r={msg:g,kind:'warn'};else{r={msg:`You sent ${fmt(g.bars)} gold bars to ${B.name}.`,kind:'good'};if(B.human)log(B.id,`${A.name} sent you ${fmt(g.bars)} gold bars.`,null,'good');}}break;}
     case 'sn':{const B=natArg(a[0]);if(B&&B!==A&&A.alive){const on=toggleSanction(A,B);r={msg:on?`Sanctions on ${B.name}: no trade and no payments.`:`Sanctions on ${B.name} lifted.`,kind:on?'warn':'info'};if(on)log(-1,null,`${A.name} imposed sanctions on ${B.name}.`,'info',false,A.id);}break;}
     case 'pm':if(A.alive&&G.phase==='play'){const pp=a&&[25,50,100].includes(a[0])?a[0]:0;const e=printMoney(A,pp);if(e)r={msg:e,kind:'warn'};}break;
@@ -4109,7 +4137,11 @@ function aiThink(n,iv){
       /* an AI buys at most a tenth of that currency's money in circulation at a time, however rich it is (phone money) */
       buyForex(n,Q,Math.min(0.2,cQ*0.1/Math.max(1,n.money*n.fx)));}
   }
-  if(n.b.city>0&&R()<0.15){for(const b of G.buildings){if(b.dead||b.type!=='city'||b.owner!==n.id||(b.lvl||1)>=cityMaxLvl(n)||(b.res||0)<(b.lvl||1)*1e6*0.7)continue;const c=cityUpCost(n,b);if(canAfford(n,c)&&n.money>c.money*2)upgradeCity(n,b.tile);break;}}
+  if(n.b.city>0&&R()<0.3){for(const b of G.buildings){if(b.dead||b.type!=='city'||b.owner!==n.id||(b.lvl||1)>=cityMaxLvl(n))continue;
+      for(let k=0;k<CITY_MAX&&(b.lvl||1)<cityMaxLvl(n);k++){const c=cityUpCost(n,b);if(!(canAfford(n,c)&&n.money>c.money*1.2)||upgradeCity(n,b.tile))break;}break;}}
+  /* an ally much smaller and out of room gets some land (at most every 5 minutes) */
+  if(G.phase==='play'&&!(n.glT>G.time)&&n.tiles>200&&R()<0.05){for(const q of G.nations){if(!q.alive||q===n||!isAllied(n.id,q.id)||!(q.tiles<n.tiles*0.4)||(q.troops+q.workers)<(q.maxPop||1)*0.95)continue;
+      n.glT=G.time+300;giveLand(n,q,5+Math.floor(R()*11));break;}}
   /* diplomacy */
   if(R()<0.05){const q=(R()*NN)|0,Q=G.nations[q];if(q!==n.id&&!Q.human&&Q.alive&&!isAllied(n.id,q)&&rel(n.id,q)>28&&!atWar(n.id,q)){setAlly(n.id,q,true);relAdd(n.id,q,12);log(-1,null,`${n.name} and ${Q.name} signed an alliance.`,'info',false,n.id);}}
   if(n.asked<=0&&R()<0.08){
@@ -8888,6 +8920,7 @@ function buildStaticUI(){
   $('zNorth').onclick=()=>{V3.yawT=Math.round(V3.yawT/(Math.PI*2))*Math.PI*2;};
   $('nlist').onclick=e=>{const r=e.target.closest('.nrow');if(!r)return;selNation=+r.dataset.id;renderInspector();updateNations();};
   $('insp').onclick=onInspector;
+  $('insp').addEventListener('input',e=>{if(e.target.id!=='iLandR')return;landPct=clamp(+e.target.value|0,1,LAND_MAX);$('iLandV').textContent=landPct+'%';try{localStorage.setItem('ltdt-landpct',String(landPct));}catch(x){}const lb=$('iLandB');if(lb){lb.dataset.armed='';}updateInspector();});
   $('menuBtn').onclick=()=>openMenu();
   $('panelBtn').onclick=()=>setPanelOff(!panelOff());
   try{if(localStorage.getItem('ltdt-panel-off')==='1')setPanelOff(true);}catch(e){}
@@ -9135,12 +9168,14 @@ function renderInspector(){
     ${self?'':'<div><div class="relbar"><span id="iRelMk"></span></div><div class="rel-lab" style="margin-top:6px"><span>Relations</span><b id="iRel"></b></div></div>'}
     ${self?'':`<div class="emo-row" id="iEmo"><span>Talk</span>${EMOJI.map((e,i)=>`<button type="button" class="emo" data-act="emo" data-e="${i}" title="${EMO_SAY[i]}" aria-label="${EMO_SAY[i]}">${e}</button>`).join('')}</div><button type="button" class="btn sm" data-act="stopat" id="iStop" style="display:none">Stop attacks</button>`}
     ${self?'':`<div class="fxamt"><span>Send</span><div class="seg mini" id="iGiftAmt" role="group" aria-label="Share of your money or gold bars to send">${[5,15,30,50,100].map(p=>`<button type="button" data-act="gpct" data-p="${p}" aria-pressed="${p===giftPct}">${p===100?'All':p+'%'}</button>`).join('')}</div><b>of your money or gold</b></div>`}
+    ${self?'':`<div class="fxamt iland"><span>Land</span><input type="range" id="iLandR" min="1" max="${LAND_MAX}" step="1" value="${landPct}" aria-label="Share of your land to give"><b id="iLandV">${landPct}%</b><button type="button" class="btn ghost sm" data-act="land" id="iLandB">Give land</button></div>`}
     <div class="row"><button type="button" class="btn ghost sm" data-act="locate">Locate</button>
     ${self?'':'<button type="button" class="btn sm" data-act="ally" id="iAlly">Propose alliance</button><button type="button" class="btn ghost sm" data-act="gift" id="iGift" title="Sending your own currency weakens it in step with how much you send: 3% for every 15% of your money, up to 20%. It recovers as your gold output backs the money you sent.">Send money</button><button type="button" class="btn ghost sm" data-act="giftg" id="iGiftG">Send gold</button><button type="button" class="btn ghost sm" data-act="sanction" id="iSan">Sanction</button><button type="button" class="btn ghost sm" data-act="raid" id="iRaid">Send raider</button><button type="button" class="btn ghost sm" data-act="fxb" id="iFxb">Buy currency</button><button type="button" class="btn danger sm" data-act="fxd" id="iFxd">Dump currency</button>'}
     </div></div>`;
   $('iName').textContent=n.name+(self?' (you)':'');{const e=$('inspSum');if(e)e.textContent=n.name+(self?' (you)':'');}
   updateInspector();
 }
+let landPct=5;try{const v=+localStorage.getItem('ltdt-landpct');if(v>=1&&v<=LAND_MAX)landPct=v;}catch(e){}
 let giftPct=15;try{const v=+localStorage.getItem('ltdt-giftpct');if([5,15,30,50,100].includes(v))giftPct=v;}catch(e){}
 function giftAmount(){const P=me();return Math.max(50,Math.floor((P?P.money:0)*giftPct/100));}
 function giftGoldAmount(){const P=me();return Math.max(1,Math.floor((P?P.reserve:0)*giftPct/100));}
@@ -9194,6 +9229,9 @@ function updateInspector(){
    if(!emo){st.dataset.act='callat';st.textContent='Call off my attacks';st.title=`Call off your attacks on ${n.name}: your troops come home`;}
    else{st.dataset.act='stopat';st.textContent=`${EMOJI[(()=>{let e=0;if(G.emo)for(const v of G.emo)if(v.f===n.id&&v.t===ME)e=v.e;return e;})()]} Stop my attacks`;st.title=`${n.name} sent you an emoji: you can call off your attacks on it`;}
    document.querySelectorAll('#iEmo .emo').forEach(b=>b.disabled=!n.alive||!P.alive);}
+  {const lb=$('iLandB');if(lb&&lb.dataset.armed!=='1'){const t=Math.max(1,Math.floor(P.tiles*landPct/100)),war=atWar(ME,n.id);$('iLandV').textContent=landPct+'%';
+     lb.textContent=war?'At war':G.phase!=='play'?'Give land':`Give ${fmt(t)} tile${t===1?'':'s'}`;lb.disabled=!n.alive||!P.alive||war||G.phase!=='play'||P.tiles<2;
+     lb.title=`Give ${n.name} ${landPct}% of your land: only empty land (no buildings, never your capital), nearest to them first, so they can build cities on it. You cannot take it back.`;}}
   {const gb=$('iGiftG'),gs=sanctioned(ME,n.id);gb.textContent=gs?'Gold blocked':n.asmSan?'Gold blocked: Assembly sanctions':`Send ${fmt(giftGoldAmount())} gold bars`;gb.disabled=!n.alive||!P.alive||P.reserve<1||gs||n.asmSan;}
   $('iSan').textContent=G.sanc[ME*NN+n.id]?'Lift sanction':'Sanction';$('iSan').disabled=!n.alive;
   const hh=P.fxh[n.id]||0;$('iHold').textContent=hh>0?`${fmt(hh)} ${n.cur} · worth ${fmt(hh*n.fx/P.fx)} ${P.cur}`:`No ${n.cur}`;
@@ -9214,6 +9252,8 @@ function onInspector(e){
       break;
     case 'gift':issue('gf',n.id,giftAmount());break;
     case 'giftg':issue('gg',n.id,giftGoldAmount());break;
+    case 'land':{if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent=`Tap again: give ${fmt(Math.max(1,Math.floor(me().tiles*landPct/100)))} tiles`;setTimeout(()=>{b.dataset.armed='';updateInspector();},3000);return;}
+      b.dataset.armed='';issue('gl',n.id,landPct);break;}
     case 'emo':issue('em',n.id,+b.dataset.e);break;
     case 'stopat':issue('sa',n.id);break;
     case 'callat':issue('ca',n.id);break;
