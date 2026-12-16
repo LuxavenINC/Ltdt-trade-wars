@@ -1674,6 +1674,11 @@ body.home #rich{display:none}
         <p class="hint" id="mwHint"></p>
       </div>
       <div class="block">
+        <label class="slider-head" for="mpR"><span>Army salary</span><b id="mpV">30%</b></label>
+        <input type="range" id="mpR" min="30" max="100" step="1" value="30">
+        <p class="hint" id="mpHint"></p>
+      </div>
+      <div class="block">
         <label class="slider-head" for="tarR"><span>Trade tariff</span><b id="tarV">10%</b></label>
         <input type="range" id="tarR" min="0" max="50" step="1" value="10">
         <p class="hint" id="tarHint"></p>
@@ -2544,9 +2549,11 @@ function nearDefense(t,i){const x=i%W,y=(i/W)|0;for(const b of G.buildings){if(b
 function tileCost(A,t,i){
   let c=TCOST[G.terr[i]];
   if(G.fallout[i])c*=2.5;
-  if(t<0){const v=villageAt(i);if(v)return c*(7+v.def/Math.max(1,v.left)*1.3)*A.mods.attackCost;return c*7*A.mods.wildCost*A.mods.attackCost;}
+  const sA=milStr(A);
+  if(t<0){const v=villageAt(i);if(v)return c*(7+v.def/Math.max(1,v.left)*1.3)*A.mods.attackCost/sA;return c*7*A.mods.wildCost*A.mods.attackCost/sA;}
+  /* army salary: the defenders' troops count as milStr(D) each, and each attacking troop as milStr(A) */
   const D=G.nations[t],dens=D.troops/Math.max(1,D.tiles);
-  c*=(7+dens*1.3)*D.mods.defense*A.mods.attackCost*ERA_ADV[clamp(A.era-D.era,-3,3)]*defMult(D);
+  c*=(7+dens*1.3*milStr(D))*D.mods.defense*A.mods.attackCost*ERA_ADV[clamp(A.era-D.era,-3,3)]*defMult(D)/sA;
   if(!A.human&&!D.human){if(D.pow&&!A.pow)c*=POW_DEF;else if(A.pow&&!D.pow)c*=POW_ATK;}
   if(nearDefense(t,i))c*=4;
   return c;
@@ -2594,8 +2601,8 @@ function processAttacks(){
       const c=tileCost(A,a.t,i);
       if(a.troops<c){done=true;break;}
       a.troops-=c;
-      if(a.t>=0){const D=G.nations[a.t];D.troops=Math.max(0,D.troops-c*0.5);D.lastHit=A.id;}
-      else{const v=villageAt(i);if(v)v.def=Math.max(0,v.def-c*0.5);}
+      if(a.t>=0){const D=G.nations[a.t];D.troops=Math.max(0,D.troops-c*0.5*milStr(A)/milStr(D));D.lastHit=A.id;}
+      else{const v=villageAt(i);if(v)v.def=Math.max(0,v.def-c*0.5*milStr(A));}
       setOwner(i,A.id);A.conquered++;
     }
     if(a.t>=0)relAdd(a.a,a.t,-0.15);
@@ -2721,7 +2728,7 @@ function processBoats(dt){
       continue;
     }
     b.troops-=c;
-    if(cur>=0){const D=G.nations[cur];D.troops=Math.max(0,D.troops-c*0.5);D.lastHit=A.id;}
+    if(cur>=0){const D=G.nations[cur];D.troops=Math.max(0,D.troops-c*0.5*milStr(A)/milStr(D));D.lastHit=A.id;}
     setOwner(L,A.id);
     launchAttack(A,cur,b.troops,true,b.lm);
     if(A.human)log(A.id,`Your fleet landed${cur>=0?' in '+G.nations[cur].name:''} with ${fmt(b.troops)} troops.`,null,'good');
@@ -2996,7 +3003,7 @@ function heliLand(A,a){
     return;
   }
   a.troops-=c;
-  if(cur>=0){const D=G.nations[cur];D.troops=Math.max(0,D.troops-c*0.5);D.lastHit=A.id;}
+  if(cur>=0){const D=G.nations[cur];D.troops=Math.max(0,D.troops-c*0.5*milStr(A)/milStr(D));D.lastHit=A.id;}
   setOwner(L,A.id);
   launchAttack(A,cur,a.troops,true);
   if(A.human)log(A.id,`Your helicopters landed ${fmt(a.troops)} troops${cur>=0?' in '+G.nations[cur].name:''}.`,null,'good');
@@ -3139,6 +3146,11 @@ const PWR_BASE=40,PWR_MW=200,PWR_OIL=0.4,CITY_OIL=0.05;
    does not move the currency: the currency counts the workers' and city people's output as it would be with the normal army share
    (FX_ARMY0, 45%), so a bigger or smaller army share leaves the currency where it is */
 const MIL_PAY=0.05,FX_ARMY0=0.45;
+/* army salary: 30% (MIL_LO, the normal pay) to 100% (MIL_HI). Army pay grows with it (100% costs 3.3 times as much) and so does the
+   army's strength: at 100% every soldier fights and defends like MIL_STR more (1.75 soldiers), so 20 million fight like 35 million */
+const MIL_LO=0.3,MIL_HI=1,MIL_STR=0.75;
+function milP(n){return clamp(n&&n.milPay!=null?n.milPay:MIL_LO,MIL_LO,MIL_HI);}
+function milStr(n){return n?1+MIL_STR*(milP(n)-MIL_LO)/(MIL_HI-MIL_LO):1;}
 function gdpFx(n){return Math.max(0,gdpM(n)+(n.gdpFxA||0));}
 /* dams and solar farms make electricity with no oil: a dam must touch water (half its power in a drought); a solar farm makes 60%
    more on desert land, a quarter more in summer and half in winter */
@@ -3425,7 +3437,7 @@ function economy(n,dt){
   {const wg=clamp(n.wage||WAGE_MIN,WAGE_LO,WAGE_MAX),lc=WAGE_MIN*n.pl*costK(n),rr=wg/lc,rel=wg/(WAGE_MIN*Math.max(1,n.pl));
    n.mwLc=lc;n.mwR=rr;n.mwC=rel>1?0.3*(rel-1)/(rel+4):0;n.mwH=(rr<1?-Math.min(30,30*(1-rr)):0)+(rel>1?10*(rel-1)/(rel+2):0);n.mwEarn=(n.workers+wr)*wg/3600;}
   const moneyG=(inc.tax+inc.market+inc.factory+inc.urban+inc.cars+inc.oil+inc.diner+(inc.prod||0)+(inc.btax||0))*(n.asmSan?0.5:1)*(n.coMul||1)*(1-n.mwC);
-  inc.army=-MIL_PAY*(Math.max(0,n.troops-(n.urbanArmy||0))*0.012+Math.min(n.urban||0,n.urbanArmy||0)/1e6*50*cityF)*n.mods.tax*fm*prod*nom*gv;const moneyP=moneyG+inc.army;
+  inc.army=-MIL_PAY*(milP(n)/MIL_LO)*(Math.max(0,n.troops-(n.urbanArmy||0))*0.012+Math.min(n.urban||0,n.urbanArmy||0)/1e6*50*cityF)*n.mods.tax*fm*prod*nom*gv;const moneyP=moneyG+inc.army;
   const resM=(B.goldmine||0)*(n.mods.goldMine||100),resO=(0.15+B.city*0.6*cityF+n.cnt[DESERT]*0.004)*(1+n.era*0.1)*ai+(B.gov?150:0);
   n.gdpBoost=(n.gdpBoost||0)*(1-Math.min(1,0.004*dt));
   n.gdp=(n.workers*0.006+B.market*5+B.factory*8+B.port*3+(B.city*4+wr/1e6*2.5)*cityF+(B.oilrig||0)*3*(oK>0?1:0)+(B.carplant||0)*6*run+(B.diner||0)*2*dinRun*fPr*(1+0.6*dSr)+(n.pGdp||0))*prod+n.gdpBoost;n.gdp*=n.coMul||1;
@@ -3946,7 +3958,8 @@ function applyCmd(s,type,a){
     case 'rat':{const v=clamp(a[0]|0,0,2);if(v!==A.rations)mv(A,'rat',`switched to ${RATION_NAME[v].toLowerCase()} food rations`,'pol');A.rations=v;break;}
     case 'shp':{A.fleetN=clamp(a[0]|0,1,20);break;}
     case 'atk':{const v=clamp(a[0]|0,5,100)/100;if(v!==A.attackRatio)mv(A,'atk',`set its attack share to ${Math.round(v*100)}%`,'pol');A.attackRatio=v;break;}
-    case 'trp':{const v=clamp(a[0]|0,10,90)/100;if(v!==A.troopRatio)mv(A,'trp',`set its army share to ${Math.round(v*100)}%`,'pol');A.troopRatio=v;break;}
+    case 'mp':{const v=clamp(a[0]|0,30,100)/100;if(v!==milP(A))mv(A,'mp',`set its army salary to ${Math.round(v*100)}%`,'pol');A.milPay=v;break;}
+     case 'trp':{const v=clamp(a[0]|0,10,90)/100;if(v!==A.troopRatio)mv(A,'trp',`set its army share to ${Math.round(v*100)}%`,'pol');A.troopRatio=v;break;}
     case 'pa':{
       const B=natArg(a[0]);if(!B||!B.alive||B===A||!A.alive||isAllied(A.id,B.id))break;
       if(B.human){addReq(A.id,B.id);HOOK.request(A,B.id);r={msg:`Alliance proposal sent to ${B.name}.`,kind:'info'};mv(A,'pa'+B.id,`proposed an alliance to ${B.name}`);}
@@ -4124,6 +4137,10 @@ function aiThink(n,iv){
   if(Math.abs(n.troopRatio-was[2])>0.004)mv(n,'trp',`set its army share to ${Math.round(n.troopRatio*100)}%`,'pol');
   if(Math.abs(n.tariff-was[3])>0.004)mv(n,'tar',`set its trade tariff to ${Math.round(n.tariff*100)}%`,'pol');
   if(n.irate!==was[4])mv(n,'ir',`set its interest rate to ${Math.round(n.irate*100)}%`,'pol');
+  /* army salary: the normal 30% in peace; at war a bolder AI pays more (up to 80%) while its income stays positive */
+  {const pv=milP(n),want=peace?MIL_LO:MIL_LO+0.5*clamp(n.pers.aggr,0,1);let v=pv;
+   if(v>want+1e-9||n.rate.money<0||n.money<0)v=Math.max(MIL_LO,v-0.1);else if(v<want-1e-9&&n.rate.money>-(n.inc.army||0)*0.5&&n.money>0)v=Math.min(want,v+0.1);
+   v=Math.round(v*100)/100;if(v!==pv){n.milPay=v;mv(n,'mp',`set its army salary to ${Math.round(v*100)}%`,'pol');}}
   if(n.era<3&&canAfford(n,eraCost(n))&&R()<0.6)advanceEra(n);
   else{aiBuild(n);aiEco(n);}
   aiDome(n);
@@ -8853,7 +8870,7 @@ function buildStaticUI(){
   $('spawnGo').onclick=()=>issue('go');
   const slider=(id,cmd,lab)=>{const el=$(id);el.oninput=()=>{$(lab).textContent=el.value+'%';if(!NET.match)issue(cmd,+el.value);};el.onchange=()=>{if(NET.match)issue(cmd,+el.value);};};
   slider('atkR','atk','atkV');slider('trpR','trp','trpV');
-  {const el=$('shpR');el.oninput=()=>{$('shpV').textContent=el.value;if(!NET.match)issue('shp',+el.value);};el.onchange=()=>{if(NET.match)issue('shp',+el.value);};}slider('taxR','tax','taxV');slider('btxR','btx','btxV');{const el=$('mwR');el.oninput=()=>{const P=me();$('mwV').textContent=`${el.value} ${P?P.cur:''} an hour`;if(!NET.match)issue('mw',+el.value);};el.onchange=()=>{if(NET.match)issue('mw',+el.value);};}slider('tarR','tar','tarV');slider('irR','ir','irV');
+  {const el=$('shpR');el.oninput=()=>{$('shpV').textContent=el.value;if(!NET.match)issue('shp',+el.value);};el.onchange=()=>{if(NET.match)issue('shp',+el.value);};}slider('taxR','tax','taxV');slider('btxR','btx','btxV');{const el=$('mwR');el.oninput=()=>{const P=me();$('mwV').textContent=`${el.value} ${P?P.cur:''} an hour`;if(!NET.match)issue('mw',+el.value);};el.onchange=()=>{if(NET.match)issue('mw',+el.value);};}slider('tarR','tar','tarV');slider('irR','ir','irV');slider('mpR','mp','mpV');
   $('btnLoan').onclick=()=>issue('ln');$('btnRepay').onclick=()=>issue('lr');$('btnRaid').onclick=()=>issue('rs',-1);
   try{const v=+localStorage.getItem('ltdt-fxpct');if([5,10,20,50,100].includes(v))fxPct=v;}catch(e){}
   document.querySelectorAll('#fxAmt [data-p]').forEach(b=>{b.setAttribute('aria-pressed',String(+b.dataset.p===fxPct));b.onclick=()=>{fxPct=+b.dataset.p;document.querySelectorAll('#fxAmt [data-p]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));try{localStorage.setItem('ltdt-fxpct',String(fxPct));}catch(e){}if(G)updateTreasury();};});
@@ -9353,8 +9370,8 @@ function rcFoldInit(){
 /* the Treasury: a bar of shortcuts, cards that fold (folded ones are remembered), (i) for what a card or a line means */
 const TC=[['wal','#walTot','Wallet'],['bank','#bkCur','Bank'],['fx','#fxList','Currencies'],['st','#stList','Stocks'],['cm','#cmList','Import & export'],
   ['cx','#cxList','Countries with extra'],['nt','#ntSel','Trade with a nation'],['fr','#frList','Who holds'],['px','#pxTab','World prices'],['ln','#lnDebt','Loans'],
-  ['tax','#taxR','Tax'],['btx','#btxR','Bills tax'],['bill','#billList','Bills'],['mw','#mwR','Wage'],['tar','#tarR','Tariff'],['rat','#rationSeg','Rations'],['inc','#iTotal','Money per second']];
-const TC_FOLD0={fr:1,px:1},TC_KEEP=['taxHint','btxHint','mwHint','rationHint','irHint'];
+  ['tax','#taxR','Tax'],['btx','#btxR','Bills tax'],['bill','#billList','Bills'],['mw','#mwR','Wage'],['mp','#mpR','Army salary'],['tar','#tarR','Tariff'],['rat','#rationSeg','Rations'],['inc','#iTotal','Money per second']];
+const TC_FOLD0={fr:1,px:1},TC_KEEP=['taxHint','btxHint','mwHint','mpHint','rationHint','irHint'];
 let QP=null;
 function qpHide(){if(!QP||QP.hidden)return;QP.hidden=true;if(QP._b)QP._b.setAttribute('aria-expanded','false');QP._b=null;}
 function qpShow(b,text){
@@ -9939,6 +9956,8 @@ function updateTreasury(){
   $('bkTop').hidden=!top;$('bkLock').hidden=!P.locked;
   $('bkRes').textContent=`${fmt(P.reserve)} bars · ${fmt(P.reserve*goldPrice(P)*P.fx)} WC`;
   {const ow=goldOwned(),wd=goldWorld(),e=$('bkWg');e.textContent=`${fmt(ow)} of ${fmt(wd)} bars owned${(G.gMined||0)>=1?` (22 t + ${fmt(G.gMined)} mined)`:' (22 tons)'}`;e.style.color=ow>=wd-1?TK.gold:'';}
+  if(ae!==$('mpR')){const v=Math.round(milP(P)*100);$('mpR').value=v;$('mpV').textContent=v+'%';}
+  {const k=milStr(P),ap=-(P.inc.army||0)*(P.ecoK==null?1:P.ecoK),ar=P.troops,t=`${k>1.0005?`Your ${fmt(ar)} troops fight and defend like ${fmt(ar*k)}`:'Normal pay: each soldier fights as one'} · Army pay ${ap.toFixed(1)} ${P.cur} a second. The more you pay your soldiers, the harder they fight and defend: 30% is the normal pay, and 100% costs 3.3 times as much and makes each soldier fight like 1.75.`;if($('mpHint').textContent!==t)$('mpHint').textContent=t;}
   if(ae!==$('mwR')){$('mwR').value=P.wage||WAGE_MIN;$('mwV').textContent=`${P.wage||WAGE_MIN} ${P.cur} an hour`;}
   {const lc=P.mwLc||WAGE_MIN*P.pl,w=P.wage||WAGE_MIN,h=P.hParts.wage||0,c=Math.round((P.mwC||0)*100);
    $('mwHint').textContent=`Living costs ${lc.toFixed(1)} ${P.cur} an hour now (prices ×${P.pl.toFixed(2)}).${necK(P)>1?` Under 3 an hour, groceries, rent and transport cost ${Math.round((necK(P)-1)*100)}% more.`:''}${w<lc?` The wage is below that: people can't afford what they need (${Math.round(h)} happiness), and under 25 happiness they revolt. Raise it.`:h>=0.5?` People live well: +${Math.round(h)} happiness.`:' The wage covers it.'}${c>0?` Higher wages cost ${c}% of your income.`:''} Your ${fmt(P.workers+Math.max(0,(P.urban||0)-(P.urbanArmy||0)))} people earn ${fmt(P.mwEarn||0)} ${P.cur} a second. When your money crashes, prices rise: raise the wage to keep up.`;}
@@ -10036,7 +10055,7 @@ function updateArmy(){
    if(on){const el=$('shpR'),v=Math.min(P.fleetN||1,cap);if(+el.max!==cap)el.max=String(cap);if(ae!==el){el.value=String(v);$('shpV').textContent=String(v);}
      $('shpT').textContent=`ship${v>1?'s':''} per landing · ${boatsOf(ME)}/${cap} at sea`;}}
   $('trpT').textContent=`${fmt(P.troops)} army${P.urbanArmy>=1?` (${fmt(P.urbanArmy)} citizens)`:''} · ${fmt(P.workers+Math.max(0,(P.urban||0)-(P.urbanArmy||0)))} working`;
-  {const ap=-(P.inc.army||0)*(P.ecoK==null?1:P.ecoK),t=`Army pay: ${ap.toFixed(1)} ${P.cur} a second from your treasury (Treasury, Money per second)`;if($('trpT').title!==t)$('trpT').title=t;}
+  {const ap=-(P.inc.army||0)*(P.ecoK==null?1:P.ecoK),t=`Army pay: ${ap.toFixed(1)} ${P.cur} a second from your treasury (Treasury, Money per second) · Army salary ${Math.round(milP(P)*100)}%: each soldier fights like ${milStr(P).toFixed(2)}`;if($('trpT').title!==t)$('trpT').title=t;}
 }
 /* the countries you are attacking (and open land you are claiming), each with a button that calls the attack off */
 let frontsKey='';
@@ -10128,7 +10147,7 @@ const TOUR=[
     body:()=>`<p>The <b>Attack</b> slider sets how much of your army each order sends. Your troops march in tile by tile and pay troops for every tile.</p><p>Each attack appears under the slider with a <b>Call off</b> button that brings the troops home.</p>`,
     task:'<b>Tap open land</b> next to your border on the map.'},
   {el:['#trpR'],box:el=>el.closest('.ab')||el,title:'Soldiers and workers',
-    body:()=>`<p><b>Army share</b> sets how many of your people are soldiers. The rest are workers who farm, build and pay taxes.</p><p>Soldiers are paid from your budget every second (<b>Army pay</b>), so a bigger army costs more. It does not change your currency.</p><p>Raise it before a war; lower it in calm times so your economy grows faster.</p>`},
+    body:()=>`<p><b>Army share</b> sets how many of your people are soldiers. The rest are workers who farm, build and pay taxes.</p><p>Soldiers are paid from your budget every second (<b>Army pay</b>), so a bigger army costs more. It does not change your currency. Raise <b>Army salary</b> in the Treasury and they fight and defend harder.</p><p>Raise it before a war; lower it in calm times so your economy grows faster.</p>`},
   {el:['#blist .bld[data-type="farm"]','#zBuild'],prep:()=>openTab('build'),title:'Build a farm',run:true,base:()=>({n:me()?(me().b.farm||0):0}),wait:b=>me()&&(me().b.farm||0)>b.n,
     body:()=>`<p>Buildings turn your land into food, wood, stone, money and gold. Each copy costs a little more than the last.</p><p>Pick a building, then tap your own land. Press <b>Cancel</b> on the bar at the top right when you are done.</p>`,
     task:'Pick <b>Farm</b>, then <b>tap your land</b> to place it.'},
