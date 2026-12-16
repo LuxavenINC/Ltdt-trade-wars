@@ -1142,6 +1142,61 @@ em.hos{font-style:normal;font-weight:600}em.hos.h0{color:var(--good)}em.hos.h1{c
 .rlm .rcard.need .rchev::after{content:'';position:absolute;top:0;right:0;width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 6px var(--gold)}
 .rlm .rcard:not(.fold) .rsum{display:none}
 #ledger .blist{grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))}
+/* Realm, Build and Nations as compact cards, like the Treasury: a bar of shortcuts on top; Build and Nations cards fold (tap the title;
+   the Realm's fold already); the (i) on a card shows what it is about, the small (i) next to a line or a building what it means;
+   bigger, rounder buttons; cards stack in columns, wide ones (empire status, the buildings, the selected nation) across the top */
+.pgx{row-gap:10px}
+#ledger .pgx>.block{grid-column:1/-1}
+.pgx .tnav{flex:none;position:sticky;top:-16px;z-index:4;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-4px 0 0;padding:8px 0 8px;background:linear-gradient(var(--panel) 82%,rgba(0,0,0,0))}
+.pgx .tnav::-webkit-scrollbar{display:none}
+.pgx .tnav button{flex:none;position:relative;min-height:30px;padding:4px 11px;border:1px solid var(--rule-hi);border-radius:999px;background:rgba(255,255,255,.03);color:var(--muted);font:600 11.5px var(--f-ui);letter-spacing:.03em;white-space:nowrap;cursor:pointer}
+.pgx .tnav button:hover{color:var(--paper);border-color:var(--muted)}
+.pgx .tnav button.on{color:var(--gold);border-color:var(--gold-lo);background:var(--gold-soft)}
+.pgx .tnav button.need::after{content:'';position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 6px var(--gold)}
+.pgx .pcols{flex:none;column-width:290px;column-gap:14px}
+.pgx .pcols>.block{break-inside:avoid;margin:0 0 10px}
+.pgx .block[data-pk]{container-type:inline-size;scroll-margin-top:46px}
+.pgx .pcard{background:rgba(6,12,19,.55);border:1px solid var(--rule);border-radius:8px;padding:9px 11px 11px;gap:8px}
+.pgx .pcard>.eyebrow{align-items:center;min-height:24px;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.pgx .pcard>.eyebrow:focus-visible{outline:2px solid var(--holo);outline-offset:3px;border-radius:4px}
+.pgx .pcard>.eyebrow b{margin-left:auto;text-align:right}
+.pgx .th-b{flex:none;display:inline-flex;align-items:center;gap:6px}
+.pgx .rhead .th-b{align-self:center}
+.pgx .tq{position:relative;flex:none;width:22px;height:22px;padding:0;border-radius:50%;border:1px solid var(--rule-hi);background:none;color:var(--muted);font:italic 700 12px/1 Georgia,'Times New Roman',serif;display:grid;place-items:center;cursor:pointer;letter-spacing:0;text-transform:none}
+.pgx .tq::after,.pgx .qi::after,.pgx .bqi::after{content:'';position:absolute;inset:-8px}
+.pgx .tq:hover,.pgx .tq[aria-expanded="true"]{color:var(--holo);border-color:var(--holo);background:rgba(94,227,242,.1)}
+.pgx .tchev{width:18px;height:18px;display:grid;place-items:center;color:var(--muted)}
+.pgx .tchev svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.pgx .pcard.fold .tchev svg{transform:rotate(-90deg)}
+.pgx .pcard>.eyebrow:hover .tchev{color:var(--paper)}
+.pgx .pcard.fold{padding:7px 11px}
+.pgx .pcard.fold>:not(.eyebrow){display:none!important}
+.pgx .block[data-pk]:not(.help)>.hint:not(.keep),.pgx .block[data-pk]:not(.help) .rhead .explain{display:none}
+.pgx .block[data-pk].help>.hint,.pgx .block[data-pk].help .rhead .explain{display:block;padding:7px 9px;border-left:2px solid var(--holo);border-radius:0 6px 6px 0;background:rgba(94,227,242,.06);color:var(--chrome);line-height:1.45}
+.pgx .block[data-pk].help .rhead .explain{margin-top:6px}
+.pgx .block[data-pk]:not(.help)>.hint.keep{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+.pgx .block[data-pk]>.hint.keep:empty{display:none}
+.pgx .kv{grid-template-columns:max-content minmax(0,1fr);column-gap:12px}
+.pgx .kv dt.hasq{display:flex;align-items:center;gap:5px;min-width:0;white-space:nowrap}
+.pgx .kv dt.hasq>span.dtt{overflow:hidden;text-overflow:ellipsis}
+.pgx .qi,.pgx .bqi{position:relative;flex:none;width:15px;height:15px;padding:0;border-radius:50%;border:1px solid var(--rule-hi);background:none;color:var(--muted);font:italic 700 9.5px/1 Georgia,'Times New Roman',serif;display:inline-grid;place-items:center;cursor:pointer;vertical-align:middle;letter-spacing:0;text-transform:none}
+.pgx .qi:hover,.pgx .qi[aria-expanded="true"],.pgx .bqi:hover,.pgx .bqi[aria-expanded="true"]{color:var(--holo);border-color:var(--holo)}
+.pgx .bw{position:relative;display:grid}
+.pgx .bw>.bld{padding-right:32px}
+.pgx .bw>.bqi{position:absolute;top:8px;right:8px;width:18px;height:18px;font-size:10.5px;background:var(--panel-2);z-index:1}
+.pgx .bld{border-radius:8px}
+.pgx .seg{border-radius:7px;max-width:100%;overflow-x:auto;scrollbar-width:none}.pgx .seg::-webkit-scrollbar{display:none}
+.pgx .seg.mini button{min-height:30px;padding:4px 9px;font-size:12px;white-space:nowrap}
+.pgx .btn{border-radius:7px}
+.pgx .btn.sm{min-height:32px}
+.pgx .insp .row{gap:6px;flex-wrap:wrap}
+.pgx .emo{min-width:36px;min-height:36px;border-radius:8px}
+.pgx .insp-card .cmp-wrap>.eyebrow{cursor:pointer;user-select:none;display:flex;align-items:center;gap:6px}
+.pgx .insp-card .cmp-wrap>.eyebrow::after{content:'';width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);margin-left:4px;transition:transform .15s}
+.pgx .insp-card.cmp-open .cmp-wrap>.eyebrow::after{transform:rotate(45deg);margin-top:-4px}
+.pgx .insp-card:not(.cmp-open) .cmp{display:none}
+.pgx .insp .kv{grid-template-columns:max-content minmax(0,1fr);column-gap:12px}.pgx .insp .kv dt{white-space:nowrap}
+@container (min-width:760px){.pgx .insp .kv{grid-template-columns:max-content minmax(0,1fr) max-content minmax(0,1fr);column-gap:18px}}
 /* the Treasury as compact cards: a bar of shortcuts on top; each card folds to its title and number (tap the title); the (i) on a card
    shows what the card is about and the small (i) next to a line says what that line means; buttons are bigger and rounder, and rows
    put their buttons on a line of their own when a card is narrow */
@@ -1437,13 +1492,13 @@ body.home #rich{display:none}
           <dt>Homes used<span class="q">Soldiers and workers out of the room your houses give</span></dt><dd id="rAW">0</dd>
           <dt>Ages<span class="q">Nobody lives past 100</span></dt><dd id="rAge">–</dd>
           <dt>Old age<span class="q">You and CEOs never age</span></dt><dd id="rOld">–</dd>
-          <dt>Land</dt><dd id="rLand">0</dd>
-          <dt>Coast</dt><dd id="rCoast">0</dd>
+          <dt title="How much of the map you own, in tiles">Land</dt><dd id="rLand">0</dd>
+          <dt title="Your land tiles that touch the sea: they feed people and let you build ports">Coast</dt><dd id="rCoast">0</dd>
         </dl>
       </div>
       <div class="block rcard">
         <div class="rhead"><span class="ric"><svg><use href="#ic-city"/></svg></span><div><h4>Cities <b id="cityTot">0 residents</b></h4><p class="explain">Each city holds 1 million people and can grow to 3 million. Bigger cities pay more tax and protect your money.</p></div></div>
-        <dl class="kv"><dt>City taxes</dt><dd id="cTax">0/s</dd><dt>Public works</dt><dd id="cPw">None</dd><dt>Currency shield</dt><dd id="cSh">None</dd></dl>
+        <dl class="kv"><dt title="What your city people pay in income tax each second">City taxes</dt><dd id="cTax">0/s</dd><dt title="What big taxed cities add to your whole economy">Public works</dt><dd id="cPw">None</dd><dt title="How much your city people protect your money when it is attacked or sold off">Currency shield</dt><dd id="cSh">None</dd></dl>
         <div class="clist" id="cityList" hidden></div>
         <div class="bk-acts"><button type="button" class="btn bk-wide" id="cityAll" hidden><span class="bk-l">Expand all cities</span><span class="bk-s"></span></button></div>
         <p class="hint" id="cityHint"></p>
@@ -1485,7 +1540,7 @@ body.home #rich{display:none}
       </div>
       <div class="block rcard">
         <div class="rhead"><span class="ric"><svg><use href="#ic-scales"/></svg></span><div><h4>World Assembly <b class="rsum" id="rsAsm"></b></h4><p class="explain">Every 4 years the leaders vote to punish a country that attacks others. That country earns half its income, can't buy gold, and must not attack anyone until the next vote, or the whole world goes to war with it. Leaders who vote get 5,000 gold bars (the punished one gets 1,000); if nobody votes, everyone gets 200.</p></div></div>
-        <dl class="kv"><dt>Next session</dt><dd id="asmNextV">Year 4</dd><dt>Sanctioned now</dt><dd id="asmNowV">Nobody</dd><dt>Your hostility</dt><dd id="asmHosV">Peaceful</dd><dt>Last verdict</dt><dd id="asmLastV">None yet</dd></dl>
+        <dl class="kv"><dt title="When the leaders next meet to vote on a sanction">Next session</dt><dd id="asmNextV">Year 4</dd><dt title="The country being punished now: it earns half its income, cannot buy gold and must not attack">Sanctioned now</dt><dd id="asmNowV">Nobody</dd><dt title="How warlike the world thinks you are. Attacking others raises it, and the most warlike country can be sanctioned">Your hostility</dt><dd id="asmHosV">Peaceful</dd><dt title="What the last vote decided">Last verdict</dt><dd id="asmLastV">None yet</dd></dl>
         <button type="button" class="btn ghost sm" id="asmOpenB">Open the chamber</button>
       </div>
       <div class="block rcard">
@@ -8648,7 +8703,7 @@ function bindAsm(){
   $('ntList').addEventListener('change',e=>{if(e.target.id==='ntShSel'){const P=me();if(P)updateNationTrade(P);}});
   $('ntFr').onclick=()=>{if(ntPartner>=0)issue('frq',ntPartner);};
   $('ntFb').onclick=()=>{if(ntPartner>=0)issue('fbq',ntPartner);};
-  rcFoldInit();tcInit();
+  rcFoldInit();tcInit();pgInit();
   $('ntOffers').onclick=e=>{const b=e.target.closest('button[data-ans]');if(!b)return;issue('nta',+b.closest('.ntoff').dataset.id,+b.dataset.ans);};
   document.querySelectorAll('#ntQty button').forEach(b=>b.onclick=()=>{ntQty=+b.dataset.q;document.querySelectorAll('#ntQty button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const P=me();if(P)updateNationTrade(P);});
   document.querySelectorAll('#ntPay button').forEach(b=>b.onclick=()=>{ntPay=b.dataset.p;document.querySelectorAll('#ntPay button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const P=me();if(P)updateNationTrade(P);});
@@ -9056,7 +9111,7 @@ function inspectTile(t,xy){
 /* ---------- Inspector ---------- */
 function renderInspector(){
   const box=$('insp');
-  if(!G||selNation<0||!G.nations[selNation]){box.innerHTML='<p class="hint">Select a nation to see its economy and deal with it.</p>';return;}
+  if(!G||selNation<0||!G.nations[selNation]){box.innerHTML='<p class="hint">Select a nation to see its economy and deal with it.</p>';{const e=$('inspSum');if(e)e.textContent='';}return;}
   const n=G.nations[selNation],self=n.id===ME;
   box.innerHTML=`<div class="insp">
     <div class="insp-head"><span class="sw" style="background:${n.css}"></span><h4 id="iName"></h4><span class="chips" id="iChips"></span></div>
@@ -9068,7 +9123,7 @@ function renderInspector(){
     <div class="row"><button type="button" class="btn ghost sm" data-act="locate">Locate</button>
     ${self?'':'<button type="button" class="btn sm" data-act="ally" id="iAlly">Propose alliance</button><button type="button" class="btn ghost sm" data-act="gift" id="iGift" title="Sending your own currency weakens it in step with how much you send: 3% for every 15% of your money, up to 20%. It recovers as your gold output backs the money you sent.">Send money</button><button type="button" class="btn ghost sm" data-act="giftg" id="iGiftG">Send gold</button><button type="button" class="btn ghost sm" data-act="sanction" id="iSan">Sanction</button><button type="button" class="btn ghost sm" data-act="raid" id="iRaid">Send raider</button><button type="button" class="btn ghost sm" data-act="fxb" id="iFxb">Buy currency</button><button type="button" class="btn danger sm" data-act="fxd" id="iFxd">Dump currency</button>'}
     </div></div>`;
-  $('iName').textContent=n.name+(self?' (you)':'');
+  $('iName').textContent=n.name+(self?' (you)':'');{const e=$('inspSum');if(e)e.textContent=n.name+(self?' (you)':'');}
   updateInspector();
 }
 let giftPct=15;try{const v=+localStorage.getItem('ltdt-giftpct');if([5,15,30,50,100].includes(v))giftPct=v;}catch(e){}
@@ -9231,7 +9286,7 @@ let QP=null;
 function qpHide(){if(!QP||QP.hidden)return;QP.hidden=true;if(QP._b)QP._b.setAttribute('aria-expanded','false');QP._b=null;}
 function qpShow(b,text){
   if(!QP){QP=document.createElement('div');QP.className='qpop';QP.setAttribute('role','tooltip');QP.hidden=true;document.body.appendChild(QP);
-    document.addEventListener('pointerdown',e=>{if(!QP.hidden&&!e.target.closest('.qpop,.qi'))qpHide();},true);
+    document.addEventListener('pointerdown',e=>{if(!QP.hidden&&!e.target.closest('.qpop,.qi,.bqi'))qpHide();},true);
     document.addEventListener('keydown',e=>{if(e.key==='Escape')qpHide();});addEventListener('resize',qpHide);}
   if(!QP.hidden&&QP._b===b){qpHide();return;}
   if(QP._b)QP._b.setAttribute('aria-expanded','false');QP._b=b;b.setAttribute('aria-expanded','true');QP.textContent=text;QP.hidden=false;
@@ -9271,6 +9326,70 @@ function tcInit(){
     const q=document.createElement('button');q.type='button';q.className='qi';q.textContent='i';q.setAttribute('aria-label','What does this mean?');q.setAttribute('aria-expanded','false');
     q.addEventListener('click',e=>{e.stopPropagation();qpShow(q,t);});el.appendChild(q);});
   pane.addEventListener('scroll',qpHide,{passive:true});
+}
+/* Realm, Build and Nations: a shortcut bar, cards that fold (remembered), (i) for what a card, a line or a building is about */
+const PG_CFG={
+  realm:{keep:['happyHint','electHint','seasonNote','oilNote']},
+  build:{list:[['bld','#blist','Buildings'],['wpn','#wlist','Weapons'],['silo','#siloList','Missile silos'],['sh','#shList','Shields'],['air','#alist','Air force'],['navy','#btnRaid','Navy']],wide:['bld'],keep:['bldHint']},
+  nations:{list:[['insp','#insp','Selected nation'],['nl','#nlist','Nations'],['rich','#richList','Richest people'],['trd','#trdList','Richest traders']],wide:['insp']}
+};
+let PG_FO={};
+function pgSave(){try{localStorage.setItem('ltdt-pfold',JSON.stringify(PG_FO));}catch(e){}}
+function pgPin(el,text){
+  const q=document.createElement('button');q.type='button';q.className='qi';q.textContent='i';q.setAttribute('aria-label','What does this mean?');q.setAttribute('aria-expanded','false');
+  q.addEventListener('click',e=>{e.stopPropagation();qpShow(q,typeof text==='function'?text():text);});el.appendChild(q);return q;}
+function pgInit(){
+  try{PG_FO=JSON.parse(localStorage.getItem('ltdt-pfold')||'{}')||{};}catch(e){PG_FO={};}
+  /* Build: the buildings get a card of their own; Nations: so does the selected nation */
+  {const pane=$('pane-build'),bl=$('blist');if(pane&&bl&&!bl.closest('.block')){const h=pane.querySelector(':scope>.hint'),b=document.createElement('div');b.className='block';b.innerHTML='<div class="eyebrow">Buildings</div>';
+    pane.insertBefore(b,h||bl);if(h){h.id='bldHint';b.appendChild(h);}b.appendChild(bl);}}
+  {const pane=$('pane-nations'),ins=$('insp');if(pane&&ins&&!ins.closest('.block')){const b=document.createElement('div');b.className='block insp-card';b.innerHTML='<div class="eyebrow">Selected nation <b id="inspSum"></b></div>';
+    pane.insertBefore(b,ins);b.appendChild(ins);const h=pane.querySelector(':scope>.hint');if(h){h.id='inspHint';b.appendChild(h);}
+    if(PG_FO.cmp)b.classList.add('cmp-open');
+    b.addEventListener('click',e=>{const t=e.target.closest('.cmp-wrap>.eyebrow');if(!t)return;const on=!b.classList.contains('cmp-open');b.classList.toggle('cmp-open',on);PG_FO.cmp=on?1:0;pgSave();});}}
+  for(const pid of Object.keys(PG_CFG))pgPane(pid,PG_CFG[pid]);
+}
+function pgPane(pid,cfg){
+  const pane=$('pane-'+pid);if(!pane||pane.classList.contains('pgx'))return;pane.classList.add('pgx');
+  const realm=pid==='realm',nav=document.createElement('nav'),cols=document.createElement('div');
+  nav.className='tnav';nav.setAttribute('aria-label',pid[0].toUpperCase()+pid.slice(1)+' sections');cols.className='pcols';
+  const cards=realm?[...pane.querySelectorAll(':scope>.rcard')].map((c,i)=>[c.dataset.fk||(c.classList.contains('hero')?'hero':'card'+i),c,((c.querySelector('h4')||{}).firstChild?.textContent||'').trim()])
+    :cfg.list.map(([k,sel,nm])=>{const el=pane.querySelector(sel),b=el&&el.closest('.block');return b?[k,b,nm]:null;}).filter(Boolean);
+  let last=null;
+  for(const [k,b,nm] of cards){b.dataset.pk=k;
+    const wide=b.classList.contains('hero')||(cfg.wide||[]).includes(k);
+    if(wide)last=b;else cols.appendChild(b);
+    const hints=[...b.querySelectorAll(':scope>.hint')],ex=b.querySelector('.rhead .explain');hints.forEach(h=>{if((cfg.keep||[]).includes(h.id))h.classList.add('keep');});
+    const bx=document.createElement('span');bx.className='th-b';
+    if(hints.some(h=>!h.classList.contains('keep'))||ex||hints.length){const q=document.createElement('button');q.type='button';q.className='tq';q.textContent='i';q.title=`What is ${nm} about?`;q.setAttribute('aria-label',`What is ${nm} about?`);q.setAttribute('aria-expanded','false');
+      q.addEventListener('click',e=>{e.stopPropagation();const on=!b.classList.contains('help');b.classList.toggle('help',on);q.setAttribute('aria-expanded',String(on));
+        if(on&&b.classList.contains('fold')){if(realm)rcFoldSet(b,false);else{b.classList.remove('fold');const h=b.querySelector(':scope>.eyebrow');if(h)h.setAttribute('aria-expanded','true');PG_FO[pid+':'+k]=0;pgSave();}}});bx.appendChild(q);}
+    if(realm){const h=b.querySelector('.rhead');if(h&&bx.childNodes.length){const ch=h.querySelector('.rchev');h.insertBefore(bx,ch||null);}}
+    else{b.classList.add('pcard');const head=b.querySelector(':scope>.eyebrow');
+      if(head){bx.insertAdjacentHTML('beforeend','<span class="tchev" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 8l5 5 5-5"/></svg></span>');head.setAttribute('role','button');head.tabIndex=0;head.appendChild(bx);
+        const fk=pid+':'+k,set=f=>{b.classList.toggle('fold',f);head.setAttribute('aria-expanded',String(!f));};
+        const t=()=>{const f=!b.classList.contains('fold');set(f);PG_FO[fk]=f?1:0;pgSave();};
+        head.addEventListener('click',e=>{if(e.target.closest('button,a,input,select'))return;t();});
+        head.addEventListener('keydown',e=>{if(e.target!==head)return;if(e.key==='Enter'||e.key===' '){e.preventDefault();t();}});
+        set(PG_FO[fk]===1);}}
+    if(nm){const c=document.createElement('button');c.type='button';c.textContent=nm;c.dataset.pk=k;nav.appendChild(c);}}
+  if(last)last.after(cols);else pane.prepend(cols);
+  nav.addEventListener('click',e=>{const c=e.target.closest('button[data-pk]');if(!c)return;const k=c.dataset.pk,b=pane.querySelector(`.block[data-pk="${k}"]`);if(!b)return;
+    if(b.classList.contains('fold')){if(realm)rcFoldSet(b,false);else{b.classList.remove('fold');const h=b.querySelector(':scope>.eyebrow');if(h)h.setAttribute('aria-expanded','true');PG_FO[pid+':'+k]=0;pgSave();}}
+    nav.querySelectorAll('button.on').forEach(x=>x.classList.remove('on'));c.classList.add('on');b.scrollIntoView({block:'start',behavior:'smooth'});});
+  pane.insertBefore(nav,pane.querySelector(':scope>.block')||pane.firstChild);
+  /* the small (i) next to a line */
+  pane.querySelectorAll('.kv dt[title],.kv dt .q,[data-qi]').forEach(el=>{const dt=el.matches('.q')?el.closest('dt'):el;if(!dt||dt.classList.contains('hasq'))return;
+    const t=el.matches('.q')?el.textContent:(el.dataset.qi||el.title);if(!t)return;if(el.matches('.q'))el.remove();else dt.removeAttribute('title');
+    if(dt.tagName==='DT'){dt.classList.add('hasq');const sp=document.createElement('span');sp.className='dtt';while(dt.firstChild)sp.appendChild(dt.firstChild);dt.appendChild(sp);}
+    pgPin(dt,t);});
+  /* the small (i) on a building: its whole description (it works on buildings you cannot build yet too) */
+  if(pid==='build')pane.querySelectorAll('.bld').forEach(b=>{if(b.parentElement.classList.contains('bw'))return;const w=document.createElement('div');w.className='bw';b.before(w);w.appendChild(b);
+    const q=document.createElement('button');q.type='button';q.className='bqi';q.textContent='i';q.setAttribute('aria-label','What does it do?');q.setAttribute('aria-expanded','false');
+    q.addEventListener('click',e=>{e.stopPropagation();const nm=b.querySelector('.nm'),ds=b.querySelector('.ds');qpShow(q,`${nm?nm.firstChild.textContent.trim():''}: ${ds?ds.textContent:''}`);});w.appendChild(q);});
+  pane.addEventListener('scroll',qpHide,{passive:true});
+  /* a gold dot on a shortcut when its Realm card needs you */
+  if(realm)setInterval(()=>{if(pane.hidden)return;nav.querySelectorAll('button[data-pk]').forEach(c=>{const b=pane.querySelector(`.block[data-pk="${c.dataset.pk}"]`);c.classList.toggle('need',!!(b&&b.classList.contains('need')));});},1000);
 }
 /* open the Treasury card holding this element */
 function tcOpen(id){const e=$(id),b=e&&e.closest('#pane-treasury .tcols>.block.fold');if(b){b.classList.remove('fold');const h=b.querySelector(':scope>.eyebrow');if(h)h.setAttribute('aria-expanded','true');}}
