@@ -1574,7 +1574,7 @@ body.home #rich{display:none}
       <div class="block bank">
         <div class="eyebrow">Central bank <b id="bkCur">LTDT</b></div>
         <div class="fxline"><span class="fx-big" id="bkFx">1.00</span><span class="fx-sub" id="bkFxSub">World credits per LTDT</span><span class="chip holo" id="bkTop" hidden>Reserve currency</span><span class="chip bad" id="bkLock" hidden>Sanction lockout</span></div>
-        <dl class="kv"><dt title="Gold bars your central bank holds. They back your money: the more gold, the stronger your currency">Gold reserve</dt><dd id="bkRes">0</dd><dt title="Only 22 tons of gold (about 707,000 one-ounce bars) exist, plus what gold mines dig">World gold</dt><dd id="bkWg">0</dd><dt title="Bars sold go into the world's storage; Buy bars takes from it first">Gold for sale</dt><dd id="bkGst">0</dd><dt title="What one 1-ounce gold bar costs in your money, and how far above or below the world price it trades">Gold price</dt><dd id="bkGold">0</dd><dt title="Gold and oil behind your money: how much more money they can back (free), and how much money they already back (in use). Print past it and your money falls">Gold + oil backing</dt><dd id="bkBack">0</dd><dt title="Which way your money is heading now, and why">Currency trend</dt><dd id="bkTrend">Steady</dd><dt title="Tariffs on foreign ships at your ports back your money like gold while ships keep coming">Tariff backing</dt><dd id="bkTar">None</dd><dt title="Money printed with no gold or oil behind it. The more there is, the weaker your money and the higher your prices">Unbacked money</dt><dd id="bkPrinted">0</dd><dt title="How much of your money other nations bought with theirs. If they sell it, your money falls">Foreign pressure</dt><dd id="bkImp">0</dd><dt title="How much prices have risen (above 1×) or fallen (below 1×). Rising prices make people unhappy and raise living costs">Price level</dt><dd id="bkPl">1.00×</dd><dt title="How many people cannot afford food. Poverty makes people unhappy and can start riots">Poverty</dt><dd id="bkPov">None</dd><dt title="What your country makes each second (GDP) and its place in the world">Economy</dt><dd id="bkEco">0</dd><dt title="What all your country's money is worth in world credits">Valuation</dt><dd id="bkVal">0</dd></dl>
+        <dl class="kv"><dt title="Gold bars your central bank holds. They back your money: the more gold, the stronger your currency">Gold reserve</dt><dd id="bkRes">0</dd><dt title="Only 22 tons of gold (about 707,000 one-ounce bars) exist, plus what gold mines dig">World gold</dt><dd id="bkWg">0</dd><dt title="Bars sold go into the world's storage; Buy bars takes from it first">Gold for sale</dt><dd id="bkGst">0</dd><dt title="What one 1-ounce gold bar costs in your money, and how far above or below the world price it trades">Gold price</dt><dd id="bkGold">0</dd><dt title="Gold and oil behind your money: how much more money they can back (free), and how much money they already back (in use). Print past it and your money falls">Gold + oil backing</dt><dd id="bkBack">0</dd><dt title="Which way your money is heading now, and why">Currency trend</dt><dd id="bkTrend">Steady</dd><dt title="Tariffs on foreign ships at your ports back your money like gold while ships keep coming">Tariff backing</dt><dd id="bkTar">None</dd><dt title="Restaurants and factories that other countries run on your land sell in your money, and those sales back your currency">Foreign firms' sales</dt><dd id="bkFs">None</dd><dt title="Money printed with no gold or oil behind it. The more there is, the weaker your money and the higher your prices">Unbacked money</dt><dd id="bkPrinted">0</dd><dt title="How much of your money other nations bought with theirs. If they sell it, your money falls">Foreign pressure</dt><dd id="bkImp">0</dd><dt title="How much prices have risen (above 1×) or fallen (below 1×). Rising prices make people unhappy and raise living costs">Price level</dt><dd id="bkPl">1.00×</dd><dt title="How many people cannot afford food. Poverty makes people unhappy and can start riots">Poverty</dt><dd id="bkPov">None</dd><dt title="What your country makes each second (GDP) and its place in the world">Economy</dt><dd id="bkEco">0</dd><dt title="What all your country's money is worth in world credits">Valuation</dt><dd id="bkVal">0</dd></dl>
         <label class="slider-head" for="irR"><span>Interest rate</span><b id="irV">5%</b></label>
         <input type="range" id="irR" min="0" max="15" step="1" value="5">
         <p class="hint" id="irHint"></p>
@@ -3366,7 +3366,7 @@ function economy(n,dt){
   inc.diner=dBase*mm*dem-dBase*0.5*(1-dem)-n.dWage;n.dinRun=dinRun;n.prodv=prod;n.nomv=nom;
   /* restaurants abroad earn at the host's prices in its money, use its food (while its granaries are over a quarter full) and pay it 10% */
   {let abK=0,abI=0;if(n.frBy)for(const h in n.frBy){const D=G.nations[h],k=n.frBy[h];if(!D||!D.alive||!(k>0))continue;abK+=k;
-     if(atWar(n.id,D.id)||D.food<=D.foodCap*0.25)continue;const rv=k*8*(D.prodv||1)*(D.nomv||1)*D.fx;D.food=Math.max(0,D.food-3*k*dt);D.money+=rv*0.1/D.fx*dt;abI+=rv*0.9/n.fx;}
+     if(atWar(n.id,D.id)||D.food<=D.foodCap*0.25)continue;const rv=k*8*(D.prodv||1)*(D.nomv||1)*D.fx;D.food=Math.max(0,D.food-3*k*dt);D.money+=rv*0.1/D.fx*dt;abI+=rv*0.9/n.fx;D.fsAcc=(D.fsAcc||0)+rv*dt;}
    n.frK=abK;n.dAbroad=abI;inc.diner+=abI;}
   /* phones and appliances: under 250,000 customers buy everything; from 250,000 fewer buy and, while it stays there, up to half of
      them walk away over about two years (back under 250,000 they slowly return). Unsold goods lose half their value */
@@ -3386,8 +3386,8 @@ function economy(n,dt){
          let pa=1;for(const r in D.use){const need=D.use[r]*c2*fPr*dt;if(need>0)pa=Math.min(pa,clamp((n[r]||0)/need,0,1));}
          for(const r in D.use)n[r]=Math.max(0,(n[r]||0)-D.use[r]*c2*fPr*pa*dt);
          const wH=popOf(Hn)/(PH_LIFE*pqL),tH=(G.phCap&&G.phCap[Hn.id])||0,cA=c2*PH_FAB*fPr*pa,rA=cA>0?Math.min(cA,wH*cA/Math.max(tH,wH,1e-9)):0;
-         const rvH=rA*mx.rev*(1-fat),tx=rvH*clamp(Hn.irate||0,0,1),net=(rvH-tx)*Hn.fx;Hn.money+=tx*dt;
-         pA+=net/n.fx;phWC+=net;phSold+=rA*mx.dem*(1-fat);phCapT+=cA;phRev+=net/n.fx;}
+         const rvH=rA*mx.rev*(1-fat),tx=rvH*clamp(Hn.irate||0,0,1),net=(rvH-tx)*Hn.fx;Hn.money+=tx*dt;Hn.fsAcc=(Hn.fsAcc||0)+rvH*Hn.fx*dt;
+         pA+=net/n.fx;phSold+=rA*mx.dem*(1-fat);phCapT+=cA;phRev+=net/n.fx;}
        continue;}
      const px=fco&&fco.pp&&fco.pp[k]>0?fco.pp[k]:D.px0,pm=px/D.px0,qa=fco&&fco.pq===1?PQ_APPL:1;
      if(fco){fco.pf=fco.pf||{};fco.pf[k]=clamp((fco.pf[k]||0)+(px>=PROD_REACT?1/240:-1/180)*dt,0,0.5);}
@@ -3400,11 +3400,13 @@ function economy(n,dt){
        let pa=1;for(const r in D.use){const need=D.use[r]*c2*fPr*dt;if(need>0)pa=Math.min(pa,clamp((n[r]||0)/need,0,1));}
        for(const r in D.use)n[r]=Math.max(0,(n[r]||0)-D.use[r]*c2*fPr*pa*dt);
        const rv=c2*D.base*pa*fPr*(Hn.prodv||1)*(Hn.nomv||1)*Hn.fx*(pm*pd*qa-0.5*(1-pd)),tx=Math.max(0,rv)*clamp(Hn.irate||0,0,1);
-       Hn.money+=tx/Hn.fx*dt;pA+=(rv-tx)/n.fx;}}
+       Hn.money+=tx/Hn.fx*dt;pA+=(rv-tx)/n.fx;Hn.fsAcc=(Hn.fsAcc||0)+Math.max(0,rv)*dt;}}
    inc.prod=pI+pA;n.pAbroad=pA;n.pGdp=pG;n.pHp=pH;n.phSold=phSold;n.phCapN=phCapT;n.phRev=phRev;
    if(fco){const ap=(B.applfab||0)+((n.fabK&&n.fabK.appl)||0)>0;fco.pqT=fco.pq===1&&(phSold>0||ap)?Math.min(PQ_HYPE,1+2*clamp(phSold*PH_LIFE/Math.max(1,popOf(n)),0,1)+(ap?0.3:0)):1;}
-   /* phone sales back the currency: up to PH_SUP (50%) of the money in circulation, built up over a minute or so */
-   {const cl=Math.max(CLAIM0,gdpM(n)*60)+n.printed+n.imported,tg=Math.min(cl*PH_SUP,phWC*120);n.phSup=(n.phSup||0)+(tg-(n.phSup||0))*Math.min(1,0.02*dt);n.phSupF=n.phSup/Math.max(1,cl);}}
+   /* phone sales back the currency: up to PH_SUP (50%) of the money in circulation, built up over a minute or so. Sales your restaurants
+   and factories make in another country are made in its money, so they back its currency instead (FS: up to 50% the same way) */
+   {const cl=Math.max(CLAIM0,gdpM(n)*60)+n.printed+n.imported,tg=Math.min(cl*PH_SUP,phWC*120);n.phSup=(n.phSup||0)+(tg-(n.phSup||0))*Math.min(1,0.02*dt);n.phSupF=n.phSup/Math.max(1,cl);
+    const fw=dt>0?(n.fsAcc||0)/dt:0,ft=Math.min(cl*PH_SUP,fw*120);n.fsAcc=0;n.fsW=fw;n.fsSup=(n.fsSup||0)+(ft-(n.fsSup||0))*Math.min(1,0.02*dt);if(n.fsSup<1e-6&&ft===0)n.fsSup=0;n.fsSupF=n.fsSup/Math.max(1,cl);}}
   n.oil+=(oilP-oilNeed*run)*dt;inc.oil=0;{const oc=oilCap(n);if(n.oil>oc){inc.oil=(n.oil-oc)/dt*1.5*nom;if(G.cm&&G.cm.oil)G.cm.oil.st=cmSt('oil')+(n.oil-oc);n.oil=oc;}}
   n.rate.oil=oilP-oilNeed*run;
   n.gp+=(1-n.gp)*Math.min(1,0.004*dt);
@@ -4199,7 +4201,7 @@ function secondly(){
     /* foreign buying props a currency up to at most SUP_MAX times the money in circulation (normal play stays under it; it keeps
        the huge sums phone giants can spend from blowing other currencies up a hundredfold) */
     if(n.support>claims*SUP_MAX)n.support=claims*SUP_MAX;
-    const tb=n.reserve*GOLD_WC+n.support+(n.tarSup||0)+(n.pump||0)+(n.xSup||0)+(n.phSup||0),back=tb<=claims?tb:claims+Math.sqrt((tb-claims)*claims);n.str=(back+gdpM(n)*60)/claims*(1+(n.irate-0.05)*3);
+    const tb=n.reserve*GOLD_WC+n.support+(n.tarSup||0)+(n.pump||0)+(n.xSup||0)+(n.phSup||0)+(n.fsSup||0),back=tb<=claims?tb:claims+Math.sqrt((tb-claims)*claims);n.str=(back+gdpM(n)*60)/claims*(1+(n.irate-0.05)*3);
     /* gold sets the trend: 5,000+ bars lift a currency about 1% a minute; with no gold or oil, or gold and oil worth less than the money
        you hold, it slides step by step (10 -> 8.9 -> 8.1 -> 7.5 a minute apart); otherwise it holds. Spending money does not move it.
        Cash brought home by dumping foreign currency is backed by what was sold, so it is left out of that comparison. */
@@ -4220,7 +4222,7 @@ function secondly(){
         if(n.sGain>0){const st=Math.min(0.002,n.sGain);n.sCap*=1+st;n.sGain-=st;}n.str=Math.min(n.str,n.sCap);}
       n.sLastB=bN;}
     /* the currency's value without a buy-back pump: city taxes support the currency at this rate, so a pump fades instead of feeding itself */
-    {const tb0=n.reserve*GOLD_WC+n.support+(n.tarSup||0)+(n.xSup||0)+(n.phSup||0),b0=tb0<=claims?tb0:claims+Math.sqrt((tb0-claims)*claims),s0=(b0+gdpM(n)*60)/claims*(1+(n.irate-0.05)*3)*gmul;n.fxB=(n.fxB||n.fx)+(Math.max(0.05,s0)-(n.fxB||n.fx))*0.1;if(n.sCap>0)n.fxB=Math.min(n.fxB,n.sCap);}
+    {const tb0=n.reserve*GOLD_WC+n.support+(n.tarSup||0)+(n.xSup||0)+(n.phSup||0)+(n.fsSup||0),b0=tb0<=claims?tb0:claims+Math.sqrt((tb0-claims)*claims),s0=(b0+gdpM(n)*60)/claims*(1+(n.irate-0.05)*3)*gmul;n.fxB=(n.fxB||n.fx)+(Math.max(0.05,s0)-(n.fxB||n.fx))*0.1;if(n.sCap>0)n.fxB=Math.min(n.fxB,n.sCap);}
     const w=gdpM(n)+1;sum+=n.str*w;wsum+=w;
   }
   const avg=wsum?sum/wsum:1;let best=-1,bv=-1,bt=0,mt=0;for(const n of ns)if(n.alive&&n.gdp>mt)mt=n.gdp;
@@ -4768,9 +4770,8 @@ function coPull(c,n){
 const CO_SH=100,CO_DIV=0.0004,CO_EARN=0.0012;
 /* shares outstanding: each company issues c.S shares and a share's price is its valuation (market cap) divided by them:
    valuation = share price x shares outstanding. A company starts near CO_PX (1,000) a share in its home currency, with at least
-   100 shares. When its price passes CO_SPLIT_HI (2,000) it splits its stock (2-for-1, 3-for-1, 5-for-1, 10-for-1 ...) back to about
-   1,000; below CO_SPLIT_LO (10) it does a reverse split (never below 100 shares). Holders' shares change in step, so what they own is
-   worth the same. Companies are worth what they were; only the number of shares changes. (Saves from before: 100 shares, CO_SH) */
+   100 shares. Companies no longer split their stock: the number of shares stays the same and the price rises and falls with what the
+   company is worth, however high it goes. (Saves from before: 100 shares, CO_SH; splits made before stay as they were) */
 const CO_PX=1000,CO_SPLIT_HI=2000,CO_SPLIT_LO=10,CO_MINSH=100;
 const CO_NICE=[];for(let e=0;e<16;e++)for(const b of (e?[1,2,5]:[2,3,4,5]))CO_NICE.push(b*Math.pow(10,e));
 function coNice(x){for(const v of CO_NICE)if(v>=x)return v;return CO_NICE[CO_NICE.length-1];}
@@ -4800,8 +4801,10 @@ function coS0(c){if(c.K>0)return coSReal(c);const H=G.nations[c.o],x=coVal(c)/Ma
 function coShares(c){return c.S>0?c.S:coS0(c);}
 /* a company issues its shares (the first second it trades); holdings from before were 100 shares a company, 1% each */
 function coSInit(c){if(c.S>0)return;const S=coS0(c);c.S=S;c.sf=1;if(c.hold)for(const k in c.hold)c.hold[k]=c.hold[k]/CO_SH*S;}
-/* a stock split keeps the price near 1,000 in the company's home currency */
+/* stock splits are switched off (CO_SPLITS false): the share price follows the company's worth, however high or low */
+const CO_SPLITS=false;
 function coSplit(c,H){
+  if(!CO_SPLITS)return;
   const S=c.S,ph=coVal(c)/S/Math.max(1e-9,H.fx);let r=0;
   if(ph>CO_SPLIT_HI)r=coNice(ph/CO_PX);else if(ph<CO_SPLIT_LO&&S>CO_MINSH&&!(c.K>0))r=1/Math.min(S/CO_MINSH,coNice(CO_PX/2/ph));
   if(!r||r===1)return;
@@ -4830,7 +4833,7 @@ function coHeld(c){let h=0;for(const k in c.hold||{})h+=c.hold[k];return h;}
 function coTrade(A,cid,q,pw){
   const c=(G.cos||[])[cid];if(!c||!A.alive)return null;
   if(G.phase!=='play')return {msg:'The stock exchange opens when the war for the map begins.',kind:'info'};
-  if(A.locked)return {msg:'Sanctions lock you out of the markets.',kind:'warn'};
+  if(A.locked&&c.o!==A.id)return {msg:"Sanctions lock you out of foreign markets: you can still trade your own country's companies.",kind:'warn'};
   coKSet(c);coSInit(c);c.hold=c.hold||{};const K=pw?A.id+PW_OFF:A.id,have=c.hold[K]||0,S=c.S,cash=pw?(A.wal||0):A.money,src=pw?' from your wallet':'';
   if(q>0){
     q=Math.min(q,Math.floor(S-coHeld(c)+1e-6));if(q<=0)return {msg:`All ${nSh(S)} shares of ${c.nm} are owned. Wait until someone sells.`,kind:'warn'};
@@ -9706,12 +9709,12 @@ function updateStocks(P){
     {const oe=el.querySelector('.own'),cb=c.cost&&c.cost[K],wv=px*own,g=cb>0?wv-cb:null,pl=cb>0?g/cb*100:null;
      oe.innerHTML=own>0?`${nShL(own)}<small>${fmt(wv/P.fx)}</small><small class="${g==null?'':g<0?'neg':'pos'}">${g==null?(cb===0?'free':''):sg(g)+' '+(pl>=0?'+':'−')+Math.abs(pl).toFixed(1)+'%'}</small>`:'–';
      oe.title=own>0?`You own ${nShL(own)} shares (${coPct(own/S)} of ${c.nm}) ${W?'in your wallet':'in the treasury'}. At ${cpx(lpx)} ${P.cur} a share they are worth ${fmt(wv/P.fx)} ${P.cur}${cb>0?`; they cost ${fmt(cb/P.fx)} ${P.cur}: an unrealized ${g>=0?'gain':'loss'} of ${fmt(Math.abs(g)/P.fx)} ${P.cur}`:cb===0?' (you got them free)':''}. They pay ${fxv(lpx*CO_EARN*coPay(c)*own)} ${P.cur} a second; ${fmt(((c.divT&&c.divT[K])||0)/P.fx)} ${P.cur} so far`:`Pays ${Math.round(coPay(c)*100)}% of its profit as dividends: ${fxv(lpx*CO_EARN*coPay(c))} ${P.cur} a second a share`;}
-    const [bb,sb]=el.querySelectorAll('button');bb.disabled=!play||P.locked||free<1||Math.max(0,cash)*P.fx<px*1.01;sb.disabled=!play||P.locked||!(own>0);
+    const [bb,sb]=el.querySelectorAll('button');bb.disabled=!play||(P.locked&&c.o!==ME)||free<1||Math.max(0,cash)*P.fx<px*1.01;sb.disabled=!play||(P.locked&&c.o!==ME)||!(own>0);
     {const qb=Math.max(0,Math.min(stQFor(c,true),free,Math.floor(Math.max(0,cash)*P.fx/(px*1.01)))),qs=Math.max(0,Math.min(stQFor(c,false),own));
      bb.title=`Buy ${nShL(qb)} share${qb===1?'':'s'} for about ${fmt(px*1.01*qb/P.fx)} ${P.cur} from ${W?'your wallet':'the treasury'}`;
      sb.title=own>0?`Sell ${nShL(qs)} share${qs===1?'':'s'} for about ${fmt(px*0.99*qs/P.fx)} ${P.cur} into ${W?'your wallet':'the treasury'}`:`You own no shares of it ${W?'in your wallet':'in the treasury'}`;}}
   $('stTot').textContent=`${fmt(worth/P.fx)} ${P.cur} owned`;
-  $('stHint').textContent=`Value (market cap) = share price × shares: at 224 a share × 24.15B shares, Nvidio is worth 5.41T. Companies are worth their real-world value when their country's economy makes about 600 a second. Type any number of shares, or pick a % of your money (Buy) or of your shares (Sell). Under your shares: what they are worth now and your unrealized gain. Over 2,000 a share a company splits its stock. Dividends come every second${(W?P.wDivR:P.divR)>0?` (${fxv((W?P.wDivR:P.divR)/P.fx)} ${P.cur} a second now)`:''}. Tap a name for its chart.`;
+  $('stHint').textContent=`Value (market cap) = share price × shares: at 224 a share × 24.15B shares, Nvidio is worth 5.41T. Companies are worth their real-world value when their country's economy makes about 600 a second. Type any number of shares, or pick a % of your money (Buy) or of your shares (Sell). Under your shares: what they are worth now and your unrealized gain. Companies never split their stock: the price follows what the company is worth. Dividends come every second${(W?P.wDivR:P.divR)>0?` (${fxv((W?P.wDivR:P.divR)/P.fx)} ${P.cur} a second now)`:''}. Tap a name for its chart.`;
 }
 /* the president's fortune in world credits: wallet cash, shares, foreign currency and CEO stakes */
 function walWorth(n){
@@ -9871,6 +9874,7 @@ function updateTreasury(){
    $('mwHint').textContent=`Living costs ${lc.toFixed(1)} ${P.cur} an hour now (prices ×${P.pl.toFixed(2)}).${necK(P)>1?` Under 3 an hour, groceries, rent and transport cost ${Math.round((necK(P)-1)*100)}% more.`:''}${w<lc?` The wage is below that: people can't afford what they need (${Math.round(h)} happiness), and under 25 happiness they revolt. Raise it.`:h>=0.5?` People live well: +${Math.round(h)} happiness.`:' The wage covers it.'}${c>0?` Higher wages cost ${c}% of your income.`:''} Your ${fmt(P.workers+Math.max(0,(P.urban||0)-(P.urbanArmy||0)))} people earn ${fmt(P.mwEarn||0)} ${P.cur} a second. When your money crashes, prices rise: raise the wage to keep up.`;}
   $('bkTrend').textContent=P.trendDir>0?'Rising ~1%/min (5,000+ bars)':P.trendDir<0?(P.reserve<1&&(P.oil||0)<60?'Falling: no gold or oil':'Falling: gold + oil < your cash'):'Steady';$('bkTrend').style.color=P.trendDir>0?'var(--good)':P.trendDir<0?'var(--bad)':'';
   if((P.gfxm||1)<0.9995){$('bkTrend').textContent+=` · gifts −${((1-P.gfxm)*100).toFixed(1)}%, ${(P.rate.reserve||0)>0?'recovering with your gold output':'needs gold output to recover'}`;if(P.trendDir>=0)$('bkTrend').style.color='var(--warn)';}
+  {const e=$('bkFs');if(e){const v=P.fsSup||0;e.textContent=v>=1?`${fmt(v)} WC backing · ${Math.round((P.fsSupF||0)*100)}% of your money`:'None (no foreign firms selling here)';e.style.color=v>=1?'var(--good)':'';}}
   $('bkTar').textContent=(P.tarSup||0)>=1?`${fmt(P.tarSup)} WC · +${(P.tarRate||0).toFixed(1)}/s at ${Math.round(P.tariff*100)}%`:P.b.port?'None yet (no ships docking)':'Needs a port';$('bkTar').style.color=(P.tarSup||0)>=1?'var(--good)':'';
   $('bkPrinted').textContent=fmt(P.printed)+' WC';$('bkImp').textContent=fmt(P.imported)+' WC';$('bkBack').textContent=`${fmt(goldRoom(P))} ${P.cur} free · ${fmt((P.issuedB||0)*goldPrice(P))} ${P.cur} in use`;$('bkPl').textContent=P.pl.toFixed(2)+'×';$('bkPov').textContent=P.poverty>0.005?`${Math.round(P.poverty*100)}% · food +${Math.round(P.poverty*60)}%`:'None';$('bkVal').textContent=fmt(P.val)+' WC';
   if(ae!==$('irR')){$('irR').value=Math.round(P.irate*100);$('irV').textContent=Math.round(P.irate*100)+'%';}
