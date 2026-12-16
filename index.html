@@ -5109,11 +5109,11 @@ function cmTick(){
 }
 /* water and electricity: every country has a Power company and a Water company on the stock exchange (its government starts with
    25%). People pay them their bills: at the normal price UT_SHARE of what the country earns (8% for electricity, 4% for water). The
-   country's government sets the price (0.2 to 5 times normal) when a player runs it; otherwise the CEO does, or a government that
+   country's government sets the price (0.2 to 1,000 times normal) when a player runs it; otherwise the CEO does, or a government that
    owns 70% or more of the company. A higher price brings in more
    (people use a little less) but costs people more: their living costs rise and they grow unhappy. Of what the bills bring in, 60%
    stays in the company (its value and dividends), 30% goes to its CEO and 10% backs the country's currency */
-const UT_K=['elec','water'],UT_NM={elec:'Power',water:'Water'},UT_USD={elec:55,water:25},UT_SHARE={elec:0.08,water:0.04},UT_MIN=0.2,UT_MAX=5,UT_LC=0.07;
+const UT_K=['elec','water'],UT_NM={elec:'Power',water:'Water'},UT_USD={elec:55,water:25},UT_SHARE={elec:0.08,water:0.04},UT_MIN=0.2,UT_MAX=1000,UT_LC=0.07;
 /* other things people pay for each month, in dollars at normal prices */
 const NEC_USD=[['Groceries',300],['Rent',600],['Transport',120],['Phone and internet',50]];
 /* a trader, and a computer-run government buying another country's, may hold at most 10% of a Power or Water company (traders 25%
