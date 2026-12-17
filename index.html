@@ -3146,9 +3146,11 @@ const PWR_BASE=40,PWR_MW=200,PWR_OIL=0.4,CITY_OIL=0.05;
    does not move the currency: the currency counts the workers' and city people's output as it would be with the normal army share
    (FX_ARMY0, 45%), so a bigger or smaller army share leaves the currency where it is */
 const MIL_PAY=0.05,FX_ARMY0=0.45;
-/* army salary: 30% (MIL_LO, the normal pay) to 100% (MIL_HI). Army pay grows with it (100% costs 3.3 times as much) and so does the
-   army's strength: at 100% every soldier fights and defends like MIL_STR more (1.75 soldiers), so 20 million fight like 35 million */
-const MIL_LO=0.3,MIL_HI=1,MIL_STR=0.75;
+/* army salary: 30% (MIL_LO, the normal pay) to 100% (MIL_HI). Army pay grows evenly with it, up to MIL_PAYK (22.5) times the normal
+   pay at 100%, and so does the army's strength: at 100% every soldier fights and defends like MIL_STR more (1.75 soldiers), so
+   20 million fight like 35 million */
+const MIL_LO=0.3,MIL_HI=1,MIL_STR=0.75,MIL_PAYK=22.5;
+function milK(p){return 1+(MIL_PAYK-1)*(clamp(p,MIL_LO,MIL_HI)-MIL_LO)/(MIL_HI-MIL_LO);}
 function milP(n){return clamp(n&&n.milPay!=null?n.milPay:MIL_LO,MIL_LO,MIL_HI);}
 function milStr(n){return n?1+MIL_STR*(milP(n)-MIL_LO)/(MIL_HI-MIL_LO):1;}
 function gdpFx(n){return Math.max(0,gdpM(n)+(n.gdpFxA||0));}
@@ -3437,7 +3439,7 @@ function economy(n,dt){
   {const wg=clamp(n.wage||WAGE_MIN,WAGE_LO,WAGE_MAX),lc=WAGE_MIN*n.pl*costK(n),rr=wg/lc,rel=wg/(WAGE_MIN*Math.max(1,n.pl));
    n.mwLc=lc;n.mwR=rr;n.mwC=rel>1?0.3*(rel-1)/(rel+4):0;n.mwH=(rr<1?-Math.min(30,30*(1-rr)):0)+(rel>1?10*(rel-1)/(rel+2):0);n.mwEarn=(n.workers+wr)*wg/3600;}
   const moneyG=(inc.tax+inc.market+inc.factory+inc.urban+inc.cars+inc.oil+inc.diner+(inc.prod||0)+(inc.btax||0))*(n.asmSan?0.5:1)*(n.coMul||1)*(1-n.mwC);
-  inc.army=-MIL_PAY*(milP(n)/MIL_LO)*(Math.max(0,n.troops-(n.urbanArmy||0))*0.012+Math.min(n.urban||0,n.urbanArmy||0)/1e6*50*cityF)*n.mods.tax*fm*prod*nom*gv;const moneyP=moneyG+inc.army;
+  inc.army=-MIL_PAY*milK(milP(n))*(Math.max(0,n.troops-(n.urbanArmy||0))*0.012+Math.min(n.urban||0,n.urbanArmy||0)/1e6*50*cityF)*n.mods.tax*fm*prod*nom*gv;const moneyP=moneyG+inc.army;
   const resM=(B.goldmine||0)*(n.mods.goldMine||100),resO=(0.15+B.city*0.6*cityF+n.cnt[DESERT]*0.004)*(1+n.era*0.1)*ai+(B.gov?150:0);
   n.gdpBoost=(n.gdpBoost||0)*(1-Math.min(1,0.004*dt));
   n.gdp=(n.workers*0.006+B.market*5+B.factory*8+B.port*3+(B.city*4+wr/1e6*2.5)*cityF+(B.oilrig||0)*3*(oK>0?1:0)+(B.carplant||0)*6*run+(B.diner||0)*2*dinRun*fPr*(1+0.6*dSr)+(n.pGdp||0))*prod+n.gdpBoost;n.gdp*=n.coMul||1;
@@ -4139,7 +4141,8 @@ function aiThink(n,iv){
   if(n.irate!==was[4])mv(n,'ir',`set its interest rate to ${Math.round(n.irate*100)}%`,'pol');
   /* army salary: the normal 30% in peace; at war a bolder AI pays more (up to 80%) while its income stays positive */
   {const pv=milP(n),want=peace?MIL_LO:MIL_LO+0.5*clamp(n.pers.aggr,0,1);let v=pv;
-   if(v>want+1e-9||n.rate.money<0||n.money<0)v=Math.max(MIL_LO,v-0.1);else if(v<want-1e-9&&n.rate.money>-(n.inc.army||0)*0.5&&n.money>0)v=Math.min(want,v+0.1);
+   if(v>want+1e-9||n.rate.money<0||n.money<0)v=Math.max(MIL_LO,v-0.1);
+   else if(v<want-1e-9&&n.money>0){const nv=Math.min(want,v+0.1),base=-(n.inc.army||0)/milK(pv);if(n.rate.money>base*(milK(nv)-milK(pv))*1.5)v=nv;}
    v=Math.round(v*100)/100;if(v!==pv){n.milPay=v;mv(n,'mp',`set its army salary to ${Math.round(v*100)}%`,'pol');}}
   if(n.era<3&&canAfford(n,eraCost(n))&&R()<0.6)advanceEra(n);
   else{aiBuild(n);aiEco(n);}
@@ -9957,7 +9960,7 @@ function updateTreasury(){
   $('bkRes').textContent=`${fmt(P.reserve)} bars · ${fmt(P.reserve*goldPrice(P)*P.fx)} WC`;
   {const ow=goldOwned(),wd=goldWorld(),e=$('bkWg');e.textContent=`${fmt(ow)} of ${fmt(wd)} bars owned${(G.gMined||0)>=1?` (22 t + ${fmt(G.gMined)} mined)`:' (22 tons)'}`;e.style.color=ow>=wd-1?TK.gold:'';}
   if(ae!==$('mpR')){const v=Math.round(milP(P)*100);$('mpR').value=v;$('mpV').textContent=v+'%';}
-  {const k=milStr(P),ap=-(P.inc.army||0)*(P.ecoK==null?1:P.ecoK),ar=P.troops,t=`${k>1.0005?`Your ${fmt(ar)} troops fight and defend like ${fmt(ar*k)}`:'Normal pay: each soldier fights as one'} · Army pay ${ap.toFixed(1)} ${P.cur} a second. The more you pay your soldiers, the harder they fight and defend: 30% is the normal pay, and 100% costs 3.3 times as much and makes each soldier fight like 1.75.`;if($('mpHint').textContent!==t)$('mpHint').textContent=t;}
+  {const k=milStr(P),ap=-(P.inc.army||0)*(P.ecoK==null?1:P.ecoK),ar=P.troops,t=`${k>1.0005?`Your ${fmt(ar)} troops fight and defend like ${fmt(ar*k)}`:'Normal pay: each soldier fights as one'} · Army pay ${ap.toFixed(1)} ${P.cur} a second. The more you pay your soldiers, the harder they fight and defend: 30% is the normal pay, and 100% costs 22.5 times as much and makes each soldier fight like 1.75.`;if($('mpHint').textContent!==t)$('mpHint').textContent=t;}
   if(ae!==$('mwR')){$('mwR').value=P.wage||WAGE_MIN;$('mwV').textContent=`${P.wage||WAGE_MIN} ${P.cur} an hour`;}
   {const lc=P.mwLc||WAGE_MIN*P.pl,w=P.wage||WAGE_MIN,h=P.hParts.wage||0,c=Math.round((P.mwC||0)*100);
    $('mwHint').textContent=`Living costs ${lc.toFixed(1)} ${P.cur} an hour now (prices ×${P.pl.toFixed(2)}).${necK(P)>1?` Under 3 an hour, groceries, rent and transport cost ${Math.round((necK(P)-1)*100)}% more.`:''}${w<lc?` The wage is below that: people can't afford what they need (${Math.round(h)} happiness), and under 25 happiness they revolt. Raise it.`:h>=0.5?` People live well: +${Math.round(h)} happiness.`:' The wage covers it.'}${c>0?` Higher wages cost ${c}% of your income.`:''} Your ${fmt(P.workers+Math.max(0,(P.urban||0)-(P.urbanArmy||0)))} people earn ${fmt(P.mwEarn||0)} ${P.cur} a second. When your money crashes, prices rise: raise the wage to keep up.`;}
