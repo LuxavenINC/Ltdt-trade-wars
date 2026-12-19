@@ -1066,6 +1066,7 @@ em.hos{font-style:normal;font-weight:600}em.hos.h0{color:var(--good)}em.hos.h1{c
 .acc-hs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .acc-hs li{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;font-size:13px;color:var(--chrome)}
 .acc-hs li span{flex:1 1 220px;min-width:0}
+.sv-list li span.sv-b{flex:none;display:flex;gap:6px}
 .acc-hs code{font:500 12.5px var(--f-num);color:var(--gold-hi);background:var(--gold-soft);padding:2px 6px;border-radius:2px}
 @media (max-width:560px){.acc-info{grid-template-columns:1fr}}
 .mcode{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;background:var(--gold-soft);border:1px solid var(--gold-lo);border-radius:2px}
@@ -1793,6 +1794,7 @@ body.home #rich{display:none}
         <button type="button" class="btn ghost big" id="ctaSolo">Solo vs AI</button>
         <button type="button" class="btn ghost big" id="ctaTour" title="Start a solo war with a step-by-step guide" hidden>How to play</button>
         <button type="button" class="btn ghost big" id="ctaContinue" hidden>Continue saved war</button>
+        <button type="button" class="btn ghost big" id="ctaSaves" hidden>Saved wars</button>
       </div>
     </div>
     <div class="console">
@@ -10382,6 +10384,24 @@ async function gunz(s){
 }
 function saveKey(){return ACC.cur?SAVE_KEY+':'+ACC.cur.key:SAVE_KEY;}
 function saveMeta(){try{return JSON.parse(localStorage.getItem(saveKey()+':meta')||'null');}catch(e){return null;}}
+/* ---------- Save slots ----------
+   Every player keeps up to SAVE_SLOTS (5) saved wars: on this device, and online too when signed in on the website. Slot 1 is the
+   old single save, so wars saved before carry on. A new war takes an empty slot, or the oldest one when all 5 are full. Saves are
+   packed (gzip) after they are written, so five fit in the browser's storage */
+const SAVE_SLOTS=5,SAVE_MAPN={world:'World',canada:'Canada',usa:'United States',australia:'Australia',seasia:'Southeast Asia',philippines:'Philippines',indonesia:'Indonesia',random:'Random'};
+let SLOT=0;
+function slotKey(i,b){b=b||saveKey();return i>0?b+':slot'+(i+1):b;}
+function slotRaw(i,b){try{return localStorage.getItem(slotKey(i,b));}catch(e){return null;}}
+function slotMeta(i,b){try{return JSON.parse(localStorage.getItem(slotKey(i,b)+':meta')||'null');}catch(e){return null;}}
+function slotHas(i,b){try{const k=slotKey(i,b);return localStorage.getItem(k+':meta')!==null||localStorage.getItem(k)!==null;}catch(e){return false;}}
+/* the saved wars, newest first */
+function slotList(){const r=[];for(let i=0;i<SAVE_SLOTS;i++)if(slotHas(i))r.push({i,m:slotMeta(i)||{}});return r.sort((a,b)=>(b.m.at||0)-(a.m.at||0));}
+/* where a new war saves: the first empty slot, or the oldest save */
+function slotFree(){for(let i=0;i<SAVE_SLOTS;i++)if(!slotHas(i))return i;let o=0,t=Infinity;for(let i=0;i<SAVE_SLOTS;i++){const a=(slotMeta(i)||{}).at||0;if(a<t){t=a;o=i;}}return o;}
+async function slotRead(i){const v=slotRaw(i);if(v==null)return null;return JSON.parse(v[0]==='{'?v:await gunz(v));}
+async function slotPack(i,b){const k=slotKey(i,b),v=slotRaw(i,b);if(!v||v[0]!=='{')return;const z=await gz(v);if(z[0]!=='Z')return;try{if(localStorage.getItem(k)===v)localStorage.setItem(k,z);}catch(e){}}
+function slotPackAll(){for(let i=0;i<SAVE_SLOTS;i++)slotPack(i).catch(()=>{});}
+function slotDel(i){const k=slotKey(i);for(const x of ['',':meta',':charts'])try{localStorage.removeItem(k+x);}catch(e){}accDelSave(i);}
 function ago(t){const d=Math.max(0,Date.now()-t)/1000;return d<60?'just now':d<3600?Math.round(d/60)+' min ago':d<86400?Math.round(d/3600)+' h ago':Math.round(d/86400)+' d ago';}
 function accName(u){return String(u||'').trim();}
 function accKey(u){const k=accName(u).toLowerCase();return /^[a-z0-9_.-]{3,20}$/.test(k)?k.replace(/\./g,'_'):null;}
@@ -10396,11 +10416,12 @@ async function accSignIn(key,rec){
   ACC.cur={key,u:rec.u,b:ACC.base||0};ACC.f={};try{localStorage.setItem('ltdt-acct',JSON.stringify(ACC.cur));}catch(e){}
   const q=accProfile(key,rec);useProfile(q);ACC.view=null;renderProfile();refreshHome();
   /* bring the online saved war to this device, unless this device has a newer one */
-  if(accCloud())try{
-    const f=await accFind(key,1),v=f?f.v:null,m=saveMeta();
-    if(v&&v.z&&(!m||!(m.at>=v.at))){const json=await gunz(v.z);localStorage.setItem(SAVE_KEY+':'+key,json);localStorage.setItem(SAVE_KEY+':'+key+':meta',JSON.stringify({at:v.at,year:v.y||1,emp:v.e||''}));}
-    else if(m&&(!v||m.at>v.at))accUploadSave();
-  }catch(e){}
+  if(accCloud()){const b0=SAVE_KEY+':'+key;
+    await Promise.all(Array.from({length:SAVE_SLOTS},(_,i)=>(async()=>{try{
+      const f=await accFind(accSlotPath(key,i),1),v=f?f.v:null,m=slotMeta(i,b0),k=slotKey(i,b0);
+      if(v&&v.z&&(!m||!(m.at>=v.at))){localStorage.setItem(k,v.z[0]==='Z'?v.z:await gunz(v.z));localStorage.setItem(k+':meta',JSON.stringify({at:v.at,year:v.y||1,emp:v.e||''}));}
+      else if(m&&(!v||m.at>v.at))accUploadSave(i);
+    }catch(e){}})()));}
   renderProfile();refreshHome();
 }
 function accSignOut(){
@@ -10415,12 +10436,16 @@ function accSync(){
   const p=curProfile();if(!ACC.cur||!p||p.acct!==ACC.cur.key)return;
   clearTimeout(ACC.syncT);ACC.syncT=setTimeout(()=>{accPatch(ACC.cur.key,{p:{cmd:p.cmd,emp:p.emp,motto:p.motto||'',col:p.col,played:p.played||0,wins:p.wins||0,best:p.best||0},hs:(p.hs||[]).slice(0,8)}).catch(()=>{});if(ACC.cur&&ACC.cur.fb)memberTouch();},1200);
 }
-function accSaveSoon(){if(!ACC.cur||!accCloud())return;clearTimeout(ACC.upT);ACC.upT=setTimeout(accUploadSave,1500);}
-async function accUploadSave(){
-  const a=ACC.cur;if(!a||!accCloud())return;
-  try{const raw=localStorage.getItem(SAVE_KEY+':'+a.key);if(!raw)return;const m=saveMeta()||{};const z=await gz(raw);await accDb();const sv=accEnc({at:m.at||Date.now(),y:m.year||1,e:m.emp||'',z});
-    const b=a.b||0;try{await withTO(ACC.db.ref(ACC_P[b][1]+'/'+a.key).set(sv),30000);}catch(e){if(!accDenied(e)||b+1>=ACC_P.length)throw e;await withTO(ACC.db.ref(ACC_P[b+1][1]+'/'+a.key).set(sv),30000);}}catch(e){}
+/* online, slot 1 keeps the account's old place; slots 2-5 sit next to it (key~s2 ... key~s5) */
+function accSlotPath(key,i){return i>0?key+'~s'+(i+1):key;}
+function accSaveSoon(i){if(!ACC.cur||!accCloud())return;(ACC.upQ=ACC.upQ||new Set()).add(i||0);clearTimeout(ACC.upT);ACC.upT=setTimeout(()=>{const q=[...ACC.upQ];ACC.upQ.clear();for(const j of q)accUploadSave(j);},1500);}
+function accUploadAll(){const a=ACC.cur;if(!a)return;for(let i=0;i<SAVE_SLOTS;i++)if(slotRaw(i,SAVE_KEY+':'+a.key)!=null)accUploadSave(i);}
+async function accUploadSave(i){
+  i=i||0;const a=ACC.cur;if(!a||!accCloud())return;
+  try{const b0=SAVE_KEY+':'+a.key,raw=slotRaw(i,b0);if(!raw)return;const m=slotMeta(i,b0)||{};const z=raw[0]==='{'?await gz(raw):raw;await accDb();const sv=accEnc({at:m.at||Date.now(),y:m.year||1,e:m.emp||'',z});
+    const b=a.b||0,pt=accSlotPath(a.key,i);try{await withTO(ACC.db.ref(ACC_P[b][1]+'/'+pt).set(sv),30000);}catch(e){if(!accDenied(e)||b+1>=ACC_P.length)throw e;await withTO(ACC.db.ref(ACC_P[b+1][1]+'/'+pt).set(sv),30000);}}catch(e){}
 }
+function accDelSave(i){const a=ACC.cur;if(!a||!accCloud())return;const pt=accSlotPath(a.key,i);accDb().then(db=>{if(db)for(const P of ACC_P)db.ref(P[1]+'/'+pt).remove().catch(()=>{});}).catch(()=>{});}
 /* servers played, newest first */
 function accServer(h){
   const p=curProfile();if(!p)return;
@@ -10428,10 +10453,10 @@ function accServer(h){
 }
 function accServerResult(mid,res,year){const p=curProfile();if(!p||!p.hs)return;const h=p.hs.find(x=>x.mid===mid);if(!h)return;h.res=res;h.y=year;saveProfiles();renderProfile();accSync();}
 function accInfoHTML(p){
-  const m=saveMeta(),hs=(p.hs||[]).slice(0,5),MAPN={world:'World',canada:'Canada',usa:'United States',australia:'Australia',seasia:'Southeast Asia',philippines:'Philippines',indonesia:'Indonesia',random:'Random'};
-  const sv=m?`Year ${m.year||1}${m.emp?` · ${esc(m.emp)}`:''} · saved ${ago(m.at)}`:'None yet';
+  const L=slotList(),m=L.length?L[0].m:null,hs=(p.hs||[]).slice(0,5),MAPN={world:'World',canada:'Canada',usa:'United States',australia:'Australia',seasia:'Southeast Asia',philippines:'Philippines',indonesia:'Indonesia',random:'Random'};
+  const sv=m?`${L.length} of ${SAVE_SLOTS} · latest: Year ${m.year||1}${m.emp?` · ${esc(m.emp)}`:''} · saved ${ago(m.at)}`:'None yet';
   const rows=hs.map(h=>{const live=!h.res&&Date.now()-h.at<6*3600e3;return `<li><span><b>${esc(h.sn||h.srv)}</b> · ${h.n||1} commander${(h.n||1)>1?'s':''} · ${MAPN[h.map]||'Random'}${h.res?` · ${esc(h.res)}${h.y?' in Year '+h.y:''}`:''} · ${ago(h.at)}</span><code>${esc(h.code||'')}</code>${live&&h.code?`<button type="button" class="btn sm ghost" data-rj="${esc(h.code)}">Rejoin</button>`:''}</li>`;}).join('');
-  return `<div class="acc-info"><div class="acc-sec"><span class="flabel">Saved war${ACC.cur&&accCloud()?' · online':''}</span><b>${sv}</b></div><div class="acc-sec"><span class="flabel">Servers played</span>${rows?`<ul class="acc-hs">${rows}</ul>`:'<b>None yet</b>'}</div></div>`;
+  return `<div class="acc-info"><div class="acc-sec"><span class="flabel">Saved wars${ACC.cur&&accCloud()?' · online':''}</span><b>${sv}</b></div><div class="acc-sec"><span class="flabel">Servers played</span>${rows?`<ul class="acc-hs">${rows}</ul>`:'<b>None yet</b>'}</div></div>`;
 }
 function accBarHTML(){
   const fbx=accCloud();
@@ -10473,8 +10498,8 @@ async function accSubmit(create){
       const rec={u,s:ph.s,h:ph.h,it:ph.it,made:Date.now(),p:{cmd,emp,motto:g?g.motto||'':'',col:ACC.col||PROF_COLS[0],played:g?g.played||0:0,wins:g?g.wins||0:0,best:g?g.best||0:0},hs:g&&g.hs?g.hs.slice(0,8):[]};
       if(!await accCreate(key,rec)){ACC.busy=false;renderProfile();toast('That username is taken. Try another.','warn');return;}
       /* a war saved as a guest on this device moves into the new account */
-      try{const raw=localStorage.getItem(SAVE_KEY);if(raw&&!localStorage.getItem(SAVE_KEY+':'+key)){localStorage.setItem(SAVE_KEY+':'+key,raw);const mt=localStorage.getItem(SAVE_KEY+':meta');if(mt)localStorage.setItem(SAVE_KEY+':'+key+':meta',mt);}}catch(e){}
-      ACC.busy=false;await accSignIn(key,rec);accUploadSave();toast(`Account created. Welcome, ${cmd}.`,'good');
+      try{for(let i=0;i<SAVE_SLOTS;i++){const raw=slotRaw(i,SAVE_KEY),dk=slotKey(i,SAVE_KEY+':'+key);if(raw&&!localStorage.getItem(dk)){localStorage.setItem(dk,raw);const mt=localStorage.getItem(slotKey(i,SAVE_KEY)+':meta');if(mt)localStorage.setItem(dk+':meta',mt);}}}catch(e){}
+      ACC.busy=false;await accSignIn(key,rec);accUploadAll();toast(`Account created. Welcome, ${cmd}.`,'good');
     }else{
       const rec=await accGet(key);let ok=false;
       if(rec&&rec.s&&rec.h){const ph=await pwHash(pw,rec.s,rec.it);ok=ph.h===rec.h;}
@@ -10519,12 +10544,12 @@ async function accFbEnter(user,o){
     const cmd=String(o.cmd||(g&&g.cmd)||user.displayName||(user.email||'').split('@')[0]||'Commander').replace(/\s+/g,' ').trim().slice(0,20)||'Commander';
     rec={u:cmd,fb:1,made:Date.now(),p:{cmd,emp:o.emp||(g&&g.emp)||'LTDT Empire',motto:g?g.motto||'':'',col:o.col||(g&&g.col)||PROF_COLS[0],played:g?g.played||0:0,wins:g?g.wins||0:0,best:g?g.best||0:0},hs:g&&g.hs?g.hs.slice(0,8):[]};
     if(await accCreate(key,rec)){fresh=true;
-      try{const raw=localStorage.getItem(SAVE_KEY);if(raw&&!localStorage.getItem(SAVE_KEY+':'+key)){localStorage.setItem(SAVE_KEY+':'+key,raw);const mt=localStorage.getItem(SAVE_KEY+':meta');if(mt)localStorage.setItem(SAVE_KEY+':'+key+':meta',mt);}}catch(e){}}
+      try{for(let i=0;i<SAVE_SLOTS;i++){const raw=slotRaw(i,SAVE_KEY),dk=slotKey(i,SAVE_KEY+':'+key);if(raw&&!localStorage.getItem(dk)){localStorage.setItem(dk,raw);const mt=localStorage.getItem(slotKey(i,SAVE_KEY)+':meta');if(mt)localStorage.setItem(dk+':meta',mt);}}}catch(e){}}
     else rec=await accGet(key)||rec;
   }
   await accSignIn(key,rec);
   Object.assign(ACC.cur,{fb:1,via:o.via||'email'});if(o.mkt!=null){ACC.cur.mkt=!!o.mkt;ACC.cur.mktSet=1;}
-  accCurSave();if(fresh)accUploadSave();
+  accCurSave();if(fresh)accUploadAll();
   renderProfile();memberTouch().then(creatorCheck);
   return {rec,fresh};
 }
@@ -10670,6 +10695,7 @@ function bindAccounts(){
   }
   body.addEventListener('keydown',e=>{if(e.key==='Enter'&&ACC.view&&e.target.matches('input')){e.preventDefault();accSubmit(ACC.view==='create');}});
   body.addEventListener('input',e=>{if(ACC.view&&/^ac[UCE]$/.test(e.target.id))ACC.f[e.target.id]=e.target.value;});
+  setTimeout(slotPackAll,4000);
   /* signed-in players' solo wars save themselves every two minutes, and when the tab closes */
   setInterval(()=>{if(ACC.cur&&G&&!G.demo&&!NET.match&&!G.over&&ME>=0&&me()&&!document.body.classList.contains('home'))saveQuiet();},120000);
   window.addEventListener('pagehide',()=>{if(ACC.cur&&G&&!G.demo&&!NET.match&&!G.over&&ME>=0&&me()&&!document.body.classList.contains('home'))saveQuiet();});
@@ -10746,7 +10772,9 @@ function startSolo(){
   if(NET.r)leaveServer();
   const name=cleanName($('cmdName').value);
   G=newGame({seed:randSeed(),rivals:homeOpts.rivals,difficulty:homeOpts.difficulty,humans:[name],map:homeOpts.map,peace:homeOpts.peace});
+  SLOT=slotFree();const old=slotHas(SLOT)?slotMeta(SLOT)||{}:null;
   ME=0;enterGame();bumpProfile('played');
+  if(old)toast(`All ${SAVE_SLOTS} save slots are full, so this war will save over the oldest (slot ${SLOT+1}: Year ${old.year||1}${old.emp?' · '+old.emp:''}). Delete a saved war on the title screen to keep it.`,'info');
 }
 function startDemo(){
   G=newGame({seed:randSeed(),rivals:10,difficulty:'normal',humans:[],map:'world'});G.demo=true;beginPlay();
@@ -10757,7 +10785,7 @@ function goHome(where){
   closeMarkets();if(document.body.classList.contains('fullmap'))setFullMap(false);
   document.body.classList.add('home');closeModal();closeAsm();setMode({k:'attack'});
   requestAnimationFrame(resize);
-  startDemo();refreshHome();
+  startDemo();refreshHome();setTimeout(slotPackAll,1500);
   if(where==='servers')requestAnimationFrame(()=>$('srvPanel').scrollIntoView({behavior:'smooth',block:'start'}));
   else $('home').scrollTop=0;
 }
@@ -10793,11 +10821,39 @@ function chartsApply(o){
     if(o.rh){RH={g:G,t:o.rh.t||[],tr:(o.rh.tr||[]).map(aUn),ceo:{},lt:o.rh.lt==null?-1e9:o.rh.lt};for(const k in o.rh.ceo||{})RH.ceo[k]=aUn(o.rh.ceo[k]);}
     return true;}catch(e){resetHist();return false;}
 }
-function chartsSave(){const k=saveKey()+':charts';try{localStorage.removeItem(k);}catch(e){}for(const lv of [0,1,2]){try{const o=chartsPack(lv);if(!o)return;localStorage.setItem(k,JSON.stringify(o));return;}catch(e){}}}
-function chartsLoad(){try{const s=localStorage.getItem(saveKey()+':charts');return s?chartsApply(JSON.parse(s)):false;}catch(e){return false;}}
-function saveQuiet(){try{const sv=serialize(),js=JSON.stringify(sv);try{localStorage.setItem(saveKey(),js);}catch(e){try{localStorage.removeItem(saveKey()+':charts');}catch(e2){}localStorage.setItem(saveKey(),js);}try{localStorage.setItem(saveKey()+':meta',JSON.stringify({at:Date.now(),year:sv.year,emp:G.nations[ME]?G.nations[ME].name:''}));}catch(e){}chartsSave();accSaveSoon();return true;}catch(e){return false;}}
-function loadSaved(){try{const s=localStorage.getItem(saveKey());return s?JSON.parse(s):null;}catch(e){return null;}}
-function hasSave(){try{return localStorage.getItem(saveKey())!==null;}catch(e){return false;}}
+function chartsSave(){const k=slotKey(SLOT)+':charts';try{localStorage.removeItem(k);}catch(e){}for(const lv of [0,1,2]){try{const o=chartsPack(lv);if(!o)return;localStorage.setItem(k,JSON.stringify(o));return;}catch(e){}}}
+function chartsLoad(){try{const s=localStorage.getItem(slotKey(SLOT)+':charts');return s?chartsApply(JSON.parse(s)):false;}catch(e){return false;}}
+/* the war saves into its slot (SLOT); if the browser's storage is full, it is packed first */
+function saveQuiet(){try{const sv=serialize(),js=JSON.stringify(sv),k=slotKey(SLOT),i=SLOT;let ok=true;
+  try{localStorage.setItem(k,js);}catch(e){try{localStorage.removeItem(k+':charts');}catch(e2){}try{localStorage.setItem(k,js);}catch(e3){ok=false;}}
+  try{localStorage.setItem(k+':meta',JSON.stringify({at:Date.now(),year:sv.year,emp:G.nations[ME]?G.nations[ME].name:'',map:G.opts&&G.opts.map||''}));}catch(e){}
+  if(ok){chartsSave();slotPack(i).catch(()=>{});accSaveSoon(i);}
+  else gz(js).then(z=>{try{localStorage.setItem(k,z);chartsSave();accSaveSoon(i);}catch(e){}}).catch(()=>{});
+  return true;}catch(e){return false;}}
+function hasSave(){return slotList().length>0;}
+async function slotPlay(i){
+  let s=null;try{s=await slotRead(i);}catch(e){}
+  if(!s){toast('That saved war could not be read.','warn');return;}
+  if(NET.r)leaveServer();
+  try{restore(s);ME=0;SLOT=i;enterGame();chartsLoad();toast('Saved war restored.','good');}catch(err){toast('That save is from an older version and could not be read.','warn');}
+}
+/* the saved wars list: load or delete any of the 5 slots */
+function openSaves(){
+  const row=i=>{const has=slotHas(i),m=has?slotMeta(i)||{}:null,L=slotList(),late=L.length&&L[0].i===i;
+    return `<li data-sl="${i}"><span><b>Slot ${i+1}</b> · ${has?`Year ${m.year||1}${m.emp?` · ${esc(m.emp)}`:''}${m.map?` · ${SAVE_MAPN[m.map]||esc(m.map)}`:''} · saved ${m.at?ago(m.at):'earlier'}${late?' · <em>latest</em>':''}`:'<i>Empty</i>'}</span>${has?`<span class="sv-b"><button type="button" class="btn sm" data-sv="load">Load</button><button type="button" class="btn sm ghost" data-sv="del">Delete</button></span>`:''}</li>`;};
+  const draw=ov=>{ov.querySelector('#svList').innerHTML=Array.from({length:SAVE_SLOTS},(_,i)=>row(i)).join('');};
+  openModal(`<div class="modal hudbox" role="dialog" aria-modal="true" aria-labelledby="svTitle">
+    <div class="kicker">Up to ${SAVE_SLOTS} wars</div>
+    <h2 class="mtitle" id="svTitle">Saved wars</h2>
+    <p class="lede">Each new solo war saves into an empty slot, or over the oldest one when all ${SAVE_SLOTS} are full. A war you load keeps saving into its own slot.</p>
+    <ul class="acc-hs sv-list" id="svList"></ul>
+    <div class="row end"><button type="button" class="btn ghost" id="svClose" data-autofocus>Close</button></div>
+  </div>`,ov=>{draw(ov);ov.querySelector('#svClose').onclick=closeModal;
+    ov.querySelector('#svList').onclick=e=>{const b=e.target.closest('[data-sv]');if(!b)return;const i=+b.closest('li').dataset.sl;
+      if(b.dataset.sv==='load'){closeModal();slotPlay(i);return;}
+      if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Delete for good?';setTimeout(()=>{if(b.isConnected&&b.dataset.armed==='1'){b.dataset.armed='';b.textContent='Delete';}},4000);return;}
+      slotDel(i);draw(ov);refreshHome();if(typeof renderProfile==='function')renderProfile();toast(`Slot ${i+1} deleted.`,'info');};});
+}
 
 /* =================== Online play: rooms, 15-seat servers, lockstep =================== */
 let ROOM=null,roomState='connecting';
@@ -11203,7 +11259,7 @@ function refreshHome(){
   if(roomState==='on'){let total=0;const c=serverCounts();for(const k in c)total+=c[k].n;pill.classList.remove('off');$('netText').textContent=`Live · ${total} in servers`;}
   else if(roomState==='off'){pill.classList.add('off');$('netText').textContent='Online play unavailable';}
   else{pill.classList.add('off');$('netText').textContent='Connecting';}
-  $('ctaContinue').hidden=!hasSave();tourCtaSync();
+  {const n=slotList().length;$('ctaContinue').hidden=!n;$('ctaSaves').hidden=!n;$('ctaSaves').textContent=`Saved wars (${n})`;}tourCtaSync();
   let html='';
   if(roomState!=='on'){
     html=`<p class="hint">${roomState==='off'?(window.claude?'Online servers need you to be signed in to Claude with access to this game (the owner invites you from its Share menu). Solo war works for everyone.':'The online servers could not be reached. Check your internet connection and refresh the page. Solo war works offline.'):'Looking for servers…'}</p>`;
@@ -11252,7 +11308,8 @@ function bindHome(){
   $('ctaOnline').onclick=()=>{if(!curProfile()){needProfile();return;}$('srvPanel').scrollIntoView({behavior:'smooth',block:'start'});};
   $('ctaTour').onclick=()=>{if(!curProfile()){needProfile();return;}TOUR_FORCE=true;startSolo();if(!G||G.demo||G.phase!=='spawn')TOUR_FORCE=false;};
   $('ctaSolo').onclick=()=>{if(!curProfile()){needProfile();return;}$('soloPanel').scrollIntoView({behavior:'smooth',block:'start'});$('cmdName').focus({preventScroll:true});};
-  $('ctaContinue').onclick=()=>{if(!curProfile()){needProfile();return;}const s=loadSaved();if(!s)return;if(NET.r)leaveServer();try{restore(s);ME=0;enterGame();chartsLoad();toast('Saved war restored.','good');}catch(err){toast('That save is from an older version and could not be read.','warn');}};
+  $('ctaContinue').onclick=()=>{if(!curProfile()){needProfile();return;}const L=slotList();if(L.length)slotPlay(L[0].i);};
+  $('ctaSaves').onclick=()=>{if(!curProfile()){needProfile();return;}openSaves();};
   $('btnSolo').onclick=startSolo;
   const seg=(id,key)=>document.querySelectorAll(`#${id} button`).forEach(b=>b.onclick=()=>{homeOpts[key]=key==='rivals'?+b.dataset.v:b.dataset.v;document.querySelectorAll(`#${id} button`).forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
   seg('fRiv','rivals');seg('fDif','difficulty');
