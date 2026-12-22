@@ -120,7 +120,7 @@ body.home #walkPad{display:none}
 #pin{position:absolute;z-index:5;padding:9px 11px;font-size:13px;background:var(--panel-a);border:1px solid var(--rule-hi);border-radius:3px;max-width:300px;box-shadow:0 8px 28px rgba(0,0,0,.45)}
 #pin b{font-weight:600}
 #pin .sub{display:block;color:var(--muted);font-size:12.5px}
-#pin .acts{display:flex;gap:6px;margin-top:8px}
+#pin .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 #tip .sub{display:block;color:var(--muted);font-size:12.5px}
 #dock{position:absolute;left:0;right:0;bottom:0;padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;align-items:flex-start;gap:8px;pointer-events:none;z-index:3}
 #dock>*{pointer-events:auto}
@@ -400,6 +400,24 @@ table.ledger tr.total td{border-bottom:0;font-weight:600;color:var(--gold)}
 .log{list-style:none;margin:0;padding:0}
 .chron-bar{display:flex;flex-direction:column;gap:8px}
 .chron-bar .seg button{padding:6px 6px}
+.chron-bar .seg.chf button{min-height:40px;font-size:13px;padding:8px 6px}
+.ch-hint{margin:0;font-size:12px}
+.ablim{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0}.ablim label{flex:1 1 200px;font-size:13px}.ablim select{font-size:13.5px;padding:7px 30px 7px 10px}.ablim .hint{flex:1 1 100%;margin:0}
+.tab[data-tab="chronicle"].nw-dot::after{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#ef5350;margin-left:6px;vertical-align:2px}
+.log.news li{grid-template-columns:12px 62px minmax(0,1fr) 72px 72px 70px;gap:4px 8px;align-items:center}
+.log.news li.empty{display:block}
+.log.news .nw-i{width:10px;height:14px;border-radius:2px;background:#e8d44d}
+.log.news li.med .nw-i{background:#f5a524}.log.news li.high .nw-i{background:#ef5350}
+.log.news .nw-c{font:600 12.5px var(--f-num);white-space:nowrap}.log.news .nw-c .sw{display:inline-block;width:8px;height:8px;border-radius:1px;margin-right:5px;vertical-align:1px}
+.log.news .nw-e{min-width:0;font-weight:600}.log.news .nw-e small{display:block;font-weight:400;font-size:11px;color:var(--muted);margin-top:1px}
+.log.news .nw-a,.log.news .nw-p,.log.news .nw-f{text-align:right;font:500 12.5px var(--f-num);font-variant-numeric:tabular-nums}
+.log.news .nw-a b{display:block;color:inherit;font-weight:700}.log.news small{font-size:10px;color:var(--muted);display:block}
+.log.news .nw-a small,.log.news .nw-p small{text-transform:uppercase;letter-spacing:.06em}
+.log.news .nw-f b.dn{color:var(--bad)}.log.news .nw-f b.up{color:var(--good)}
+.log.news li.me .nw-e{color:var(--gold-hi)}
+@media (max-width:760px){.log.news li{grid-template-columns:12px minmax(64px,auto) minmax(0,1fr) auto;grid-template-areas:"i c e e" "i a p f"}
+ .log.news .nw-i{grid-area:i;align-self:start;margin-top:3px}.log.news .nw-c{grid-area:c}.log.news .nw-e{grid-area:e}
+ .log.news .nw-a{grid-area:a;text-align:left}.log.news .nw-p{grid-area:p;text-align:left}.log.news .nw-f{grid-area:f}}
 .chron-bar select{font-size:13.5px;padding:7px 30px 7px 10px}
 .log time small{display:block;font-size:10.5px;opacity:.75;margin-top:1px}
 .log li.mv span{font-size:13px}
@@ -1353,7 +1371,7 @@ body.home #rich{display:none}
         <div class="seg mini" role="group" aria-label="Currencies shown"><button type="button" data-top="10" aria-pressed="true">Top 10</button><button type="button" data-top="5" aria-pressed="false">Top 5</button></div>
         <button type="button" class="econ-min" id="econMin" aria-label="Minimise market chart">–</button></div>
       <div class="seg mini econ-views" role="group" aria-label="Chart"><button type="button" data-view="line" aria-pressed="true">World · line</button><button type="button" data-view="candle" aria-pressed="false" id="cvBtn">My currency · candles</button><button type="button" data-view="gold" aria-pressed="false">Gold · candles</button><button type="button" data-view="cos" aria-pressed="false">Company shares · line</button><button type="button" data-view="cm" aria-pressed="false">Commodities · line</button><button type="button" data-view="co" aria-pressed="false">Stocks · candles</button></div>
-      <canvas id="econCv" aria-label="Live chart of each nation's currency value in world credits"></canvas>
+      <canvas id="econCv" aria-label="Live chart of each nation's currency value in World Bank Credits"></canvas>
       <ol class="econ-leg" id="econLeg"></ol>
       <p class="econ-note" id="econNote" hidden>Price of 1 food in each nation's own money. A weak currency, poverty and empty granaries push it up.</p>
       <div id="candleBox" hidden>
@@ -1568,15 +1586,15 @@ body.home #rich{display:none}
       <div class="block wal" id="walBlock">
         <div class="eyebrow">Your wallet <b id="walTot">0</b></div>
         <p class="wal-who" id="walWho"></p>
-        <dl class="kv"><dt title="Money in your own wallet, apart from the country's treasury">Cash</dt><dd id="walCash">0</dd><dt title="What your shares are worth at today's prices">Shares</dt><dd id="walSh">None</dd><dt title="Gain or loss on your shares that you get when you sell">Unrealized</dt><dd id="walUn">–</dd><dt title="Foreign money your wallet holds, worth in world credits (WC)">Currencies</dt><dd id="walFx">None</dd><dt title="Your stake in the companies you run as CEO">CEO stakes</dt><dd id="walCeo">None</dd><dt title="What comes into your wallet each second: your salary (1% of the income tax), dividends and CEO pay">Income</dt><dd id="walInc">0</dd><dt title="Your place on the list of the richest people in the world">Richest list</dt><dd id="walRank">–</dd></dl>
+        <dl class="kv"><dt title="Money in your own wallet, apart from the country's treasury">Cash</dt><dd id="walCash">0</dd><dt title="What your shares are worth at today's prices">Shares</dt><dd id="walSh">None</dd><dt title="Gain or loss on your shares that you get when you sell">Unrealized</dt><dd id="walUn">–</dd><dt title="Foreign money your wallet holds, worth in World Bank Credits (WC)">Currencies</dt><dd id="walFx">None</dd><dt title="Your stake in the companies you run as CEO">CEO stakes</dt><dd id="walCeo">None</dd><dt title="What comes into your wallet each second: your salary (1% of the income tax), dividends and CEO pay">Income</dt><dd id="walInc">0</dd><dt title="Your place on the list of the richest people in the world">Richest list</dt><dd id="walRank">–</dd></dl>
         <div class="fxamt"><span>Move</span><div class="seg mini" id="walPct" role="group" aria-label="How much to move"><button type="button" data-wp="10" aria-pressed="false">10%</button><button type="button" data-wp="25" aria-pressed="true">25%</button><button type="button" data-wp="50" aria-pressed="false">50%</button><button type="button" data-wp="100" aria-pressed="false">All</button></div></div>
         <div class="bk-acts"><button type="button" class="btn ghost" id="walIn"><span class="bk-l">To my wallet</span><span class="bk-s" id="walInS"></span></button><button type="button" class="btn ghost" id="walOut"><span class="bk-l">To the treasury</span><span class="bk-s" id="walOutS"></span></button></div>
         <p class="hint" id="walHint"></p>
       </div>
       <div class="block bank">
         <div class="eyebrow">Central bank <b id="bkCur">LTDT</b></div>
-        <div class="fxline"><span class="fx-big" id="bkFx">1.00</span><span class="fx-sub" id="bkFxSub">World credits per LTDT</span><span class="chip holo" id="bkTop" hidden>Reserve currency</span><span class="chip bad" id="bkLock" hidden>Sanction lockout</span></div>
-        <dl class="kv"><dt title="Gold bars your central bank holds. They back your money: the more gold, the stronger your currency">Gold reserve</dt><dd id="bkRes">0</dd><dt title="Only 22 tons of gold (about 707,000 one-ounce bars) exist, plus what gold mines dig">World gold</dt><dd id="bkWg">0</dd><dt title="Bars sold go into the world's storage; Buy bars takes from it first">Gold for sale</dt><dd id="bkGst">0</dd><dt title="What one 1-ounce gold bar costs in your money, and how far above or below the world price it trades">Gold price</dt><dd id="bkGold">0</dd><dt title="Gold and oil behind your money: how much more money they can back (free), and how much money they already back (in use). Print past it and your money falls">Gold + oil backing</dt><dd id="bkBack">0</dd><dt title="Which way your money is heading now, and why">Currency trend</dt><dd id="bkTrend">Steady</dd><dt title="Tariffs on foreign ships at your ports back your money like gold while ships keep coming">Tariff backing</dt><dd id="bkTar">None</dd><dt title="Restaurants and factories that other countries run on your land sell in your money, and those sales back your currency">Foreign firms' sales</dt><dd id="bkFs">None</dd><dt title="What your restaurants, factories, car plants, phones and other products sell to your own people backs your currency">Sales at home</dt><dd id="bkHs">None</dd><dt title="Other countries buying shares of your companies bring their money into yours: it backs your currency for about a minute">Foreign share buying</dt><dd id="bkSh">None</dd><dt title="Money printed with no gold or oil behind it. The more there is, the weaker your money and the higher your prices">Unbacked money</dt><dd id="bkPrinted">0</dd><dt title="How much of your money other nations bought with theirs. If they sell it, your money falls">Foreign pressure</dt><dd id="bkImp">0</dd><dt title="How much prices have risen (above 1×) or fallen (below 1×). Rising prices make people unhappy and raise living costs">Price level</dt><dd id="bkPl">1.00×</dd><dt title="How many people cannot afford food. Poverty makes people unhappy and can start riots">Poverty</dt><dd id="bkPov">None</dd><dt title="What your country makes each second (GDP) and its place in the world">Economy</dt><dd id="bkEco">0</dd><dt title="What all your country's money is worth in world credits">Valuation</dt><dd id="bkVal">0</dd></dl>
+        <div class="fxline"><span class="fx-big" id="bkFx">1.00</span><span class="fx-sub" id="bkFxSub">World Bank Credits per LTDT</span><span class="chip holo" id="bkTop" hidden>Reserve currency</span><span class="chip bad" id="bkLock" hidden>Sanction lockout</span></div>
+        <dl class="kv"><dt title="How strong your currency is next to the world reserve currency. AI countries work to keep theirs at 70-80% of it or more">Next to the reserve</dt><dd id="bkVs">–</dd><dt title="Gold bars your central bank holds. They back your money: the more gold, the stronger your currency">Gold reserve</dt><dd id="bkRes">0</dd><dt title="Only 22 tons of gold (about 707,000 one-ounce bars) exist, plus what gold mines dig">World gold</dt><dd id="bkWg">0</dd><dt title="The World Bank holds the world's gold that no country owns: what is left of the 22 tons, plus bars countries sold back. Buy bars buys from it with your money; Sell bars sells to it">World Bank gold</dt><dd id="bkGst">0</dd><dt title="What one 1-ounce gold bar costs in your money, and how far above or below the world price it trades">Gold price</dt><dd id="bkGold">0</dd><dt title="Gold and oil behind your money: how much more money they can back (free), and how much money they already back (in use). Print past it and your money falls">Gold + oil backing</dt><dd id="bkBack">0</dd><dt title="Which way your money is heading now, and why">Currency trend</dt><dd id="bkTrend">Steady</dd><dt title="Tariffs on foreign ships at your ports back your money like gold while ships keep coming">Tariff backing</dt><dd id="bkTar">None</dd><dt title="Restaurants and factories that other countries run on your land sell in your money, and those sales back your currency">Foreign firms' sales</dt><dd id="bkFs">None</dd><dt title="What your restaurants, factories, car plants, phones and other products sell to your own people backs your currency">Sales at home</dt><dd id="bkHs">None</dd><dt title="Other countries buying shares of your companies bring their money into yours: it backs your currency for about a minute">Foreign share buying</dt><dd id="bkSh">None</dd><dt title="Money printed with no gold or oil behind it. The more there is, the weaker your money and the higher your prices">Unbacked money</dt><dd id="bkPrinted">0</dd><dt title="How much of your money other nations bought with theirs. If they sell it, your money falls">Foreign pressure</dt><dd id="bkImp">0</dd><dt title="How much prices have risen (above 1×) or fallen (below 1×). Rising prices make people unhappy and raise living costs">Price level</dt><dd id="bkPl">1.00×</dd><dt title="How many people cannot afford food. Poverty makes people unhappy and can start riots">Poverty</dt><dd id="bkPov">None</dd><dt title="What your country makes each second (GDP) and its place in the world">Economy</dt><dd id="bkEco">0</dd><dt title="What all your country's money is worth in World Bank Credits">Valuation</dt><dd id="bkVal">0</dd></dl>
         <label class="slider-head" for="irR"><span>Interest rate</span><b id="irV">5%</b></label>
         <input type="range" id="irR" min="0" max="15" step="1" value="5">
         <p class="hint" id="irHint"></p>
@@ -1594,7 +1612,7 @@ body.home #rich{display:none}
         <div class="fxamt"><span>Pay from</span><div class="seg mini acct" role="group" aria-label="Which money to trade with"><button type="button" data-acct="wal" aria-pressed="true">My wallet</button><button type="button" data-acct="gov" aria-pressed="false">Treasury</button></div><b class="acct-v"></b></div>
         <div class="fxamt"><span>Buy with</span><div class="seg mini" id="fxAmt" role="group" aria-label="Share of your cash to spend on each purchase"><button type="button" data-p="5" aria-pressed="false">5%</button><button type="button" data-p="10" aria-pressed="false">10%</button><button type="button" data-p="20" aria-pressed="true">20%</button><button type="button" data-p="50" aria-pressed="false">50%</button><button type="button" data-p="100" aria-pressed="false">All</button></div><b id="fxAmtV"></b></div>
         <div class="fxamt"><span>Dump</span><div class="seg mini" id="fxDumpAmt" role="group" aria-label="Share of each holding to sell when you dump"><button type="button" data-d="10" aria-pressed="false">10%</button><button type="button" data-d="25" aria-pressed="false">25%</button><button type="button" data-d="50" aria-pressed="false">50%</button><button type="button" data-d="100" aria-pressed="true">All</button></div><b id="fxDumpV">of the holding</b></div>
-        <div class="fxhead"><span></span><span>Currency</span><span id="fxRateH">Value WC</span><span data-qi="How much of that currency you hold, in world credits (WC). 1 WC is the game's common money">Held WC</span><span></span></div>
+        <div class="fxhead"><span></span><span>Currency</span><span id="fxRateH">Value WC</span><span data-qi="How much of that currency you hold, in World Bank Credits (WC). 1 WC (World Bank Credit) is the game's common money">Held WC</span><span></span></div>
         <div class="fxlist" id="fxList"></div>
         <p class="hint" id="fxHint"></p>
       </div>
@@ -1632,6 +1650,7 @@ body.home #rich{display:none}
         <div class="sthead"><span></span><span>Resource</span><span id="ntPxH">Their price</span><span>They have</span><span></span></div>
         <div class="stlist" id="ntList"></div>
         <div class="bk-acts"><button type="button" class="btn ghost bk-wide" id="ntFr"><span class="bk-l">Ask to open restaurants</span><span class="bk-s"></span></button><button type="button" class="btn ghost bk-wide" id="ntFb"><span class="bk-l">Ask to build factories</span><span class="bk-s"></span></button></div>
+        <div class="ablim" id="ntLimRow" hidden><label for="ntLim" id="ntLimL">Their restaurants and factories on your land</label><select id="ntLim"><option value="-1">No limit</option></select><span class="hint" id="ntLimS"></span></div>
         <div class="ntoffers" id="ntOffers" hidden></div>
         <p class="hint" id="ntFood"></p>
         <p class="hint" id="ntHint">Each nation sells at its own price in its own money. If its money is weaker than yours, its goods are cheap for you. Selling abroad makes your money stronger for about a minute; buying abroad weakens it a little. AI nations only sell what they can spare and buy at or below the world price; players have 45 seconds to say yes. With an ally you can also trade gold bars and company shares. Gold bars trade with anyone; company shares only with an ally. Sanctions block all trade.</p>
@@ -1639,14 +1658,14 @@ body.home #rich{display:none}
       <div class="block">
         <div class="eyebrow">Who holds each currency <b id="frTot"></b></div>
         <p class="fr-mine" id="frMine"></p>
-        <div class="frhead"><span></span><span>Currency</span><span data-qi="How much of that currency other nations hold, in world credits">Held abroad</span><span data-qi="How far it would fall if its biggest holder sold it all at once">Dump risk</span></div>
+        <div class="frhead"><span></span><span>Currency</span><span data-qi="How much of that currency other nations hold, in World Bank Credits">Held abroad</span><span data-qi="How far it would fall if its biggest holder sold it all at once">Dump risk</span></div>
         <div class="frlist" id="frList"></div>
-        <p class="hint">How much foreign money each nation holds, in world credits. "Held abroad" is how much of that currency other nations hold. "Dump risk" is how far it would fall if its biggest holder sold it all at once. Watch your own row: one big holder can crash your money.</p>
+        <p class="hint">How much foreign money each nation holds, in World Bank Credits. "Held abroad" is how much of that currency other nations hold. "Dump risk" is how far it would fall if its biggest holder sold it all at once. Watch your own row: one big holder can crash your money.</p>
       </div>
       <div class="block">
         <div class="eyebrow">World prices <b>in each nation's own money</b></div>
         <table class="cmp prices" id="pxTab"></table>
-        <p class="hint">Prices are in each nation's own money, so weak money shows big prices and strong money small ones. WC is what 1 unit of that money is worth in world credits. Gold is a 1 oz bar. Food gets dearer with poverty and hunger; gold and oil follow the gold price.</p>
+        <p class="hint">Prices are in each nation's own money, so weak money shows big prices and strong money small ones. WC is what 1 unit of that money is worth in World Bank Credits. Gold is a 1 oz bar. Food gets dearer with poverty and hunger; gold and oil follow the gold price.</p>
       </div>
       <div class="block">
         <div class="eyebrow">World credit market</div>
@@ -1753,12 +1772,13 @@ body.home #rich{display:none}
         <ol class="rich" id="trdList"></ol>
         <p class="hint">Traders buy and sell currencies and company shares every day. Their buying props a currency up a little and their selling pushes it down. Nobody may own more than 500 million dollars: a trader who reaches it spends the rest.</p>
       </div>
-      <p class="hint">Right-click, or press and hold, any land to see its details here.</p>
+      <p class="hint">Right-click, or press and hold, any land to see its details here. On your own land the card also lets you tear a building down, so you can build something else there.</p>
     </section>
     <section class="pane" id="pane-chronicle" role="tabpanel" hidden>
       <div class="chron-bar">
-        <div class="seg mini" id="chFilter" role="group" aria-label="What the chronicle shows"><button type="button" data-ch="all" aria-pressed="true">Everything</button><button type="button" data-ch="mv" aria-pressed="false">Every move</button><button type="button" data-ch="ev" aria-pressed="false">World events</button></div>
+        <div class="seg mini chf" id="chFilter" role="group" aria-label="What the chronicle shows"><button type="button" data-ch="news" aria-pressed="true">News</button><button type="button" data-ch="all" aria-pressed="false">Everything</button><button type="button" data-ch="mv" aria-pressed="false">Moves</button><button type="button" data-ch="ev" aria-pressed="false">World events</button></div>
         <select id="chNation" aria-label="Show one nation"><option value="-1">Every nation</option></select>
+        <p class="hint ch-hint" id="chHint"></p>
       </div>
       <ol class="log" id="logList"></ol>
     </section>
@@ -2059,7 +2079,7 @@ const PLAYER_COLOR=[242,194,62];
 /* integer-step powers only: identical on every browser engine */
 const ERA_ADV=(()=>{const o={};for(let k=-3;k<=3;k++){let v=1;if(k>0)for(let j=0;j<k;j++)v*=0.87;else for(let j=0;j<-k;j++)v/=0.87;o[k]=v;}return o;})();
 let R=Math.random,G=null;
-const HOOK={log(){},mv(){},request(){},over(){},cmd(){},nuke(){},emo(){}};
+const HOOK={log(){},mv(){},request(){},over(){},cmd(){},nuke(){},emo(){},news(){}};
 
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 function makeNoise(rand){const p=new Float32Array(65536);for(let i=0;i<65536;i++)p[i]=rand();const at=(x,y)=>p[((y&255)<<8)|(x&255)];return(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi;const u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);const a=at(xi,yi),b=at(xi+1,yi),c=at(xi,yi+1),d=at(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;};}
@@ -2402,6 +2422,14 @@ function aiEco(n){
   if(tile>=0)build(n,pick,tile);
 }
 
+/* an AI whose currency is under 80% of the world reserve's digs gold to catch up: a gold mine when it has a little more than its price
+   (a mine's gold soon pays it back), up to 3 */
+function aiGoldMine(n){
+  if(resRatio(n)>=0.8||G.top<0||G.top===n.id||!BLD.goldmine||n.era<BLD.goldmine.era||(n.b.goldmine||0)>=3||R()>0.3)return;
+  const c=bldCost(n,'goldmine');if(!canAfford(n,c)||n.money<(c.money||0)*1.1)return;
+  if(n.sample>=0)build(n,'goldmine',n.sample);
+}
+
 /* ---------- Relations ---------- */
 function rel(a,b){return G.rel[a*G.NN+b];}
 function relAdd(a,b,v){if(a===b||a<0||b<0)return;const k=a*G.NN+b,v2=clamp(G.rel[k]+v,-100,100);G.rel[k]=v2;G.rel[b*G.NN+a]=v2;}
@@ -2484,6 +2512,7 @@ function canBuildAt(n,type,i){
   if(i<0||i>=N||G.terr[i]===WATER)return 'That is open sea.';
   if(G.owner[i]!==n.id){const h=G.owner[i],fab=type==='applfab'||type==='phonefab';
     if(!(type==='diner'&&h>=0&&frOk(h,n.id)&&!atWar(n.id,h))&&!(fab&&h>=0&&fabOk(h,n.id)&&!atWar(n.id,h)))return type==='diner'&&h>=0?`Ask ${G.nations[h].name} first: Treasury, Trade with a nation, Ask to open restaurants.`:fab&&h>=0?`Ask ${G.nations[h].name} first: Treasury, Trade with a nation, Ask to build factories.`:'Build on your own land.';}
+  if(G.owner[i]!==n.id&&G.owner[i]>=0){const h=G.owner[i],L=abLim(h,n.id);if(L>=0&&abCount(n,h)>=L)return L===0?`${G.nations[h].name} allows none of your restaurants or factories on its land now.`:`${G.nations[h].name} allows only ${L} of your restaurants and factories on its land.`;}
   if(BLD[type].era>n.era)return `${BLD[type].name} needs the ${ERAS[BLD[type].era].name} era.`;
   if(type==='port'&&!G.coast[i])return 'Ports must touch the sea.';
   if(type==='dam'&&!G.coast[i])return 'Dams must touch water: a sea, a lake or a river mouth.';
@@ -3641,6 +3670,40 @@ function goldPrice(n){return (G.gpx||GOLD_PX)*(n.gp||1)*goldFx(n);}
 /* a 1 oz bar is 15,000 at the 0.50 start; as your currency rises gold gets cheaper and as it weakens gold gets dearer, damped (fourth root) so the price stays stable */
 function goldFx(n){return clamp(Math.sqrt(Math.sqrt(FX0/Math.max(0.05,n.fx))),0.4,2.5);}
 /* the world reserve is the strongest currency backed by 50,000 gold bars and 30,000 oil; until one exists, the strongest with 1,000 gold bars or oil is a temporary reserve */
+/* the world reserve currency must be worth more than 1 World Bank Credit. When the reserve raises its interest rate above 5%, money
+   flows into it and every other currency weakens (RES_IRK: 9% costs them about 6%); below 5% they strengthen */
+const RES_IRK=1.5;
+function resIrK(n){const T=G.top>=0?G.nations[G.top]:null;if(!T||T===n||!T.alive)return 1;return clamp(1-(T.irate-0.05)*RES_IRK,0.8,1.1);}
+/* how strong a currency is next to the world reserve's (1 = as strong); AIs work to keep it at 70-80% or more */
+function resRatio(n){const T=G.top>=0?G.nations[G.top]:null;return T&&T!==n&&T.alive?n.fx/Math.max(1e-9,T.fx):1;}
+function resIrNote(T,old){if(!T||G.top!==T.id||T.irate===old)return;const d=Math.abs(T.irate-0.05)*RES_IRK*100,up=T.irate>old;
+  for(const D of G.nations)if(D.alive&&D.human&&D!==T)log(D.id,`${T.name}, the world reserve, ${up?'raised':'cut'} its interest rate to ${Math.round(T.irate*100)}%. ${T.irate>0.05?`Money flows into the ${T.cur}, so every other currency, your ${D.cur} too, is about ${d.toFixed(d<10?1:0)}% weaker while it stays there.`:T.irate<0.05?`Money flows out of the ${T.cur}, so every other currency, your ${D.cur} too, is about ${d.toFixed(d<10?1:0)}% stronger while it stays there.`:'Other currencies are back to normal.'}`,null,up?'warn':'good');}
+/* ---------- News: the economic calendar in the Chronicle, like Forex Factory. Every item names a currency, its impact (1 small,
+   2 medium, 3 big), the new value (Actual), the old one (Previous) and, when it moved currencies, by how much ---------- */
+function nwPct(x){return Math.round(x*100)+'%';}
+/* AI tax news only for the world reserve and the three biggest economies */
+function nwBig(n){if(G.top===n.id)return true;const g=gdpM(n);let k=0;for(const m of G.nations)if(m.alive&&m!==n&&gdpM(m)>g)k++;return k<3;}
+function nwSg(x){return (x>=0?'+':'')+(x*100).toFixed(1)+'%';}
+function news(n,ev,title,act,prev,imp,fx,fxw,note){HOOK.news({n:n?n.id:-1,ev,title,act:String(act),prev:prev==null?'':String(prev),imp:imp||1,fx:fx||0,fxw:fxw||'',note:note||'',t:G.time,when:`Y${G.year} ${SEASONS[G.season]}`});}
+/* a player raising a tax by 5 points or more is big news: every other currency dips (up to TAXSHOCK_MAX, more for a bigger hike and a
+   bigger economy; half as much for nations whose gold and oil are worth more than their cash) and recovers after. AIs hit by 1% or
+   more defend their currency: interest rate 9% for a minute and a gold buyback. Players hit get a message saying how to defend */
+const TAXSHOCK_MAX=0.06;
+function taxShock(A,what,o,v){
+  if(!A||!A.human||!(v-o>=0.05))return;
+  let tg=0;for(const n of G.nations)if(n.alive)tg+=Math.max(0,gdpM(n));const sh=tg>0?Math.max(0,gdpM(A))/tg:0;
+  const d0=Math.min(TAXSHOCK_MAX,(v-o)*0.3*Math.min(1,0.25+sh*3));
+  news(A,'shock',`${what.replace(/\b\w/g,c=>c.toUpperCase())} Hike`,nwPct(v),nwPct(o),3,-d0,'others','other currencies dip; AIs defend theirs');
+  for(const D of G.nations){if(!D.alive||D===A)continue;const d=d0*(backingLocal(D)>Math.max(0,D.money)?0.5:1);if(d<0.002)continue;
+    D.fx*=1-d;D.rfx*=1-d;
+    if(D.human)log(D.id,`${A.name} raised its ${what} from ${nwPct(o)} to ${nwPct(v)}: your ${D.cur} fell ${(d*100).toFixed(1)}%. Defend it: raise your interest rate or buy back your currency with gold (Treasury).`,null,'warn');
+    else if(d>=0.01){const or=D.irate;D.defUntil=G.time+60;D.irate=Math.max(D.irate,0.09);let bb='';
+      if(!D.locked&&!(D.sCap>0)&&D.reserve>=50){const r=buyCurrency(D);if(r&&r.amt)bb=`bought back ${fmt(r.amt)} ${D.cur} with gold`;}
+      news(D,'def',`Central Bank Defends the ${D.cur}`,nwPct(D.irate),nwPct(or),2,-d,'own',`after ${A.name}'s hike${bb?' · '+bb:''}`);}}
+}
+/* once a year: GDP growth for the five biggest economies, the world reserve and every player */
+function newsGdp(){const al=G.nations.filter(n=>n.alive),big=new Set(al.slice().sort((a,b)=>gdpM(b)-gdpM(a)).slice(0,5).map(n=>n.id));
+  for(const n of al){const g=gdpM(n);if(n.gdpY>0&&(big.has(n.id)||n.human||G.top===n.id)){const gr=g/n.gdpY-1;news(n,'gdp','GDP Growth y/y',nwSg(gr),n.gdpG!=null?nwSg(n.gdpG):'',n.human||G.top===n.id?2:1);n.gdpG=gr;}n.gdpY=g;}}
 function reserveTier(n){if(!n.alive)return 0;if(n.reserve>=RES_GOLD&&n.oil>=RES_OIL)return 2;return n.reserve>=RES_TEMP||n.oil>=RES_TEMP?1:0;}
 /* attacking the reserve nation knocks its currency down 10-20%; city taxes, gold backing and oil reserves shield part of the hit */
 function warShield(n){const g=Math.min(0.4,n.reserve/RES_GOLD*0.4),o=Math.min(0.3,n.oil/RES_OIL*0.3),v=n.b&&n.b.gov?0.85:1;return Math.min(0.9,1-(1-(n.shield||0))*(1-g)*(1-o)*v);}
@@ -3708,6 +3771,13 @@ function printMoney(A,pct){
     for(let k=G.attacks.length-1;k>=0;k--){const x=G.attacks[k];if(x.a===D.id&&x.t===A.id){D.troops+=x.troops;G.attacks.splice(k,1);}}
     if(d<0.0005)continue;spill++;spillMax=Math.max(spillMax,d);
     if(D.human&&(D.spillLog==null||D.spillLog<G.time-30)){D.spillLog=G.time;log(D.id,`${A.name} printed its ${A.cur}, the world reserve currency, and your ${D.cur} fell ${(d*100).toFixed(d<0.1?1:0)}%. ${bD<1?'You have no gold or oil behind it. ':''}It stays down, even if you buy it back, your people sink into poverty and may revolt, and you cannot attack ${A.name}. It climbs only slowly as you add gold and oil; gold and oil worth ${fmt(D.sNeed)} bars, a tenth of what the reserve has printed, free it.`,null,'bad');}}}
+  /* an AI holding the world reserve exports its inflation too, as a dip: every other currency falls by the standard part (up to 3%,
+     less for nations whose gold and oil cover what was printed) and recovers as its own backing pulls it back */
+  else if(top&&!A.human){let dMax=0;
+   for(const D of G.nations){if(!D.alive||D===A)continue;const cover=clamp(backingBars(D)/Math.max(1e-9,pB),0,1),d=sBase*(1-cover);if(d<0.0005)continue;
+    D.fx*=1-d;D.rfx*=1-d;dMax=Math.max(dMax,d);
+    if(D.human&&(D.spillLog==null||D.spillLog<G.time-30)){D.spillLog=G.time;log(D.id,`${A.name} printed its ${A.cur}, the world reserve currency, and your ${D.cur} dipped ${(d*100).toFixed(1)}%. Gold and oil worth as much as the print (${fmt(pB)} bars) protect it.`,null,'warn');}}}
+  news(A,'pm','Money Printing',`${fmt(amt)} ${A.cur}`,`${Math.round(backed/Math.max(1e-9,real)*100)}% backed`,top?3:2,-drop,'own');
   let hit=0;const push=Math.max(100,A.gdp*6)+A.reserve*GOLD_WC*0.15;
   if(strong)for(const D of G.nations){
     if(!D.alive||D===A||D.fx>=A.fx*0.85||D.reserve*GOLD_WC>=D.gdp*30+400)continue;
@@ -3723,9 +3793,9 @@ function buyGold(A){
   if(A.locked)return `Sanctions lock the ${A.cur} out of the gold market.`;
   const price=goldPrice(A)*1.02,spend=Math.floor(A.money*0.25);
   if(spend<price)return 'Not enough money to buy a bar of gold.';
-  const st=Math.floor(G.gSt||0),left=st+Math.floor(goldLeft());if(left<1)return `No gold for sale: the world's gold storage is empty and all 22 tons (plus ${fmt(G.gMined||0)} bars dug by mines) are owned. Build a gold mine, or buy bars from a country with extra (Treasury).`;
+  const st=Math.floor(G.gSt||0),left=st+Math.floor(goldLeft());if(left<1)return `No gold for sale: the World Bank has none left, because countries own all 22 tons (plus ${fmt(G.gMined||0)} bars dug by mines). Build a gold mine, or buy bars from a country with extra (Treasury).`;
   const bars=Math.min(Math.floor(spend/price),left),fs=Math.min(bars,st),cost=bars*price;A.money-=cost;A.reserve+=bars;G.gSt=Math.max(0,(G.gSt||0)-fs);if(G.gPool!=null)G.gPool=Math.max(0,G.gPool-(bars-fs));
-  mv(A,'bg',`bought ${fmt(bars)} gold bars for ${fmt(cost)} ${A.cur}`,'good');
+  mv(A,'bg',`bought ${fmt(bars)} gold bars from the World Bank for ${fmt(cost)} ${A.cur}`,'good');if(bars>=500)news(A,'gold','Central Bank Gold Buying',`+${fmt(bars)} bars`,`${fmt(A.reserve-bars)} bars`,1);
   return {bars,cost,price:goldPrice(A)};
 }
 function buyCurrency(A){
@@ -3745,7 +3815,7 @@ function sellGold(A){
   if(A.locked)return `Sanctions lock the ${A.cur} out of the gold market.`;
   const bars=Math.floor(A.reserve*0.25);if(bars<1)return 'You have no gold to sell.';
   const got=bars*goldPrice(A)*0.98;A.reserve-=bars;A.money+=got;G.gSt=(G.gSt||0)+bars;
-  mv(A,'sg',`sold ${fmt(bars)} gold bars into the world's storage for ${fmt(got)} ${A.cur}`,'warn');
+  mv(A,'sg',`sold ${fmt(bars)} gold bars to the World Bank for ${fmt(got)} ${A.cur}`,'warn');if(bars>=500)news(A,'golds','Central Bank Gold Selling',`−${fmt(bars)} bars`,`${fmt(A.reserve+bars)} bars`,1);
   return {bars,got,price:goldPrice(A)};
 }
 /* foreign exchange: hold other nations' currencies, then dump them to crash their value */
@@ -3760,7 +3830,7 @@ function buyForex(A,X,frac){
   mv(A,'fb'+X.id,`bought ${fmt(units)} ${X.cur} (${fmt(units*X.fx)} WC) and now holds ${fmt(A.fxh[X.id]*X.fx)} WC of it`,'mv');
   return {spend,units};
 }
-/* how far a currency melts when someone dumps wc world credits of it: by the share of all that currency (at home and held abroad)
+/* how far a currency melts when someone dumps wc World Bank Credits of it: by the share of all that currency (at home and held abroad)
    being dumped, up to 50% at once; big taxed cities soften it by up to 45%. If the victim holds the dumper's currency too, its own
    holdings cushion the blow: holding as much as is dumped takes 90% of the hit away */
 function dumpDrop(X,wc,A){
@@ -3794,7 +3864,7 @@ function dumpForex(A,X,frac){
   wpBreach(A,X,`dumped the ${X.cur}`);
   return {units,got,drop,boost,rise,fr};
 }
-/* world credit market: borrow in world credits, pay interest, default if you over-borrow */
+/* world credit market: borrow in World Bank Credits, pay interest, default if you over-borrow */
 function creditLimit(n){return Math.max(0,(n.gdp*150*Math.sqrt(Math.max(0.2,n.fx))+n.reserve*GOLD_WC+n.tiles*4)*0.35);}
 function loanRate(n){return 0.04+0.12*Math.min(2,n.debt/Math.max(1,creditLimit(n)))+0.1*n.poverty+Math.max(0,1-n.fx)*0.08+(n.locked?0.1:0);}
 function loanChunk(n){return Math.max(200,Math.round(creditLimit(n)*0.2));}
@@ -3945,6 +4015,9 @@ function applyCmd(s,type,a){
     case 'nta':r=ntAnswer(A,a[0]|0,!!a[1]);break;
     case 'frq':r=frAsk(A,a[0]|0);break;
     case 'fbq':r=fabAsk(A,a[0]|0);break;
+     case 'rmb':{const e=removeBuilding(A,a[0]|0);r=e?{msg:e,kind:'warn'}:{msg:'Torn down. The land is free: pick something in Build and tap it to build there.',kind:'good'};break;}
+     case 'abl':{const g=G.nations[a[0]|0];if(g&&g!==A){const v=clamp(a[1]|0,-1,50);G.pmax=G.pmax||{};G.pmax[A.id*G.NN+g.id]=v;mv(A,'abl'+g.id,v<0?`lets ${g.name} build as many restaurants and factories as it likes on its land`:`allows ${g.name} ${v} restaurant${v===1?'':'s'} and factor${v===1?'y':'ies'} on its land`,'pol');
+       if(g.human)log(g.id,v<0?`${A.name} lets you build as many restaurants and factories as you like on its land.`:`${A.name} now allows ${v} of your restaurants and factories on its land${abCount(g,A.id)>v?` (you have ${abCount(g,A.id)}: they stay, but no new ones)`:''}.`,null,'info');}break;}
     case 'fc':r=foodCoAct(A,a[0]|0,String(a[1]),+a[2]||0);break;
     case 'up':r=utPrice(A,a[0]|0,+a[1]);break;
     case 'fcn':r=foodCoName(A,a[0]|0,a[1]);break;
@@ -3955,10 +4028,10 @@ function applyCmd(s,type,a){
       else if(v!==A.party){A.party=v;mv(A,'pty',`joined the ${p.parties[v]}`,'pol');r={msg:`You now lead the ${p.parties[v]}.`,kind:'good'};}
       break;}
     case 'sx':A.sellX=!!a[0];r={msg:A.sellX?'Other countries can now buy your extra food, wood, stone, oil and gold at your price. You keep half your granaries, two minutes of wood and stone, 15,000 oil and half your gold.':'Other countries can no longer buy your extra without asking.',kind:'info'};break;
-    case 'btx':{if(A.opp>0){r={msg:`The opposition sets taxes for another ${Math.ceil(A.opp)}s. Win the snap election to set them again.`,kind:'warn'};break;}const v=clamp(a[0]|0,0,BTX_MAX)/100;if(v!==(A.btax||0))mv(A,'btx',`set the bills tax to ${Math.round(v*100)}%`,'pol');A.btax=v;break;}
+    case 'btx':{if(A.opp>0){r={msg:`The opposition sets taxes for another ${Math.ceil(A.opp)}s. Win the snap election to set them again.`,kind:'warn'};break;}const v=clamp(a[0]|0,0,BTX_MAX)/100,o=A.btax||0;if(v!==(A.btax||0))mv(A,'btx',`set the bills tax to ${Math.round(v*100)}%`,'pol');A.btax=v;if(v!==o){if(A.human&&v-o>=0.05)taxShock(A,'bills tax',o,v);else news(A,'btx','Bills Tax',nwPct(v),nwPct(o),v-o>=0.05?3:2);}break;}
     case 'mw':{const v=clamp(Math.round(+a[0]||WAGE_MIN),WAGE_LO,WAGE_MAX);if(v!==(A.wage||WAGE_MIN))mv(A,'mw',`set the minimum wage to ${v} ${A.cur} an hour`,'pol');A.wage=v;break;}
-    case 'tax':{if(A.opp>0){r={msg:`The opposition sets taxes for another ${Math.ceil(A.opp)}s. Win the snap election to set them again.`,kind:'warn'};break;}const v=clamp(a[0]|0,0,60)/100;if(v!==A.tax)mv(A,'tax',`set income tax to ${Math.round(v*100)}%`,'pol');A.tax=v;break;}
-    case 'tar':{const v=clamp(a[0]|0,0,50)/100;if(v!==A.tariff)mv(A,'tar',`set its trade tariff to ${Math.round(v*100)}%`,'pol');A.tariff=v;break;}
+    case 'tax':{if(A.opp>0){r={msg:`The opposition sets taxes for another ${Math.ceil(A.opp)}s. Win the snap election to set them again.`,kind:'warn'};break;}const v=clamp(a[0]|0,0,60)/100,o=A.tax;if(v!==A.tax)mv(A,'tax',`set income tax to ${Math.round(v*100)}%`,'pol');A.tax=v;if(v!==o){if(A.human&&v-o>=0.05)taxShock(A,'income tax',o,v);else news(A,'tax','Income Tax Rate',nwPct(v),nwPct(o),v-o>=0.05?3:2);}break;}
+    case 'tar':{const v=clamp(a[0]|0,0,50)/100,o=A.tariff;if(v!==A.tariff)mv(A,'tar',`set its trade tariff to ${Math.round(v*100)}%`,'pol');A.tariff=v;if(v!==o){if(A.human&&v-o>=0.05)taxShock(A,'trade tariff',o,v);else news(A,'tar','Trade Tariff',nwPct(v),nwPct(o),v-o>=0.05?3:2);}break;}
     case 'rat':{const v=clamp(a[0]|0,0,2);if(v!==A.rations)mv(A,'rat',`switched to ${RATION_NAME[v].toLowerCase()} food rations`,'pol');A.rations=v;break;}
     case 'shp':{A.fleetN=clamp(a[0]|0,1,20);break;}
     case 'atk':{const v=clamp(a[0]|0,5,100)/100;if(v!==A.attackRatio)mv(A,'atk',`set its attack share to ${Math.round(v*100)}%`,'pol');A.attackRatio=v;break;}
@@ -3988,9 +4061,9 @@ function applyCmd(s,type,a){
     case 'gg':{const B=natArg(a[0]);if(B&&B.alive&&B!==A&&A.alive){const g=giftGold(A,B,clamp(Math.floor(+a[1]||0),0,1e24));if(typeof g==='string')r={msg:g,kind:'warn'};else{r={msg:`You sent ${fmt(g.bars)} gold bars to ${B.name}.`,kind:'good'};if(B.human)log(B.id,`${A.name} sent you ${fmt(g.bars)} gold bars.`,null,'good');}}break;}
     case 'sn':{const B=natArg(a[0]);if(B&&B!==A&&A.alive){const on=toggleSanction(A,B);r={msg:on?`Sanctions on ${B.name}: no trade and no payments.`:`Sanctions on ${B.name} lifted.`,kind:on?'warn':'info'};if(on)log(-1,null,`${A.name} imposed sanctions on ${B.name}.`,'info',false,A.id);}break;}
     case 'pm':if(A.alive&&G.phase==='play'){const pp=a&&[25,50,100].includes(a[0])?a[0]:0;const e=printMoney(A,pp);if(e)r={msg:e,kind:'warn'};}break;
-    case 'bg':if(A.alive&&G.phase==='play'){const x=buyGold(A);r=typeof x==='string'?{msg:x,kind:'warn'}:{msg:`Bought ${fmt(x.bars)} gold bars for ${fmt(x.cost)} ${A.cur}. The gold price holds steady at ${fmt(x.price)} ${A.cur} a bar.`,kind:'good'};}break;
-    case 'sg':if(A.alive&&G.phase==='play'){const x=sellGold(A);r=typeof x==='string'?{msg:x,kind:'warn'}:{msg:`Sold ${fmt(x.bars)} gold bars for ${fmt(x.got)} ${A.cur}. The gold price holds steady at ${fmt(x.price)} ${A.cur} a bar.`,kind:'good'};}break;
-    case 'ir':{const v=clamp(a[0]|0,0,15)/100;if(v!==A.irate)mv(A,'ir',`set its interest rate to ${Math.round(v*100)}%`,'pol');A.irate=v;break;}
+    case 'bg':if(A.alive&&G.phase==='play'){const x=buyGold(A);r=typeof x==='string'?{msg:x,kind:'warn'}:{msg:`Bought ${fmt(x.bars)} gold bars from the World Bank for ${fmt(x.cost)} ${A.cur}. The gold price holds steady at ${fmt(x.price)} ${A.cur} a bar.`,kind:'good'};}break;
+    case 'sg':if(A.alive&&G.phase==='play'){const x=sellGold(A);r=typeof x==='string'?{msg:x,kind:'warn'}:{msg:`Sold ${fmt(x.bars)} gold bars to the World Bank for ${fmt(x.got)} ${A.cur}. The gold price holds steady at ${fmt(x.price)} ${A.cur} a bar.`,kind:'good'};}break;
+    case 'ir':{const v=clamp(a[0]|0,0,15)/100,o=A.irate;if(v!==A.irate)mv(A,'ir',`set its interest rate to ${Math.round(v*100)}%`,'pol');A.irate=v;resIrNote(A,o);if(v!==o)news(A,'ir','Interest Rate Decision',nwPct(v),nwPct(o),G.top===A.id?3:2);break;}
     case 'fb':{const X=natArg(a[0]);if(X&&X.alive&&X!==A&&A.alive&&G.phase==='play'){const pw=!!a[2];let x;if(pw)walSwap(A);try{x=buyForex(A,X,a[1]?clamp(a[1]|0,1,100)/100:0.2);}finally{if(pw)walSwap(A);}r=typeof x==='string'?{msg:pw?x.replace(/^Not enough money/,'Not enough money in your wallet'):x,kind:'warn'}:{msg:`Bought ${fmt(x.units)} ${X.cur} for ${fmt(x.spend)} ${A.cur}${pw?' from your wallet':''}.`,kind:'good'};}break;}
     case 'fd':{const X=natArg(a[0]);if(X&&X!==A&&A.alive&&G.phase==='play'){const pw=!!a[2];let x;if(pw)walSwap(A);try{x=dumpForex(A,X,a[1]?clamp(a[1]|0,1,100)/100:1);}finally{if(pw)walSwap(A);}r=typeof x==='string'?{msg:pw?x.replace(/^You hold no/,'Your wallet holds no'):x,kind:'warn'}:{msg:`Dumped ${x.fr>=0.999?'all':Math.round(x.fr*100)+'%'} of your ${X.cur} (${fmt(x.units)}): ${fmt(x.got)} ${A.cur} went into your ${pw?'wallet':'treasury'}${x.boost>=0.5?` and your economy grew by ${fmt(Math.round(x.boost))} GDP`:''}. Your ${A.cur} rose ${(x.rise*100).toFixed(x.rise<0.1?1:0)}% and the ${X.cur} fell ${(x.drop*100).toFixed(x.drop<0.1?1:0)}%.`,kind:'good'};}break;}
     case 'ln':if(A.alive&&G.phase==='play'){const x=takeLoan(A);r=typeof x==='string'?{msg:x,kind:'warn'}:{msg:`Borrowed ${fmt(x.amt)} WC: +${fmt(x.got)} ${A.cur}. Interest grows the debt until you repay it.`,kind:'good'};}break;
@@ -4135,19 +4208,21 @@ function aiThink(n,iv){
   n.rations=(n.food<40&&n.rate.food<0)?0:(n.happiness<35&&n.food>200?2:1);
   n.troopRatio=(peace?0.3:0.4)+n.pers.aggr*0.25;
   n.tariff=0.12+n.pers.build*0.1;
-  n.irate=n.rfx<0.8?0.09:n.rfx>1.25?0.03:0.05;
-  if(n.tax!==was[0])mv(n,'tax',`set income tax to ${Math.round(n.tax*100)}%`,'pol');
+  {const rr=resRatio(n);n.irate=rr<0.7?0.09:rr<0.8?0.07:n.rfx<0.8?0.09:n.rfx>1.25?0.03:0.05;if(G.time<(n.defUntil||0))n.irate=Math.max(n.irate,0.09);
+   /* a central bank changes its rate at most every 30 seconds, unless it is defending its currency */
+   else if(n.irate!==was[4]){if(G.time<(n.irT||0))n.irate=was[4];else n.irT=G.time+30;}}
+  if(n.tax!==was[0]){mv(n,'tax',`set income tax to ${Math.round(n.tax*100)}%`,'pol');if(nwBig(n))news(n,'tax','Income Tax Rate',nwPct(n.tax),nwPct(was[0]),1);}
   if(n.rations!==was[1])mv(n,'rat',`switched to ${RATION_NAME[n.rations].toLowerCase()} food rations`,'pol');
   if(Math.abs(n.troopRatio-was[2])>0.004)mv(n,'trp',`set its army share to ${Math.round(n.troopRatio*100)}%`,'pol');
-  if(Math.abs(n.tariff-was[3])>0.004)mv(n,'tar',`set its trade tariff to ${Math.round(n.tariff*100)}%`,'pol');
-  if(n.irate!==was[4])mv(n,'ir',`set its interest rate to ${Math.round(n.irate*100)}%`,'pol');
+  if(Math.abs(n.tariff-was[3])>0.004){mv(n,'tar',`set its trade tariff to ${Math.round(n.tariff*100)}%`,'pol');if(nwBig(n))news(n,'tar','Trade Tariff',nwPct(n.tariff),nwPct(was[3]),1);}
+  if(n.irate!==was[4]){mv(n,'ir',`set its interest rate to ${Math.round(n.irate*100)}%`,'pol');resIrNote(n,was[4]);news(n,'ir','Interest Rate Decision',nwPct(n.irate),nwPct(was[4]),G.top===n.id?3:G.time<(n.defUntil||0)?2:1);}
   /* army salary: the normal 30% in peace; at war a bolder AI pays more (up to 80%) while its income stays positive */
   {const pv=milP(n),want=peace?MIL_LO:MIL_LO+0.5*clamp(n.pers.aggr,0,1);let v=pv;
    if(v>want+1e-9||n.rate.money<0||n.money<0)v=Math.max(MIL_LO,v-0.1);
    else if(v<want-1e-9&&n.money>0){const nv=Math.min(want,v+0.1),base=-(n.inc.army||0)/milK(pv);if(n.rate.money>base*(milK(nv)-milK(pv))*1.5)v=nv;}
    v=Math.round(v*100)/100;if(v!==pv){n.milPay=v;mv(n,'mp',`set its army salary to ${Math.round(v*100)}%`,'pol');}}
   if(n.era<3&&canAfford(n,eraCost(n))&&R()<0.6)advanceEra(n);
-  else{aiBuild(n);aiEco(n);}
+  else{aiBuild(n);aiEco(n);aiGoldMine(n);aiAbroad(n);aiRemove(n);}
   aiDome(n);
   /* monetary policy: the reserve nation prints freely, others print when broke and hoard gold when rich */
   const top=G.top===n.id;
@@ -4157,7 +4232,7 @@ function aiThink(n,iv){
     else for(const Q of G.nations)if(Q!==n&&Q.alive&&isAllied(n.id,Q.id)&&Q.rfx<0.9){manipulate(n,Q,1);break;}
   }
   if(n.printCd<=0&&((top&&R()<0.12)||(!top&&n.rfx>=1.2&&R()<0.05)||(!top&&n.money<120*n.pl&&R()<0.08+n.pers.aggr*0.06)))printMoney(n);
-  if(!n.locked){if(n.rfx<0.7&&n.reserve>50&&!(n.sCap>0)&&R()<0.2)buyCurrency(n);else if(n.money>2500*n.pl&&R()<0.15)buyGold(n);else if(n.money<60*n.pl&&n.reserve>40&&R()<0.2)sellGold(n);}
+  if(!n.locked){if(n.rfx<0.7&&n.reserve>50&&!(n.sCap>0)&&R()<0.2)buyCurrency(n);else if(n.money>(resRatio(n)<0.8?1000:2500)*n.pl&&R()<(resRatio(n)<0.8?0.3:0.15))buyGold(n);else if(n.money<60*n.pl&&n.reserve>40&&R()<0.2)sellGold(n);}
   if(!n.locked&&n.loanBan<=0&&n.money<100*n.pl&&n.debt<creditLimit(n)*0.4&&R()<0.15)takeLoan(n);
   else if(n.debt>0&&n.money>1500*n.pl&&R()<0.25)repayLoan(n);
   aiDefendCur(n);
@@ -4286,7 +4361,7 @@ function secondly(){
      else n.trendDir=0;
      n.trend=tr;}
     /* every currency is tied to gold: when the gold price rises, gold-poor currencies fall and those backed by 5,000+ bars rise with it */
-    const gr=Math.sqrt((G.gpx||GOLD_PX)/GOLD_PX),cov=clamp(n.reserve/5000,0,1),gmul=n.trend*(cov*gr+(1-cov)/gr)*(n.fxm||1)*(n.fxr||1)*(n.wfxm||1)*(n.gfxm||1)*(n.sfxm||1);n.str*=gmul;
+    const gr=Math.sqrt((G.gpx||GOLD_PX)/GOLD_PX),cov=clamp(n.reserve/5000,0,1),gmul=n.trend*(cov*gr+(1-cov)/gr)*(n.fxm||1)*(n.fxr||1)*(n.wfxm||1)*(n.gfxm||1)*(n.sfxm||1)*resIrK(n);n.str*=gmul;
     /* held down by the world reserve's printing: the currency cannot rise above where that left it until gold and oil cover what was printed */
     if(n.sCap>0){n.sHold=Math.max(0,(n.sHold||0)-1);const bN=backingBars(n);
       if(bN>=n.sNeed){const by=G.nations[n.sBy];n.sCap=0;n.sNeed=0;n.sHold=0;n.sGain=0;n.sBy=-1;if(n.human)log(n.id,`Your gold and oil now cover a tenth of what the world reserve printed: the ${n.cur} is free to recover${by?` and you can attack ${by.name} again`:''}.`,null,'good');}
@@ -4305,10 +4380,11 @@ function secondly(){
     n.fx+=(Math.max(0.05,n.str)-n.fx)*0.1;n.rfx+=(Math.max(0.05,n.str/avg)-n.rfx)*0.1;
     let fr=0;for(let j=0;j<NN;j++){const h=n.fxh[j];if(h>0&&ns[j].alive)fr+=h*ns[j].fx;}n.fxRes=fr;
     n.val=Math.max(0,n.rate.money)*n.fx*300+Math.max(0,n.money)*n.fx+n.reserve*goldPrice(n)*n.fx+fr-n.debt;
-    const tr=reserveTier(n);if(tr>0&&(tr>bt||(tr===bt&&n.fx>bv))){bt=tr;bv=n.fx;best=n.id;}
+    const tr=n.fx>1?reserveTier(n):0;if(tr>0&&(tr>bt||(tr===bt&&n.fx>bv))){bt=tr;bv=n.fx;best=n.id;}
   }
-  const prev=G.top,pt=prev>=0?reserveTier(ns[prev]):0;
+  const prev=G.top,pt=prev>=0&&ns[prev].fx>1?reserveTier(ns[prev]):0;
   if(best>=0&&(pt===0||pt<bt||(pt===bt&&bv>ns[prev].fx*1.05)))G.top=best;else if(pt===0)G.top=-1;
+  if(G.top!==prev){if(G.top>=0)news(ns[G.top],'res','New World Reserve Currency',ns[G.top].cur,prev>=0?ns[prev].cur:'none',3);else if(prev>=0)news(ns[prev],'res','World Reserve Currency Lost','none',ns[prev].cur,3);}
   /* an AI's value stays under the world reserve currency nation's: above AI_ECO_CAP of it, its extra cash, gold and foreign
      currency stop piling up (they are trimmed back, in the same proportions, to the limit) */
   if(G.top>=0){const T=ns[G.top],cap=T&&T.alive?T.val*AI_ECO_CAP:0;
@@ -4843,7 +4919,7 @@ function coPull(c,n){
   if(n.human)log(n.id,`${c.nm} pulled part of its investment out of your country (now ${Math.round(c.inv*100)}%): GDP and income fall.${c.inv<=0.35?' Anger it once more and it leaves.':''}`,null,'bad');
 }
 /* ---------- Stock exchange: every company is 100 shares (1% each) that any government can buy and sell ----------
-   A company's in-game value (world credits) follows the economy it works in, its investment and its mood, plus a little
+   A company's in-game value (World Bank Credits) follows the economy it works in, its investment and its mood, plus a little
    market noise and the push of buying and selling. Shareholders earn a dividend every second; a government that buys
    its own country's companies lifts their mood. Banks lend to the government or create credit, a milder way to print money. */
 const CO_SH=100,CO_DIV=0.0004,CO_EARN=0.0012;
@@ -5024,7 +5100,7 @@ function bankAct(A,cid,kind){
   }
   return null;
 }
-/* ---------- Commodities: food, wood, stone and oil trade on one world market, priced in world credits ----------
+/* ---------- Commodities: food, wood, stone and oil trade on one world market, priced in World Bank Credits ----------
    Prices follow world stocks (food gets dear when the world's granaries run low, and in winter), wars (oil) and the push of
    buying and selling, with a little noise. Anyone can import or export; "sell surplus" sells what a country does not need. */
 /* base prices match the price board at the start: food 2.50, wood 1.50, stone 2.00 WC; a barrel of oil is worth 1/60 of a gold bar */
@@ -5110,6 +5186,49 @@ function frOk(host,guest){return !!(G.fperm&&G.fperm[host*G.NN+guest]);}
    (and change hands with it), sell to its people at your company's prices, use your own wood, stone and oil, and pay it tax at its
    interest rate on what they make */
 function fabOk(host,guest){return !!(G.pperm&&G.pperm[host*G.NN+guest]);}
+/* the host decides how many restaurants and factories a guest may run on its land (G.pmax: -1 or missing = no limit). AI hosts allow
+   3 to 8, more for friends */
+function abLim(host,guest){const v=G.pmax&&G.pmax[host*G.NN+guest];return v==null?-1:v;}
+function abCount(g,host){let k=(g.frBy&&g.frBy[host])||0;const m=g.fabBy&&g.fabBy[host];if(m)for(const t in m)k+=m[t];return k;}
+function abAiLim(H,g){return 3+Math.floor(clamp(rel(H.id,g.id),0,100)/20);}
+/* tear a building down: anything on your own land (your government building stays), or your own restaurants and factories abroad.
+   A city's people leave with it. The land is free to build something else */
+function bldAtTile(t){if(G.bld[t]>=0&&!G.buildings[G.bld[t]].dead)return G.bld[t];const x=t%W,y=(t/W)|0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W||yy>=H)continue;const bi=G.bld[yy*W+xx],b=bi>=0?G.buildings[bi]:null;if(b&&!b.dead&&b.type==='city')return bi;}return -1;}
+function canRemove(A,b){if(!b||b.dead)return 'No building there.';if(b.type==='gov')return 'Your government building cannot be torn down.';
+  if(b.owner===A.id)return null;if(b.fr===A.id)return null;return 'You can only tear down buildings on your own land, or your own restaurants and factories abroad.';}
+function removeBuilding(A,t){
+  if(G.phase!=='play'||!A.alive)return 'You can tear buildings down once the war for the map begins.';
+  const bi=bldAtTile(t),b=bi>=0?G.buildings[bi]:null,e=canRemove(A,b);if(e)return e;
+  const nm=BLD[b.type].name,guest=b.fr!=null&&b.fr!==b.owner?G.nations[b.fr]:null,host=G.nations[b.owner];
+  b.dead=true;G.bld[b.tile]=-1;G.bldDirty=true;countBuildings();
+  if(guest&&guest!==A){mv(A,'rmf'+guest.id,`tore down ${guest.name}'s ${nm} on its land`,'warn');relAdd(A.id,guest.id,-6);if(guest.human)log(guest.id,`${A.name} tore down your ${nm} on its land.`,null,'bad');}
+  else if(guest===A&&host){mv(A,'rma'+host.id,`closed its ${nm} in ${host.name}`,'mv');if(host.human)log(host.id,`${A.name} closed its ${nm} on your land.`,null,'info');}
+  else mv(A,'rm'+b.type,`tore down ${article(nm)} ${nm}`,'mv');
+  return null;
+}
+/* AIs open restaurants and factories in other countries to make money: they ask the host first (a player answers in the Treasury),
+   then build there, up to the host's limit and 6 abroad in all */
+function aiAbroad(n){
+  if(n.era<1||R()>0.1)return;
+  let tot=0;for(const h in n.frBy||{})tot+=n.frBy[h];for(const h in n.fabBy||{})for(const k in n.fabBy[h])tot+=n.fabBy[h][k];if(tot>=6)return;
+  const opts=['diner'];if(n.wood>600&&n.stone>600&&BLD.applfab.era<=n.era)opts.push('applfab');if(n.stone>800&&n.oil>200&&BLD.phonefab.era<=n.era)opts.push('phonefab');
+  const type=opts[Math.floor(R()*opts.length)];if(BLD[type].era>n.era)return;const c=bldCost(n,type);if(!canAfford(n,c)||n.money<(c.money||0)*3)return;
+  let D=null,bs=-1e9;for(const Q of G.nations){if(!Q.alive||Q===n||Q.tiles<20||atWar(n.id,Q.id))continue;const sc=rel(n.id,Q.id)+(isAllied(n.id,Q.id)?40:0)+R()*25;if(sc>bs){bs=sc;D=Q;}}
+  if(!D||bs<0)return;
+  const ok=type==='diner'?frOk(D.id,n.id):fabOk(D.id,n.id);
+  if(!ok){n.askH=n.askH||{};if((n.askH[D.id]||0)>G.time||(D.human&&rel(n.id,D.id)<10))return;n.askH[D.id]=G.time+(D.human?600:120);if(type==='diner')frAsk(n,D.id);else fabAsk(n,D.id);return;}
+  const L=abLim(D.id,n.id);if(L>=0&&abCount(n,D.id)>=L)return;
+  let t=-1;const cs=G.buildings.filter(b=>!b.dead&&b.type==='city'&&b.owner===D.id);
+  for(let k=0;k<12&&t<0;k++){let i;if(cs.length){const cb=cs[Math.floor(R()*cs.length)],cx=cb.tile%W+Math.floor(R()*9)-4,cy=((cb.tile/W)|0)+Math.floor(R()*9)-4;if(cx<0||cy<0||cx>=W||cy>=H)continue;i=cy*W+cx;}else i=D.sample;if(i>=0&&G.owner[i]===D.id&&!canBuildAt(n,type,i))t=i;}
+  if(t>=0)build(n,type,t);
+}
+/* AIs tear down what they no longer need: a host at war removes its enemy's restaurants and factories on its land, and a nation short
+   of food replaces a spare lumber mill with a farm */
+function aiRemove(n){
+  if(R()>0.08)return;
+  for(const b of G.buildings){if(b.dead||b.owner!==n.id||b.fr==null||b.fr===n.id)continue;if(atWar(n.id,b.fr)){removeBuilding(n,b.tile);return;}}
+  if(n.rate.food<0&&n.food<n.foodCap*0.3&&(n.b.mill||0)>2&&n.wood>2000){const b=G.buildings.find(x=>!x.dead&&x.owner===n.id&&x.fr==null&&x.type==='mill');if(b){const t=b.tile;if(!removeBuilding(n,t))build(n,'farm',t);}}
+}
 function fabAsk(A,hid){
   const D=G.nations[hid];if(!D||!D.alive||D===A||!A.alive)return null;
   if(G.phase!=='play')return {msg:'You can ask once the war for the map begins.',kind:'info'};
@@ -5117,7 +5236,7 @@ function fabAsk(A,hid){
   const why=ntBlock(A,D);if(why)return {msg:why,kind:'warn'};
   G.pperm=G.pperm||{};
   if(!D.human){if(!isAllied(A.id,D.id)&&rel(A.id,D.id)<-10)return {msg:`${D.name} won't let your factories in. Improve relations first.`,kind:'info'};
-    G.pperm[D.id*G.NN+A.id]=1;mv(A,'fbp'+D.id,`got permission to build factories in ${D.name}`,'good');
+    G.pperm[D.id*G.NN+A.id]=1;G.pmax=G.pmax||{};if(G.pmax[D.id*G.NN+A.id]==null)G.pmax[D.id*G.NN+A.id]=abAiLim(D,A);mv(A,'fbp'+D.id,`got permission to build factories in ${D.name}`,'good');
     return {msg:`${D.name} lets you build factories on its land. Pick Appliance Plant or Phone Factory in Build and tap its land: they sell to its people and pay it ${Math.round((D.irate||0)*100)}% tax (its interest rate).`,kind:'good'};}
   G.tro=G.tro||[];if(G.tro.some(o=>o.k==='pperm'&&o.f===A.id&&o.t===D.id))return {msg:`You already asked ${D.name}.`,kind:'info'};
   if(G.tro.filter(o=>o.f===A.id).length>=3)return {msg:'You already have 3 offers waiting for an answer.',kind:'warn'};
@@ -5132,7 +5251,7 @@ function frAsk(A,hid){
   const why=ntBlock(A,D);if(why)return {msg:why,kind:'warn'};
   G.fperm=G.fperm||{};
   if(!D.human){if(!isAllied(A.id,D.id)&&rel(A.id,D.id)<-10)return {msg:`${D.name} won't let your restaurants in. Improve relations first.`,kind:'info'};
-    G.fperm[D.id*G.NN+A.id]=1;mv(A,'frp'+D.id,`got permission to open restaurants in ${D.name}`,'good');
+    G.fperm[D.id*G.NN+A.id]=1;G.pmax=G.pmax||{};if(G.pmax[D.id*G.NN+A.id]==null)G.pmax[D.id*G.NN+A.id]=abAiLim(D,A);mv(A,'frp'+D.id,`got permission to open restaurants in ${D.name}`,'good');
     return {msg:`${D.name} lets you open restaurants on its land. Pick Restaurant in Build and tap its land: they use its food and pay it 10% of their takings.`,kind:'good'};}
   G.tro=G.tro||[];if(G.tro.some(o=>o.k==='perm'&&o.f===A.id&&o.t===D.id))return {msg:`You already asked ${D.name}.`,kind:'info'};
   if(G.tro.filter(o=>o.f===A.id).length>=3)return {msg:'You already have 3 offers waiting for an answer.',kind:'warn'};
@@ -5384,6 +5503,7 @@ function tick(){
     if(s===3)log(-1,null,'Winter sets in. Harvests fall until spring.','warn',true);
     if(s===0&&G.year>=G.cardYear){G.cardYear=G.year+2;for(const n of G.nations)if(n.alive)grantCard(n);}
     if(s===0)holdElections();
+    if(s===0)newsGdp();
     if(s===0&&G.year>=ASM_EVERY&&G.year%ASM_EVERY===0)openAssembly();
   }
   if(G.asm&&!G.asm.done&&G.time>=G.asm.end-1e-9)closeAssembly();
@@ -5408,7 +5528,7 @@ function serialize(){
     attacks:G.attacks.map(a=>a.lm!=null?{a:a.a,t:a.t,troops:a.troops,lm:a.lm}:{a:a.a,t:a.t,troops:a.troops}),boats:G.boats.map(b=>Object.assign({},b)),air:G.air.map(a=>Object.assign({},a)),reqs:G.reqs,
     time:G.time,tick:G.tick,phase:G.phase,spawnLeft:G.spawnLeft,season:G.season,year:G.year,cardYear:G.cardYear,peaceT:G.peaceT,peaceOver:G.peaceOver,top:G.top,topTemp:G.topTemp,gpx:G.gpx,rpB:G.rpB||0,
     rel:Array.from(G.rel),ally:Array.from(G.ally),sanc:Array.from(G.sanc),log:G.log.slice(-60),over:G.over,asm:G.asm?JSON.parse(JSON.stringify(G.asm)):null,asmN:G.asmN||0,
-    cos:G.cos?JSON.parse(JSON.stringify(G.cos)):null,trd:G.trd?JSON.parse(JSON.stringify(G.trd)):null,gMined:G.gMined||0,gSt:G.gSt||0,dis:G.dis||[],disT:G.disT==null?null:G.disT,wp:G.wp?Object.assign({},G.wp):null,wwN:G.wwN||0,wwT:G.wwT||0,pow:G.pow?G.pow.slice():null,cm:G.cm?JSON.parse(JSON.stringify(G.cm)):null,fperm:G.fperm?Object.assign({},G.fperm):{},pperm:G.pperm?Object.assign({},G.pperm):{},tro:G.tro?JSON.parse(JSON.stringify(G.tro)):[],troN:G.troN||0,
+    cos:G.cos?JSON.parse(JSON.stringify(G.cos)):null,trd:G.trd?JSON.parse(JSON.stringify(G.trd)):null,gMined:G.gMined||0,gSt:G.gSt||0,dis:G.dis||[],disT:G.disT==null?null:G.disT,wp:G.wp?Object.assign({},G.wp):null,wwN:G.wwN||0,wwT:G.wwT||0,pow:G.pow?G.pow.slice():null,cm:G.cm?JSON.parse(JSON.stringify(G.cm)):null,fperm:G.fperm?Object.assign({},G.fperm):{},pperm:G.pperm?Object.assign({},G.pperm):{},pmax:G.pmax?Object.assign({},G.pmax):{},tro:G.tro?JSON.parse(JSON.stringify(G.tro)):[],troN:G.troN||0,
     villages:(G.villages||[]).filter(v=>v.alive).map(v=>Object.assign({},v,{tl:v.tl.filter(t=>G.vil[t]===v.id)}))};
 }
 function restore(s){
@@ -5421,7 +5541,7 @@ function restore(s){
   G.boats=s.boats||[];G.air=s.air||[];G.ships=[];G.raids=[];G.reqs=s.reqs||[];if(s.road){G.road.set(s.road);G.roadN=s.roadN||1;}
   for(const k of ['time','tick','phase','spawnLeft','season','year','cardYear','peaceT','peaceOver','top','topTemp','gpx','over'])G[k]=s[k];G.rpB=s.rpB||0;
   G.wp=s.wp||null;G.wwN=s.wwN!=null?s.wwN:(s.phase==='play'&&(s.peaceOver||!(s.peaceT>0))?1:0);G.wwT=s.wwT||0;G.pow=s.pow||null;
-  G.cos=s.cos||null;G.trd=s.trd||null;G.gMined=s.gMined||0;G.gSt=s.gSt||0;G.dis=s.dis||[];G.disT=s.disT==null?null:s.disT;G.gPool=null;G.gDem=0;G.cm=s.cm||null;G.fperm=s.fperm||{};G.pperm=s.pperm||{};G.tro=s.tro||[];G.troN=s.troN||0;
+  G.cos=s.cos||null;G.trd=s.trd||null;G.gMined=s.gMined||0;G.gSt=s.gSt||0;G.dis=s.dis||[];G.disT=s.disT==null?null:s.disT;G.gPool=null;G.gDem=0;G.cm=s.cm||null;G.fperm=s.fperm||{};G.pperm=s.pperm||{};G.pmax=s.pmax||{};G.tro=s.tro||[];G.troN=s.troN||0;
   G.rel.set(s.rel);G.ally.set(s.ally);G.sanc.set(s.sanc);G.log=s.log||[];G.asm=s.asm||null;G.asmN=s.asmN||0;
   G.diff=DIFF[s.opts.difficulty]||DIFF.normal;
   /* villages: as saved (a war saved before villages existed has none) */
@@ -8350,10 +8470,24 @@ HOOK.nuke=nk=>{
 };
 
 /* ---------- Chronicle: world events plus every move of every nation ---------- */
-let CH=[],chKey=new Map(),chDirty=true,chFilter='all',chNation=-1,chRe=null,chLastR=0;
+let CH=[],chKey=new Map(),chDirty=true,chFilter='news',chNation=-1,chRe=null,chLastR=0,NEWS=[];
+try{const v=localStorage.getItem('ltdt-chf');if(['news','all','mv','ev'].includes(v))chFilter=v;}catch(e){}
+const CH_HINT={news:'Economic news, like Forex Factory: red is big for currencies, orange medium, yellow small. Actual is the new value, Previous the old one.',all:'World events and every move by every nation, newest first.',mv:'Every move by every nation: builds, attacks, policies and trades.',ev:'Only world events: wars, disasters, elections and the World Assembly.'};
+/* the news: repeats by the same nation within a minute (three for small news) merge into one line (with the first Previous) */
+HOOK.news=e=>{
+  if(!G||G.demo||G.replay)return;const k=e.n+'|'+e.ev;
+  if(!['shock','res','def','gdp'].includes(e.ev))for(let i=NEWS.length-1;i>=0&&i>=NEWS.length-40;i--){const o=NEWS[i];if(o.k===k&&e.t-o.t<=(e.imp<=1&&o.imp<=1?180:60)){o.act=e.act;o.t=e.t;o.when=e.when;o.imp=Math.max(o.imp,e.imp);o.cnt=(o.cnt||1)+1;o.fx=(o.fx||0)+(e.fx||0);NEWS.splice(i,1);NEWS.push(o);chDirty=true;return;}}
+  NEWS.push(Object.assign({k},e));if(NEWS.length>300)NEWS.splice(0,NEWS.length-300);chDirty=true;
+  if(e.imp>=2&&e.n!==ME&&!(activeTab==='chronicle'&&chFilter==='news')){const t=document.querySelector('.tab[data-tab="chronicle"]');if(t)t.classList.add('nw-dot');}
+};
+function newsLine(e){
+  const n=e.n>=0?G.nations[e.n]:null,mine=n&&n.id===ME,imp=['low','low','med','high'][e.imp]||'low';
+  const mvT=Math.abs(e.fx||0)>=0.0005?`<b class="${e.fx<0?'dn':'up'}">${e.fx<0?'▼':'▲'} ${(Math.abs(e.fx)*100).toFixed(Math.abs(e.fx)<0.1?1:0)}%</b>${e.fxw==='others'?'<small>others</small>':''}`:'';
+  return `<li class="nw ${imp}${mine?' me':''}"><span class="nw-i" title="${['','Small','Small','Medium','Big'][e.imp+1]||'Small'} effect on currencies"></span><span class="nw-c"><i class="sw" style="background:${n?n.css:'#999'}"></i>${esc(n?n.cur:'WORLD')}</span><span class="nw-e">${esc(e.title)}${e.cnt>1?` ×${e.cnt}`:''}<small>${esc(n?n.name:'')}${mine?' (you)':''} · ${esc(e.when)}${e.t!=null?' '+clockT(e.t):''}${e.note?`<br>${esc(e.note)}`:''}</small></span><span class="nw-a"><small>Actual</small><b>${esc(e.act)}</b></span><span class="nw-p"><small>Previous</small>${esc(e.prev||'–')}</span><span class="nw-f">${mvT}</span></li>`;
+}
 function chPush(c){CH.push(c);if(CH.length>600){const cut=CH.splice(0,CH.length-600);for(const x of cut)if(x.kk&&chKey.get(x.kk)===x)chKey.delete(x.kk);}chDirty=true;}
 function addLogEntry(e){const text=logText(e);if(!text)return;chPush({ev:true,n:e.n!=null?e.n:-1,kind:e.kind||'info',text,when:e.when,t:e.t!=null?e.t:null});}
-function rebuildLog(){CH=[];chKey=new Map();chNation=-1;chRe=null;if(G&&!G.demo)for(const e of G.log)addLogEntry(e);syncChNations();renderChron(true);}
+function rebuildLog(){CH=[];chKey=new Map();chNation=-1;chRe=null;NEWS=[];{const t=document.querySelector('.tab[data-tab="chronicle"]');if(t)t.classList.remove('nw-dot');}if(G&&!G.demo)for(const e of G.log)addLogEntry(e);syncChNations();renderChron(true);}
 /* repeated moves (the same nation doing the same thing within a few seconds) merge into one line */
 HOOK.mv=e=>{
   if(!G||G.demo||G.replay)return;
@@ -8384,6 +8518,14 @@ function renderChron(force){
   if(!force&&(!chDirty||activeTab!=='chronicle'))return;
   const now=performance.now();if(!force&&now-chLastR<200)return;chLastR=now;chDirty=false;
   const ul=$('logList');if(!ul)return;
+  {const h=$('chHint');if(h&&h.textContent!==CH_HINT[chFilter])h.textContent=CH_HINT[chFilter];}
+  if(chFilter==='news'){
+    if(activeTab==='chronicle'){const t=document.querySelector('.tab[data-tab="chronicle"]');if(t)t.classList.remove('nw-dot');}
+    const out=[];if(G&&!G.demo)for(let i=NEWS.length-1;i>=0&&out.length<150;i--){const e=NEWS[i];if(chNation<0||e.n===chNation)out.push(newsLine(e));}
+    ul.className='log news';ul.innerHTML=out.length?out.join(''):'<li class="empty">No news yet. Interest rate decisions, tax changes, money printing, gold deals and GDP reports show up here.</li>';
+    return;
+  }
+  ul.className='log';
   const out=[];if(G&&!G.demo)for(let i=CH.length-1;i>=0&&out.length<150;i--){const c=CH[i];if(chPass(c))out.push(chLine(c));}
   ul.innerHTML=out.length?out.join(''):`<li class="empty">${chFilter==='ev'?'No world events yet.':'Nothing yet. Every move by every nation shows up here.'}</li>`;
 }
@@ -8790,6 +8932,7 @@ function bindAsm(){
   $('ntList').addEventListener('change',e=>{if(e.target.id==='ntShSel'){const P=me();if(P)updateNationTrade(P);}});
   $('ntFr').onclick=()=>{if(ntPartner>=0)issue('frq',ntPartner);};
   $('ntFb').onclick=()=>{if(ntPartner>=0)issue('fbq',ntPartner);};
+  $('ntLim').onchange=e=>{if(ntPartner>=0)issue('abl',ntPartner,+e.target.value);};
   rcFoldInit();tcInit();pgInit();
   $('ntOffers').onclick=e=>{const b=e.target.closest('button[data-ans]');if(!b)return;issue('nta',+b.closest('.ntoff').dataset.id,+b.dataset.ans);};
   document.querySelectorAll('#ntQty button').forEach(b=>b.onclick=()=>{ntQty=+b.dataset.q;document.querySelectorAll('#ntQty button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const P=me();if(P)updateNationTrade(P);});
@@ -8879,7 +9022,7 @@ function buildStaticUI(){
   $('btnLoan').onclick=()=>issue('ln');$('btnRepay').onclick=()=>issue('lr');$('btnRaid').onclick=()=>issue('rs',-1);
   try{const v=+localStorage.getItem('ltdt-fxpct');if([5,10,20,50,100].includes(v))fxPct=v;}catch(e){}
   document.querySelectorAll('#fxAmt [data-p]').forEach(b=>{b.setAttribute('aria-pressed',String(+b.dataset.p===fxPct));b.onclick=()=>{fxPct=+b.dataset.p;document.querySelectorAll('#fxAmt [data-p]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));try{localStorage.setItem('ltdt-fxpct',String(fxPct));}catch(e){}if(G)updateTreasury();};});
-  document.querySelectorAll('#chFilter [data-ch]').forEach(b=>b.onclick=()=>{chFilter=b.dataset.ch;document.querySelectorAll('#chFilter [data-ch]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderChron(true);});
+  document.querySelectorAll('#chFilter [data-ch]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.ch===chFilter));b.onclick=()=>{chFilter=b.dataset.ch;try{localStorage.setItem('ltdt-chf',chFilter);}catch(e){}document.querySelectorAll('#chFilter [data-ch]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderChron(true);};});
   $('chNation').onchange=e=>{chNation=+e.target.value;const q=G&&chNation>=0?G.nations[chNation]:null;chRe=q?new RegExp(`\\b(${[q.name,q.cur].map(v=>v.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')})\\b`):null;renderChron(true);};
   try{const v=+localStorage.getItem('ltdt-fxdump');if([10,25,50,100].includes(v))fxDumpPct=v;}catch(e){}
   document.querySelectorAll('#fxDumpAmt [data-d]').forEach(b=>{b.setAttribute('aria-pressed',String(+b.dataset.d===fxDumpPct));b.onclick=()=>{fxDumpPct=+b.dataset.d;document.querySelectorAll('#fxDumpAmt [data-d]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));try{localStorage.setItem('ltdt-fxdump',String(fxDumpPct));}catch(e){}updateUI();};});
@@ -9133,7 +9276,9 @@ function bindMap(){
   cvs.addEventListener('pointerup',end);cvs.addEventListener('pointercancel',end);
   cvs.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hover=-1;hoverXY=null;$('tip').hidden=true;}});
   cvs.addEventListener('contextmenu',e=>e.preventDefault());
-  $('pin').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('pin').hidden=true;if(b.dataset.act==='open'){if(panelOff())setPanelOff(false);$('ledger').classList.remove('collapsed');openTab('nations');requestAnimationFrame(resize);}});
+  $('pin').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.act==='rm'){if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Tap again to tear it down';return;}$('pin').hidden=true;issue('rmb',+b.dataset.t);return;}
+    $('pin').hidden=true;if(b.dataset.act==='open'){if(panelOff())setPanelOff(false);$('ledger').classList.remove('collapsed');openTab('nations');requestAnimationFrame(resize);}});
   cvs.addEventListener('wheel',e=>{if(!G||G.demo)return;e.preventDefault();if(V3.walk){V3.walk.push=clamp(V3.walk.push-e.deltaY*0.004,-2,2);return;}if(V3.on){const pp=pos(e),w=worldAt(pp.x,pp.y),oz=cam.z;cam.z=clampZ(cam.z*Math.exp(-e.deltaY*0.0015));if(w){const f=1-oz/cam.z;cam.x+=(w.x-cam.x)*f;cam.y+=(w.y-cam.y)*f;}clampCam();return;}const p=pos(e),wx=(p.x-cw/2)/cam.z+cam.x,wy=(p.y-ch/2)/cam.z+cam.y,nz=clampZ(cam.z*Math.exp(-e.deltaY*0.0015));cam.z=nz;cam.x=wx-(p.x-cw/2)/nz;cam.y=wy-(p.y-ch/2)/nz;clampCam();},{passive:false});
 }
 /* a small hut over each village centre; up close, its name and how many villagers defend it */
@@ -9191,7 +9336,8 @@ function inspectTile(t,xy){
     const p=xy||{x:cw/2,y:ch/2},w=pin.offsetWidth,h=pin.offsetHeight;let x=p.x+12,y=p.y+12;if(x+w>cw-8)x=p.x-w-12;if(y+h>ch-8)y=p.y-h-12;pin.style.left=Math.max(8,x)+'px';pin.style.top=Math.max(8,y)+'px';return;}
   if(o<0)return;selNation=o;renderInspector();
   /* show the nation in a small card on the map; your open section only changes if you press Details */
-  const pin=$('pin');pin.innerHTML=tipHTML(t)+'<div class="acts"><button type="button" class="btn sm" data-act="open">Details in Nations</button><button type="button" class="btn sm ghost" data-act="close">Close</button></div>';pin.hidden=false;$('tip').hidden=true;
+  const P=me(),bi=bldAtTile(t),b=bi>=0?G.buildings[bi]:null,rmOk=P&&G.phase==='play'&&b&&!canRemove(P,b);
+  const pin=$('pin');pin.innerHTML=tipHTML(t)+`<div class="acts"><button type="button" class="btn sm" data-act="open">Details in Nations</button>${rmOk?`<button type="button" class="btn sm ghost" data-act="rm" data-t="${b.tile}">${b.fr===ME&&b.owner!==ME?'Close':'Tear down'} ${esc(BLD[b.type].name)}</button>`:''}<button type="button" class="btn sm ghost" data-act="close">Close</button></div>`;pin.hidden=false;$('tip').hidden=true;
   const p=xy||{x:cw/2,y:ch/2},w=pin.offsetWidth,h=pin.offsetHeight;let x=p.x+12,y=p.y+12;if(x+w>cw-8)x=p.x-w-12;if(y+h>ch-8)y=p.y-h-12;
   pin.style.left=Math.max(8,x)+'px';pin.style.top=Math.max(8,y)+'px';
 }
@@ -9704,6 +9850,11 @@ function updateNationTrade(P){
     fb.querySelector('.bk-l').textContent=ok?`You may open restaurants in ${D.name}`:wait?`Waiting for ${D.name} to answer`:`Ask to open restaurants in ${D.name}`;
     fb.querySelector('.bk-s').textContent=ok?`${k} open there · pick Restaurant in Build and tap its land; they use its food and pay it 10%`:why?why:`Your restaurants on its land use its food, pay it 10% of their takings and send the rest home`;
     fb.disabled=ok||wait||!!why||!play;}}
+  /* how many of the partner's restaurants and factories may sit on your land */
+  {const row=$('ntLimRow');const has=D&&(frOk(P.id,D.id)||fabOk(P.id,D.id)||abCount(D,P.id)>0);row.hidden=!has;
+   if(has){const sel=$('ntLim');if(sel.options.length<2){for(let v=0;v<=20;v++){const o=document.createElement('option');o.value=String(v);o.textContent=String(v);sel.appendChild(o);}}
+     const L=abLim(P.id,D.id),k=abCount(D,P.id);if(document.activeElement!==sel)sel.value=String(L<0?-1:Math.min(20,L));
+     $('ntLimL').textContent=`${D.name}'s restaurants and factories on your land`;$('ntLimS').textContent=`${k} there now${L>=0&&k>=L?' · no more allowed':''}`;}}
   /* factories abroad */
   {const fb=$('ntFb');if(!D){fb.hidden=true;}else{fb.hidden=false;const ok=fabOk(D.id,P.id),wait=(G.tro||[]).some(o=>o.k==='pperm'&&o.f===P.id&&o.t===D.id),m=(P.fabBy&&P.fabBy[D.id])||{},k=(m.applfab||0)+(m.phonefab||0),ir=Math.round((D.irate||0)*100);
     fb.querySelector('.bk-l').textContent=ok?`You may build factories in ${D.name}`:wait?`Waiting for ${D.name} to answer`:`Ask to build factories in ${D.name}`;
@@ -9808,7 +9959,7 @@ function updateStocks(P){
   $('stTot').textContent=`${fmt(worth/P.fx)} ${P.cur} owned`;
   $('stHint').textContent=`Value (market cap) = share price × shares: at 224 a share × 24.15B shares, Nvidio is worth 5.41T. Companies are worth their real-world value when their country's economy makes about 600 a second. Type any number of shares, or pick a % of your money (Buy) or of your shares (Sell). Under your shares: what they are worth now and your unrealized gain. Companies never split their stock: the price follows what the company is worth. Dividends come every second${(W?P.wDivR:P.divR)>0?` (${fxv((W?P.wDivR:P.divR)/P.fx)} ${P.cur} a second now)`:''}. Tap a name for its chart.`;
 }
-/* the president's fortune in world credits: wallet cash, shares, foreign currency and CEO stakes */
+/* the president's fortune in World Bank Credits: wallet cash, shares, foreign currency and CEO stakes */
 function walWorth(n){
   let sh=0,cb=0,shc=0,ceo=0,fx=0;const k=n.id+PW_OFF;
   for(const c of G.cos||[]){const H=G.nations[c.o];if(!H||!H.alive)continue;const h=c.hold&&c.hold[k];if(h>0){const v=h*coPx(c);sh+=v;const q=c.cost&&c.cost[k];if(q>0){cb+=q;shc+=v;}}if(c.ceoP===n.id&&c.o===n.id)ceo+=coVal(c)*coCs(c);}
@@ -9884,7 +10035,7 @@ function updateForex(P){
    $('fxTot').textContent=`${fmt(held)} WC held${W?' in your wallet':''}`;$('fxAmtV').textContent=`= ${fmt(sp)} ${P.cur} · your ${P.cur} dips ~${dip.toFixed(dip<10?1:0)}%`;}
   {let dw=0,dd=0;for(const X of G.nations){if(X.id===ME||!X.alive)continue;const w=(fh[X.id]||0)*X.fx*fxDumpPct/100;if(w>dw){dw=w;dd=dumpDrop(X,w,P);}}
    $('fxDumpV').textContent=dw>0?`of a holding · your biggest: +${(dumpRise(P,dw/P.fx)*100).toFixed(1)}% to your ${P.cur}, −${(dd*100).toFixed(1)}% to theirs`:'of the holding you dump';}
-  $('fxHint').textContent=P.locked?'Sanctions block you from trading currencies.':(G.top===ME?(P.manipCd>0?`Market desk ready in ${Math.ceil(P.manipCd)}s. `:'Market desk ready: as the world reserve you can push any currency down (▼) or up (▲) by 12% every 30 seconds. '):'')+`Values are in world credits (WC); 1 ${P.cur} is worth ${fxv(P.fx)} WC. Buy: spend part of your cash on another currency. It makes that currency stronger and adds to your value. Dump: sell what you hold. You get the money, your ${P.cur} goes up, and that currency falls (up to 8% for each seller, so a few big sellers can crash it 10-20%). It comes back slowly. With 5,000+ gold bars you keep your rise.`;
+  $('fxHint').textContent=P.locked?'Sanctions block you from trading currencies.':(G.top===ME?(P.manipCd>0?`Market desk ready in ${Math.ceil(P.manipCd)}s. `:'Market desk ready: as the world reserve you can push any currency down (▼) or up (▲) by 12% every 30 seconds. '):'')+`Values are in World Bank Credits (WC); 1 ${P.cur} is worth ${fxv(P.fx)} WC. Buy: spend part of your cash on another currency. It makes that currency stronger and adds to your value. Dump: sell what you hold. You get the money, your ${P.cur} goes up, and that currency falls (up to 8% for each seller, so a few big sellers can crash it 10-20%). It comes back slowly. With 5,000+ gold bars you keep your rise.`;
 }
 /* who holds each currency: every nation's foreign exchange reserves, and how far a dump by the biggest holder would knock it down */
 function dumpRisk(X,wc,q){return dumpDrop(X,wc,q);}
@@ -9911,7 +10062,7 @@ function updateReserves(P){
   /* world prices: every nation's currency, gold bar, food, wood and oil, in its own money */
   const pn=v=>!(v>0)?'–':v>=1000?fmt(v):v>=100?String(Math.round(v)):v>=10?v.toFixed(1):v.toFixed(2);
   const ps=live.slice().sort((a,b)=>((b.id===ME)-(a.id===ME))||(b.fx-a.fx));
-  $('pxTab').innerHTML='<tr><th>Nation</th><th title="What 1 unit of its currency is worth in world credits">WC</th><th title="A 1 oz gold bar">Gold</th><th title="1 unit of food">Food</th><th title="1 unit of wood">Wood</th><th title="1 barrel of oil">Oil</th></tr>'+ps.map(n=>`<tr class="${n.id===ME?'me':''}"><td title="${esc(n.name)}"><i class="sw" style="background:${n.css}"></i>${esc(n.cur)}</td><td>${fxv(n.fx)}</td><td>${pn(goldPrice(n))}</td><td>${pn(foodPrice(n))}</td><td>${pn(woodPrice(n))}</td><td>${pn(oilPrice(n))}</td></tr>`).join('');
+  $('pxTab').innerHTML='<tr><th>Nation</th><th title="What 1 unit of its currency is worth in World Bank Credits">WC</th><th title="A 1 oz gold bar">Gold</th><th title="1 unit of food">Food</th><th title="1 unit of wood">Wood</th><th title="1 barrel of oil">Oil</th></tr>'+ps.map(n=>`<tr class="${n.id===ME?'me':''}"><td title="${esc(n.name)}"><i class="sw" style="background:${n.css}"></i>${esc(n.cur)}</td><td>${fxv(n.fx)}</td><td>${pn(goldPrice(n))}</td><td>${pn(foodPrice(n))}</td><td>${pn(woodPrice(n))}</td><td>${pn(oilPrice(n))}</td></tr>`).join('');
 }
 function updateLoans(P){
   const play=G.phase==='play',lim=creditLimit(P),lr=loanRate(P),chunk=loanChunk(P),room=Math.max(0,lim-P.debt),bAmt=Math.min(room,chunk),rAmt=Math.min(P.debt,chunk,Math.max(0,P.money)*P.fx);
@@ -9920,7 +10071,7 @@ function updateLoans(P){
   const lb=$('btnLoan'),rb=$('btnRepay');
   lb.textContent=`Borrow ${fmt(bAmt/P.fx)} ${P.cur}`;lb.disabled=!play||P.locked||P.loanBan>0||room<100;
   rb.textContent=P.debt>=1?`Repay ${fmt(Math.max(rAmt,0)/P.fx)} ${P.cur}`:'No debt';rb.disabled=!play||P.debt<1||rAmt<1;
-  $('lnHint').textContent=P.loanBan>0?`You didn't pay back, so banks won't lend for ${mmss(P.loanBan)}.`:P.overdue>0?`Banks are taking 10% of your cash every second. Pay back within ${Math.max(0,30-P.overdue)}s or your currency crashes.`:P.locked?'Sanctions block you from borrowing.':`Loans are in world credits, so if your ${P.cur} gets weaker they cost more to pay back. Interest goes up with more debt, poverty and a weak currency. Owe more than 1.5× your limit and banks take your cash; after 30 seconds your currency crashes.`;
+  $('lnHint').textContent=P.loanBan>0?`You didn't pay back, so banks won't lend for ${mmss(P.loanBan)}.`:P.overdue>0?`Banks are taking 10% of your cash every second. Pay back within ${Math.max(0,30-P.overdue)}s or your currency crashes.`:P.locked?'Sanctions block you from borrowing.':`Loans are in World Bank Credits, so if your ${P.cur} gets weaker they cost more to pay back. Interest goes up with more debt, poverty and a weak currency. Owe more than 1.5× your limit and banks take your cash; after 30 seconds your currency crashes.`;
 }
 function gdpRank(n){let r=1;for(const q of G.nations)if(q.alive&&q!==n&&q.gdp>n.gdp)r++;return r;}
 /* what one person pays a month for bills and necessities, with the bills tax */
@@ -9957,8 +10108,9 @@ function updateBills(P){
 function updateTreasury(){
   const P=me(),ae=document.activeElement,top=G.top===ME,play=G.phase==='play';
   updateWallet(P);{const t=`${acctW()?'your wallet':'the treasury'} has ${fmt(Math.max(0,acctCash(P)))} ${P.cur}`;document.querySelectorAll('.acct-v').forEach(e=>{if(e.textContent!==t)e.textContent=t;});}
-  $('bkCur').textContent=P.cur;$('bkFx').textContent=fxv(P.fx);$('bkFxSub').textContent=`World credits per ${P.cur}`;
+  $('bkCur').textContent=P.cur;$('bkFx').textContent=fxv(P.fx);$('bkFxSub').textContent=`World Bank Credits per ${P.cur}`;
   $('bkTop').hidden=!top;$('bkLock').hidden=!P.locked;
+  {const e=$('bkVs'),T=G.top>=0?G.nations[G.top]:null;let t,c='';if(!T||!T.alive)t='No world reserve yet';else if(T===P)t='You are the world reserve';else{const r=resRatio(P);t=`${Math.round(r*100)}% of the ${T.cur} (${T.name})${T.irate!==0.05?` · its ${Math.round(T.irate*100)}% rate ${T.irate>0.05?'weakens':'lifts'} you ${(Math.abs(T.irate-0.05)*RES_IRK*100).toFixed(1)}%`:''}`;c=r>=0.8?'var(--good)':r>=0.7?TK.gold:'var(--warn)';}if(e.textContent!==t)e.textContent=t;e.style.color=c;}
   $('bkRes').textContent=`${fmt(P.reserve)} bars · ${fmt(P.reserve*goldPrice(P)*P.fx)} WC`;
   {const ow=goldOwned(),wd=goldWorld(),e=$('bkWg');e.textContent=`${fmt(ow)} of ${fmt(wd)} bars owned${(G.gMined||0)>=1?` (22 t + ${fmt(G.gMined)} mined)`:' (22 tons)'}`;e.style.color=ow>=wd-1?TK.gold:'';}
   if(ae!==$('mpR')){const v=Math.round(milP(P)*100);$('mpR').value=v;$('mpV').textContent=v+'%';}
@@ -9978,7 +10130,7 @@ function updateTreasury(){
   $('irHint').textContent=`High rates protect the ${P.cur} but slow work (${ir>5?'−':'+'}${Math.abs(Math.round((P.irate-0.05)*200))}% now). Low rates speed up work but weaken your money.`;
   const pb=$('btnPrint');pb.disabled=!play||P.printCd>0||!P.alive;{const pa=printAmount(P,printPct),bk=pa>0?Math.min(1,goldRoom(P)/pa):1;$('btnPrintS').textContent=P.printCd>0?`Mint ready in ${Math.ceil(P.printCd)}s`:`${fmt(pa)} ${P.cur} · ${Math.round(bk*100)}% backed`;}
   const price=goldPrice(P)*1.02,buy=Math.min(Math.floor(Math.floor(P.money*0.25)/price),Math.floor(G.gSt||0)+Math.floor(goldLeft())),sell=Math.floor(P.reserve*0.25);
-  {const e=$('bkGst');e.textContent=`${fmt(G.gSt||0)} bars in the world's storage${goldLeft()>=1?` + ${fmt(goldLeft())} unowned`:''}`;}
+  {const e=$('bkGst'),wb=Math.floor(G.gSt||0)+Math.floor(goldLeft());e.textContent=wb>=1?`${fmt(wb)} bars for sale`:'None left: countries own all the gold';}
   const bb=$('btnBuyG'),sb=$('btnSellG');
   $('btnBuyGS').textContent=`${fmt(buy)} bars`;bb.disabled=!play||P.locked||buy<1;
   $('btnSellGS').textContent=`${fmt(sell)} bars`;sb.disabled=!play||P.locked||sell<1;
