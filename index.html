@@ -1347,11 +1347,38 @@ body.home #ffx{display:none}
 .ff-sp{width:100%;height:56px;color:var(--holo);display:block;margin-bottom:6px}
 .ff-hist{width:100%;border-collapse:collapse;font:500 12px var(--f-num)}.ff-hist th{font:600 10px var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:right;padding:3px 4px}.ff-hist th:first-child,.ff-hist td:first-child{text-align:left}.ff-hist td{text-align:right;padding:3px 4px;border-top:1px solid var(--rule)}
 .ff-leg{margin:0;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}.ff-leg .ff-lt{flex:1 1 100%}
+.ff-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ff-nav .ff-rm button{min-height:34px;font-size:12.5px;padding:6px 14px}
+.ff-step{display:flex;align-items:stretch;border:1px solid var(--rule-hi);border-radius:2px;overflow:hidden}
+.ff-step>button{background:none;border:0;color:var(--paper);min-height:34px;cursor:pointer;font:600 13px var(--f-ui)}
+.ff-step>button:hover{background:rgba(94,227,242,.06)}
+.ff-step .ff-ar{width:36px;font-size:19px;line-height:1;color:var(--holo)}.ff-step .ff-ar:disabled{opacity:.3;cursor:default;background:none}
+.ff-rng{display:inline-flex;align-items:center;gap:8px;padding:0 12px;border-left:1px solid var(--rule-hi)!important;border-right:1px solid var(--rule-hi)!important;white-space:nowrap}
+.ff-rng svg{width:15px;height:15px;color:var(--holo);flex:none}.ff-rng small{font:600 10px var(--f-ui);letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.ff-rng[aria-expanded="true"]{background:rgba(94,227,242,.08)}
+#ffToday:disabled{opacity:.4;cursor:default}
+.ff-pick{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-start;padding:10px 12px;border:1px solid var(--rule);border-radius:4px;background:var(--panel-2)}
+.ff-pick[hidden]{display:none}.ff-pick .hint{flex:1 1 100%;margin:0}
+.ff-pk-y{display:flex;flex-direction:column;gap:4px;font:600 10.5px var(--f-ui);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}.ff-pk-y select{font-size:13px;padding:7px 30px 7px 10px;min-width:130px;text-transform:none;letter-spacing:0}
+.ff-pk-m{display:grid;grid-template-columns:repeat(4,auto);gap:4px;align-self:end}
+.ff-pk-m button,.ff-pk-d button{position:relative;background:none;border:1px solid var(--rule-hi);border-radius:2px;color:var(--paper);cursor:pointer;font:600 12.5px var(--f-ui)}
+.ff-pk-m button{min-height:34px;padding:6px 14px}.ff-pk-m button[aria-pressed="true"]{background:var(--gold-soft);color:var(--gold);border-color:var(--gold)}.ff-pk-m button.cur::after{content:'now';margin-left:6px;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--holo)}
+.ff-pk-m button .ff-i{width:5px;height:5px;border-radius:50%;position:absolute;top:4px;right:4px}
+.ff-pk-d{display:grid;grid-template-columns:repeat(7,36px);gap:3px;flex:1 1 100%}
+.ff-pk-d>span{font:600 10px var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:center;padding:2px 0}
+.ff-pk-d button{height:34px;font:500 12.5px var(--f-num)}.ff-pk-d button:hover{border-color:var(--holo)}
+.ff-pk-d button.sel{background:rgba(94,227,242,.14);border-color:rgba(94,227,242,.5)}.ff-pk-d button.today{color:var(--gold-hi);box-shadow:inset 0 0 0 1px var(--gold)}
+.ff-pk-d button .ff-i{width:5px;height:5px;border-radius:50%;position:absolute;bottom:3px;left:50%;margin-left:-2.5px}
+.ff-day{display:flex;align-items:baseline;gap:10px}.ff-day small{font:500 10.5px var(--f-ui);letter-spacing:.08em;color:var(--muted)}.ff-day.today{color:var(--gold-hi)}.ff-day.today small{color:var(--gold)}
+.ff-empty{padding:18px 12px;margin:0}
 .ff-gi{width:16px;height:12px;color:var(--muted);vertical-align:middle}.ff-row.open .ff-gi{color:var(--holo)}
 @media (max-width:760px){
  .modal.ffcal{padding:14px 12px;max-height:calc(100vh - 16px);min-width:0}
  .ff-filters .seg{display:flex;flex-wrap:wrap;width:100%}.ff-filters .seg button{flex:1 1 auto}.ff-filters select{width:100%}
  .ff-top{flex-wrap:wrap}.ff-clock{align-items:flex-start;order:3;flex-basis:100%}
+ .ff-nav .ff-rm{flex:1 1 auto}.ff-step{flex:1 1 100%;order:3}.ff-rng{flex:1;justify-content:center;padding:0 8px}.ff-nav #ffToday{flex:none}
+ .ff-pk-y{flex:1 1 100%}.ff-pk-y select{width:100%}.ff-pk-m{grid-template-columns:repeat(4,minmax(0,1fr));flex:1 1 100%}.ff-pk-m button{padding:6px 4px}
+ .ff-pk-d{grid-template-columns:repeat(7,minmax(0,1fr))}
  .ff-row{grid-template-columns:54px minmax(46px,auto) 12px minmax(0,1fr) auto;grid-template-areas:"t c i e e" "t a f p g";padding:7px 8px;gap:3px 6px}
  .ff-row.ff-h{display:none}.ff-row .ff-t{grid-area:t;align-self:start}.ff-row .ff-c{grid-area:c}.ff-row .ff-i{grid-area:i}.ff-row .ff-e{grid-area:e}.ff-row .ff-d{display:none}
  .ff-row .ff-a{grid-area:a;text-align:left}.ff-row .ff-f{grid-area:f;text-align:left}.ff-row .ff-p{grid-area:p;text-align:left}.ff-row .ff-g{grid-area:g}
@@ -3786,6 +3813,9 @@ function aidNews(A,B,kind,valWC,act,prev,dr){
   news(B,'aid',kind==='gold'?`Gold Aid from ${A.name}`:`Aid from ${A.name}`,act,prev,imp,0,'',`${aidWhy(A,B)} · worth ${fmt(valWC)} WC · ${upT}${kind==='gold'?' · backs its currency':''}${dr>=0.0005?` · the ${A.cur} fell ${(dr*100).toFixed(1)}%`:''}`,'');
 }
 function nwSg(x){return (x>=0?'+':'')+(x*100).toFixed(1)+'%';}
+/* the news (the Forex Factory calendar) is kept with the war: up to NEWS_KEEP releases go into each save, so loading a save brings
+   back its calendar instead of starting it empty */
+const NEWS_KEEP=1200;
 function news(n,ev,title,act,prev,imp,fx,fxw,note,fc){HOOK.news({n:n?n.id:-1,ev,title,act:String(act),prev:prev==null?'':String(prev),fc:fc==null?'':String(fc),imp:imp||1,fx:fx||0,fxw:fxw||'',note:note||'',t:G.time,when:`Y${G.year} ${SEASONS[G.season]}`});}
 /* a player raising a tax by 5 points or more is big news: every other currency dips (up to TAXSHOCK_MAX, more for a bigger hike and a
    bigger economy; half as much for nations whose gold and oil are worth more than their cash) and recovers after. AIs hit by 1% or
@@ -5638,7 +5668,8 @@ function serialize(){
     time:G.time,tick:G.tick,phase:G.phase,spawnLeft:G.spawnLeft,season:G.season,year:G.year,cardYear:G.cardYear,peaceT:G.peaceT,peaceOver:G.peaceOver,top:G.top,topTemp:G.topTemp,gpx:G.gpx,rpB:G.rpB||0,
     rel:Array.from(G.rel),ally:Array.from(G.ally),sanc:Array.from(G.sanc),log:G.log.slice(-60),over:G.over,asm:G.asm?JSON.parse(JSON.stringify(G.asm)):null,asmN:G.asmN||0,
     cos:G.cos?JSON.parse(JSON.stringify(G.cos)):null,trd:G.trd?JSON.parse(JSON.stringify(G.trd)):null,gMined:G.gMined||0,gSt:G.gSt||0,dis:G.dis||[],disT:G.disT==null?null:G.disT,wp:G.wp?Object.assign({},G.wp):null,wwN:G.wwN||0,wwT:G.wwT||0,pow:G.pow?G.pow.slice():null,cm:G.cm?JSON.parse(JSON.stringify(G.cm)):null,fperm:G.fperm?Object.assign({},G.fperm):{},pperm:G.pperm?Object.assign({},G.pperm):{},pmax:G.pmax?Object.assign({},G.pmax):{},tro:G.tro?JSON.parse(JSON.stringify(G.tro)):[],troN:G.troN||0,
-    villages:(G.villages||[]).filter(v=>v.alive).map(v=>Object.assign({},v,{tl:v.tl.filter(t=>G.vil[t]===v.id)}))};
+    villages:(G.villages||[]).filter(v=>v.alive).map(v=>Object.assign({},v,{tl:v.tl.filter(t=>G.vil[t]===v.id)})),
+    news:(G.news||[]).slice(-NEWS_KEEP).map(e=>{const o=Object.assign({},e);delete o.k;return o;}),newsN:G.newsN||0};
 }
 function restore(s){
   if(!s||s.v!==4)throw new Error('old save');
@@ -5652,6 +5683,7 @@ function restore(s){
   G.wp=s.wp||null;G.wwN=s.wwN!=null?s.wwN:(s.phase==='play'&&(s.peaceOver||!(s.peaceT>0))?1:0);G.wwT=s.wwT||0;G.pow=s.pow||null;
   G.cos=s.cos||null;G.trd=s.trd||null;G.gMined=s.gMined||0;G.gSt=s.gSt||0;G.dis=s.dis||[];G.disT=s.disT==null?null:s.disT;G.gPool=null;G.gDem=0;G.cm=s.cm||null;G.fperm=s.fperm||{};G.pperm=s.pperm||{};G.pmax=s.pmax||{};G.tro=s.tro||[];G.troN=s.troN||0;
   G.rel.set(s.rel);G.ally.set(s.ally);G.sanc.set(s.sanc);G.log=s.log||[];G.asm=s.asm||null;G.asmN=s.asmN||0;
+  G.news=(s.news||[]).map(e=>Object.assign({k:e.n+'|'+e.ev},e));G.newsN=Math.max(s.newsN||0,...G.news.map(e=>e.id||0),0);
   G.diff=DIFF[s.opts.difficulty]||DIFF.normal;
   /* villages: as saved (a war saved before villages existed has none) */
   G.villages=[];G.vil.fill(-1);G.vilV=(G.vilV||0)+1;
@@ -8593,10 +8625,11 @@ let CH=[],chKey=new Map(),chDirty=true,chFilter='news',chNation=-1,chRe=null,chL
 try{const v=localStorage.getItem('ltdt-chf');if(['news','all','mv','ev'].includes(v))chFilter=v;}catch(e){}
 const CH_HINT={news:'Economic news, like Forex Factory: red is big for currencies, orange medium, yellow small. Actual is the new value, Previous the old one.',all:'World events and every move by every nation, newest first.',mv:'Every move by every nation: builds, attacks, policies and trades.',ev:'Only world events: wars, disasters, elections and the World Assembly.'};
 /* the news: repeats by the same nation within a minute (three for small news) merge into one line (with the first Previous) */
+function newsBind(){if(G&&!G.demo){if(!G.news)G.news=[];if(NEWS!==G.news){NEWS=G.news;NEWSN=G.newsN||0;}}}
 HOOK.news=e=>{
-  if(!G||G.demo||G.replay)return;const k=e.n+'|'+e.ev;
+  if(!G||G.demo||G.replay)return;newsBind();const k=e.n+'|'+e.ev;
   if(!['shock','res','def','gdp','cpi','aid'].includes(e.ev))for(let i=NEWS.length-1;i>=0&&i>=NEWS.length-40;i--){const o=NEWS[i];if(o.k===k&&e.t-o.t<=(e.imp<=1&&o.imp<=1?180:60)){o.act=e.act;o.t=e.t;o.when=e.when;o.imp=Math.max(o.imp,e.imp);o.cnt=(o.cnt||1)+1;o.fx=(o.fx||0)+(e.fx||0);NEWS.splice(i,1);NEWS.push(o);chDirty=true;return;}}
-  NEWS.push(Object.assign({k,id:++NEWSN},e));if(NEWS.length>300)NEWS.splice(0,NEWS.length-300);chDirty=true;
+  NEWS.push(Object.assign({k,id:++NEWSN},e));G.newsN=NEWSN;if(NEWS.length>NEWS_KEEP)NEWS.splice(0,NEWS.length-NEWS_KEEP);chDirty=true;
   if(e.imp>=2&&e.n!==ME&&!(activeTab==='chronicle'&&chFilter==='news')){const t=document.querySelector('.tab[data-tab="chronicle"]');if(t)t.classList.add('nw-dot');}
 };
 /* ---------- Forex Factory: the economic calendar, like forexfactory.com: every release by day, with its time, currency, impact,
@@ -8625,6 +8658,23 @@ const FF_INFO={
   aid:{m:"Money or gold another country sent, what it is worth in World Bank Credits, how much it adds to what the receiver had, and why it helped. Previous is what the receiver had before.",u:'Good for the receiver: gold backs its currency and money funds its recovery. Sending money makes the sender\'s currency dip a little.',f:'Whenever a country sends money or gold. AI countries help allies and friends in trouble at most every 3 minutes.',w:'Aid helps a struggling economy recover from poverty or a currency crisis, and gives it strength in the market.'},
   vote:{m:'Elections decide who leads the country.',u:'A new leader can change taxes and interest rates.',f:"When each country's term ends.",w:'New governments bring new policies.'}};
 function ffKey(e){return e.up?e.k:'n'+e.id;}
+/* the calendar's dates: each season is a month of 28 days (4 weeks, Sunday to Saturday), so a game year of 2 minutes has 4 months
+   (Spring, Summer, Autumn, Winter), 16 weeks and 112 days; a day lasts about a second and a week 7.5 seconds */
+const FF_DM=28,FF_DAY=SEASON_LEN/FF_DM,FF_WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+let FFR={mode:'week',d0:null},FFP={open:false,y:1,m:0};
+try{const v=localStorage.getItem('ltdt-ff-r');if(v==='week'||v==='month')FFR.mode=v;}catch(e){}
+function ffDay(t){return Math.max(0,Math.floor(Math.max(0,t)/FF_DAY+1e-7));}
+function ffYMD(D){const M=Math.floor(D/FF_DM);return {y:Math.floor(M/4)+1,m:M%4,d:D%FF_DM+1,wd:D%7,w:Math.floor((D%FF_DM)/7)+1};}
+function ffDateT(D){const q=ffYMD(D);return `${FF_WD[q.wd]}, ${SEASONS[q.m]} ${q.d}, Year ${q.y}`;}
+function ffMaxY(up){let t=G.time;for(const e of up||[])if(e.t>t)t=e.t;return Math.max(G.year||1,ffYMD(ffDay(t)).y);}
+function ffRange(){const today=ffDay(G.time),D=FFR.d0==null?today:FFR.d0;
+  if(FFR.mode==='month'){const D0=Math.floor(D/FF_DM)*FF_DM;return {D0,D1:D0+FF_DM,today};}
+  const D0=Math.floor(D/7)*7;return {D0,D1:D0+7,today};}
+function ffRangeT(r){const a=ffYMD(r.D0),b=ffYMD(r.D1-1);
+  if(FFR.mode==='month')return {t:`${SEASONS[a.m]}, Year ${a.y}`,tag:r.today>=r.D0&&r.today<r.D1?'This month':Math.floor(r.today/FF_DM)*FF_DM===r.D0-FF_DM?'Next month':Math.floor(r.today/FF_DM)*FF_DM===r.D1?'Last month':''};
+  const k=(r.D0-Math.floor(r.today/7)*7)/7;return {t:`${SEASONS[a.m]} ${a.d}–${b.d}, Year ${a.y}`,tag:k===0?'This week':k===1?'Next week':k===-1?'Last week':`Week ${a.w}`};}
+/* the day of each release, with its biggest impact, for the dots in the date picker */
+function ffDayImp(up){const m=new Map();for(const e of NEWS)if(ffPass(e)){const d=ffDay(e.t);m.set(d,Math.max(m.get(d)??-1,e.imp));}for(const e of up)if(ffPass(e)){const d=ffDay(e.t);m.set(d,Math.max(m.get(d)??-1,e.imp));}return m;}
 function ffWhen(t){return `Y${Math.floor(t/(SEASON_LEN*4)+1e-9)+1} ${SEASONS[Math.floor(t/SEASON_LEN+1e-9)%4]}`;}
 function ffNum(v){if(!v)return null;const m=String(v).replace('−','-').match(/[-+]?\d+(\.\d+)?/);return m?parseFloat(m[0]):null;}
 /* what is coming: next year's GDP and price-level releases, elections, the World Assembly, winter and the end of the peace */
@@ -8659,18 +8709,21 @@ function ffxRender(force){
 }
 /* the full calendar */
 function ffCalHTML(){
-  const up=ffUpcoming(),past=NEWS.slice(-150);let rows=[];for(const e of past)if(ffPass(e))rows.push(e);
-  const next=up.find(ffPass),upR=up.filter(ffPass);
+  const up=ffUpcoming(),r=ffRange(),inR=e=>{const d=ffDay(e.t);return d>=r.D0&&d<r.D1;};
+  const rows=NEWS.filter(e=>ffPass(e)&&inR(e)).sort((a,b)=>a.t-b.t),next=up.find(ffPass),upR=up.filter(e=>ffPass(e)&&inR(e));
   const head=`<div class="ff-row ff-h"><span>Time</span><span>Cur.</span><span>Imp.</span><span>Event</span><span></span><span>Actual</span><span>Forecast</span><span>Previous</span><span>Graph</span></div>`;
   let h='',day='';
   const line=e=>{const c=ffCur(e),imp=['gray','low','med','high'][e.imp]||'low',tone=ffTone(e),fk=ffKey(e),open=FFO.has(fk),isNext=next&&e===next;
     let r=`<div class="ff-row imp-${imp}${c.me?' me':''}${e.up?' up':''}${isNext?' next':''}${open?' open':''}" data-k="${esc(fk)}" role="button" tabindex="0" aria-expanded="${open}"><span class="ff-t">${e.up?(isNext?`<b>Up next</b><small>in ${mmss(Math.max(0,e.t-G.time))}</small>`:`in ${mmss(Math.max(0,e.t-G.time))}`):clockT(e.t)}</span><span class="ff-c"><i class="sw" style="background:${c.css}"></i>${esc(c.c)}</span><span class="ff-i" title="${FF_IMPN[e.imp]} impact expected"></span><span class="ff-e">${esc(e.title)}${e.cnt>1?` ×${e.cnt}`:''}<small>${esc(c.nm)}${c.me?' (you)':''}${e.note?' · '+esc(e.note):''}</small></span><span class="ff-d" title="Details">▤</span><span class="ff-a ${tone}">${esc(e.act||'')}</span><span class="ff-f">${esc(e.fc||'')}</span><span class="ff-p">${esc(e.prev||'')}</span><span class="ff-g" title="Graph">${e.fx&&Math.abs(e.fx)>=0.0005?`<b class="${e.fx<0?'dn':'up'}">${e.fx<0?'▼':'▲'}${(Math.abs(e.fx)*100).toFixed(1)}%</b>`:'<svg class="ff-gi" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 10.5h14M2 8l4-4 3 2.5L14 2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>'}</span></div>`;
     if(open)r+=ffDetail(e);return r;};
-  for(const e of rows){const d=e.when||ffWhen(e.t);if(d!==day){day=d;h+=`<div class="ff-day">${esc(d)}</div>`;}h+=line(e);}
-  h+=`<div class="ff-now"><span>Now · ${esc(ffWhen(G.time))} ${clockT(G.time)}</span></div>`;day='';
-  for(const e of upR){const d=e.when;if(d!==day){day=d;h+=`<div class="ff-day up">${esc(d)}</div>`;}h+=line(e);}
-  if(!rows.length&&!upR.length)h+='<p class="hint">Nothing matches these filters.</p>';
-  return {head,body:h,next};
+  const dh=(D,u)=>{const q=ffYMD(D),td=D===r.today;return `<div class="ff-day${u?' up':''}${td?' today':''}"><span>${FF_WD[q.wd]} · ${SEASONS[q.m]} ${q.d}</span><small>Year ${q.y}${td?' · Today':''}</small></div>`;};
+  for(const e of rows){const d=ffDay(e.t);if(d!==day){day=d;h+=dh(d,0);}h+=line(e);}
+  const nowIn=r.today>=r.D0&&r.today<r.D1;
+  if(nowIn)h+=`<div class="ff-now"><span>Now · ${esc(ffDateT(r.today))} · ${clockT(G.time)}</span></div>`;day='';
+  for(const e of upR){const d=ffDay(e.t);if(d!==day){day=d;h+=dh(d,1);}h+=line(e);}
+  if(!rows.length&&!upR.length){const wk=FFR.mode==='week'?'week':'month',fut=r.D0>r.today,flt=!(FFS.cat==='all'&&FFS.cur<0&&[0,1,2,3].every(i=>FFS.imp[i]));
+    h+=`<p class="hint ff-empty">${fut?`Nothing scheduled for this ${wk} yet.`:`No releases this ${wk}${flt?' match these filters':''}.`} Use ‹ › or the date to see other ${wk}s.</p>`;}
+  return {head,body:h,next,r,up};
 }
 function ffDetail(e){
   const I=FF_INFO[e.ev]||{},hist=NEWS.filter(x=>x.n===e.n&&x.ev===e.ev).slice(-8),nxt=ffUpcoming().find(x=>x.n===e.n&&x.ev===e.ev);
@@ -8687,26 +8740,59 @@ function ffCalRender(force){
   const box=ov.querySelector('#ffBody'),top=box.scrollTop;
   ov.querySelector('#ffHead').innerHTML=x.head;box.innerHTML=x.body;
   ov.querySelector('#ffNext').innerHTML=x.next?`Up next: <b>${esc(ffCur(x.next).c)} ${esc(x.next.title)}</b> in ${mmss(Math.max(0,x.next.t-G.time))}`:'Nothing scheduled';
-  ov.querySelector('#ffDate').textContent=`${ffWhen(G.time)} · ${clockT(G.time)}`;
+  ov.querySelector('#ffDate').textContent=`${ffDateT(ffDay(G.time))} · ${clockT(G.time)}`;
+  ffNavSync(ov,x.r,x.up);
   if(force==='scroll'){const nw=box.querySelector('.ff-now');if(nw)box.scrollTop=Math.max(0,nw.offsetTop-box.clientHeight*0.55);}else box.scrollTop=top;
   return true;
 }
 function ffCalTick(){if(ffCalOv&&!ffCalRender())ffCalOv=null;}
+function ffNavSync(ov,r,up){
+  const L=ffRangeT(r),set=(id,v)=>{const el=ov.querySelector(id);if(el&&el.textContent!==v)el.textContent=v;};set('#ffRngT',L.t);set('#ffRngTag',L.tag);
+  const wk=FFR.mode==='week'?'week':'month',mx=ffMaxY(up)*4*FF_DM,b=ov.querySelector('#ffBack'),f=ov.querySelector('#ffFwd'),td=ov.querySelector('#ffToday');
+  b.disabled=r.D0<=0;f.disabled=r.D1>=mx;b.setAttribute('aria-label',`Previous ${wk}`);f.setAttribute('aria-label',`Next ${wk}`);
+  const tt=`This ${wk}`;if(td.textContent!==tt)td.textContent=tt;td.disabled=FFR.d0==null||(r.today>=r.D0&&r.today<r.D1);
+  ov.querySelectorAll('[data-fr]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.fr===FFR.mode)));}
+/* the date picker: pick a year, then a month (a season), then a day to see its week */
+function ffPickHTML(){
+  const up=ffUpcoming(),mY=ffMaxY(up),r=ffRange(),imp=ffDayImp(up),y=Math.min(FFP.y,mY),m=FFP.m;
+  let h=`<div class="ff-pk-y"><label for="ffPY">Year</label><select id="ffPY">${Array.from({length:mY},(_,i)=>`<option value="${i+1}"${i+1===y?' selected':''}>Year ${i+1}${i+1===G.year?' (now)':''}</option>`).join('')}</select></div>`;
+  h+=`<div class="ff-pk-m" role="group" aria-label="Month">${SEASONS.map((nm,i)=>{const D0=((y-1)*4+i)*FF_DM,cur=r.today>=D0&&r.today<D0+FF_DM,sel=FFR.mode==='month'?r.D0===D0:i===m;let mx=-1;for(let d=D0;d<D0+FF_DM;d++)if(imp.has(d))mx=Math.max(mx,imp.get(d));
+    return `<button type="button" data-pm="${i}" aria-pressed="${sel}"${cur?' class="cur"':''}>${nm}${mx>=0?`<i class="ff-i imp-${['gray','low','med','high'][mx]}"></i>`:''}</button>`;}).join('')}</div>`;
+  if(FFR.mode==='week'){const D0=((y-1)*4+m)*FF_DM;let g=FF_WD.map(w=>`<span>${w.slice(0,2)}</span>`).join('');
+    for(let d=D0;d<D0+FF_DM;d++){const q=ffYMD(d),sel=d>=r.D0&&d<r.D1,td=d===r.today,mx=imp.has(d)?imp.get(d):-1;
+      g+=`<button type="button" data-pd="${d}" class="${sel?'sel':''}${td?' today':''}" aria-label="${esc(ffDateT(d))}${mx>=0?', has releases':''}">${q.d}${mx>=0?`<i class="ff-i imp-${['gray','low','med','high'][mx]}"></i>`:''}</button>`;}
+    h+=`<div class="ff-pk-d" role="group" aria-label="Day">${g}</div>`;}
+  return h+`<p class="hint">${FFR.mode==='week'?'Pick a day to see its week.':'Pick a month to see it.'} Each season is a month of 4 weeks; a dot marks releases, coloured by impact.</p>`;}
+function ffPickDraw(ov){const pk=ov.querySelector('#ffPick');pk.hidden=!FFP.open;ov.querySelector('#ffRng').setAttribute('aria-expanded',String(FFP.open));if(!FFP.open){pk.innerHTML='';return;}
+  pk.innerHTML=ffPickHTML();
+  pk.querySelector('#ffPY').onchange=e=>{FFP.y=+e.target.value;if(FFR.mode==='month'){FFR.d0=((FFP.y-1)*4+FFP.m)*FF_DM;ffCalRender('scroll');}ffPickDraw(ov);};
+  pk.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{FFP.m=+b.dataset.pm;if(FFR.mode==='month'){FFR.d0=((FFP.y-1)*4+FFP.m)*FF_DM;FFP.open=false;ffCalRender('scroll');}ffPickDraw(ov);});
+  pk.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{FFR.d0=+b.dataset.pd;FFP.open=false;ffCalRender('scroll');ffPickDraw(ov);});}
 function openFFCal(focusK){
-  if(!G||G.demo)return;if(focusK){FFO.add(focusK);}
+  if(!G||G.demo)return;FFR.d0=null;FFP.open=false;if(focusK){FFO.add(focusK);const e=NEWS.find(x=>ffKey(x)===focusK)||ffUpcoming().find(x=>ffKey(x)===focusK);if(e)FFR.d0=ffDay(e.t);}
   const imps=[3,2,1,0].map(i=>`<button type="button" data-fi="${i}" class="imp-${['gray','low','med','high'][i]}" aria-pressed="${!!FFS.imp[i]}"><span class="ff-i"></span>${FF_IMPN[i]}</button>`).join('');
   const cats=Object.keys(FF_CATN).map(k=>`<button type="button" data-fc="${k}" aria-pressed="${FFS.cat===k}">${FF_CATN[k]}</button>`).join('');
   const curs=`<option value="-1">All currencies</option>`+G.nations.filter(n=>n.alive).map(n=>`<option value="${n.id}">${esc(n.cur)} · ${esc(n.name)}${n.id===ME?' (you)':''}</option>`).join('');
   openModal(`<div class="modal hudbox ffcal" role="dialog" aria-modal="true" aria-labelledby="ffTitle">
     <div class="ff-top"><div><div class="kicker">Forex Factory</div><h2 class="mtitle" id="ffTitle">Calendar</h2></div><div class="ff-clock"><span id="ffDate"></span><span id="ffNext"></span></div><button type="button" class="btn ghost sm" id="ffClose" data-autofocus>Close</button></div>
+    <div class="ff-nav"><div class="seg mini ff-rm" role="group" aria-label="Show"><button type="button" data-fr="week" aria-pressed="${FFR.mode==='week'}">Week</button><button type="button" data-fr="month" aria-pressed="${FFR.mode==='month'}">Month</button></div>
+      <div class="ff-step"><button type="button" class="ff-ar" id="ffBack" aria-label="Previous">‹</button><button type="button" class="ff-rng" id="ffRng" aria-expanded="false" aria-controls="ffPick" title="Pick a year, month or week"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="3" width="13" height="11.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M1.5 6.5h13M5 1.5v3M11 1.5v3" stroke="currentColor" stroke-width="1.4"/></svg><span id="ffRngT"></span><small id="ffRngTag"></small></button><button type="button" class="ff-ar" id="ffFwd" aria-label="Next">›</button></div>
+      <button type="button" class="btn ghost sm" id="ffToday">This week</button></div>
+    <div class="ff-pick" id="ffPick" hidden></div>
     <div class="ff-filters"><div class="seg mini ff-imp" role="group" aria-label="Impact">${imps}</div><select id="ffCur" aria-label="Currency">${curs}</select><div class="seg mini ff-cat" role="group" aria-label="Event type">${cats}</div></div>
     <div class="ff-table"><div id="ffHead"></div><div class="ff-body" id="ffBody"></div></div>
     <p class="hint ff-leg"><span><span class="ff-i imp-high"></span> High</span><span><span class="ff-i imp-med"></span> Medium</span><span><span class="ff-i imp-low"></span> Low</span><span><span class="ff-i imp-gray"></span> Non-economic</span><span class="ff-lt">Impact on currencies. Tap an event for its details, history and chart. A green Actual is better for the currency than expected, red worse.</span></p>
   </div>`,ov=>{ffCalOv=ov;ffCalKey='';const sel=ov.querySelector('#ffCur');sel.value=String(FFS.cur);
     ov.querySelector('#ffClose').onclick=()=>{ffCalOv=null;closeModal();};
-    ov.querySelectorAll('[data-fi]').forEach(b=>b.onclick=()=>{const i=+b.dataset.fi;FFS.imp[i]=FFS.imp[i]?0:1;b.setAttribute('aria-pressed',String(!!FFS.imp[i]));ffCalSave();ffCalRender(true);});
-    ov.querySelectorAll('[data-fc]').forEach(b=>b.onclick=()=>{FFS.cat=b.dataset.fc;ov.querySelectorAll('[data-fc]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));ffCalSave();ffCalRender(true);});
-    sel.onchange=()=>{FFS.cur=+sel.value;ffCalSave();ffCalRender(true);};
+    const go=D=>{FFR.d0=D;ffCalRender('scroll');if(FFP.open)ffPickDraw(ov);};
+    ov.querySelector('#ffBack').onclick=()=>{const r=ffRange();go(Math.max(0,r.D0-1));};
+    ov.querySelector('#ffFwd').onclick=()=>{const r=ffRange();go(r.D1);};
+    ov.querySelector('#ffToday').onclick=()=>{FFR.d0=null;ffCalRender('scroll');if(FFP.open)ffPickDraw(ov);};
+    ov.querySelectorAll('[data-fr]').forEach(b=>b.onclick=()=>{if(FFR.mode===b.dataset.fr)return;const r=ffRange();FFR.mode=b.dataset.fr;if(FFR.d0!=null)FFR.d0=r.D0;try{localStorage.setItem('ltdt-ff-r',FFR.mode);}catch(e){}ffCalRender('scroll');if(FFP.open)ffPickDraw(ov);});
+    ov.querySelector('#ffRng').onclick=()=>{FFP.open=!FFP.open;if(FFP.open){const q=ffYMD(ffRange().D0);FFP.y=q.y;FFP.m=q.m;}ffPickDraw(ov);};
+    ov.querySelectorAll('[data-fi]').forEach(b=>b.onclick=()=>{const i=+b.dataset.fi;FFS.imp[i]=FFS.imp[i]?0:1;b.setAttribute('aria-pressed',String(!!FFS.imp[i]));ffCalSave();ffCalRender(true);if(FFP.open)ffPickDraw(ov);});
+    ov.querySelectorAll('[data-fc]').forEach(b=>b.onclick=()=>{FFS.cat=b.dataset.fc;ov.querySelectorAll('[data-fc]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));ffCalSave();ffCalRender(true);if(FFP.open)ffPickDraw(ov);});
+    sel.onchange=()=>{FFS.cur=+sel.value;ffCalSave();ffCalRender(true);if(FFP.open)ffPickDraw(ov);};
     const tog=t=>{const r=t.closest('.ff-row[data-k]');if(!r||r.classList.contains('ff-h'))return;const k=r.dataset.k;if(FFO.has(k))FFO.delete(k);else FFO.add(k);ffCalRender('keep');};
     ov.querySelector('#ffBody').addEventListener('click',e=>tog(e.target));
     ov.querySelector('#ffBody').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tog(e.target);}});
@@ -8720,7 +8806,7 @@ function newsLine(e){
 }
 function chPush(c){CH.push(c);if(CH.length>600){const cut=CH.splice(0,CH.length-600);for(const x of cut)if(x.kk&&chKey.get(x.kk)===x)chKey.delete(x.kk);}chDirty=true;}
 function addLogEntry(e){const text=logText(e);if(!text)return;chPush({ev:true,n:e.n!=null?e.n:-1,kind:e.kind||'info',text,when:e.when,t:e.t!=null?e.t:null});}
-function rebuildLog(){CH=[];chKey=new Map();chNation=-1;chRe=null;NEWS=[];{const t=document.querySelector('.tab[data-tab="chronicle"]');if(t)t.classList.remove('nw-dot');}if(G&&!G.demo)for(const e of G.log)addLogEntry(e);syncChNations();renderChron(true);}
+function rebuildLog(){CH=[];chKey=new Map();chNation=-1;chRe=null;NEWS=[];NEWSN=0;newsBind();{const t=document.querySelector('.tab[data-tab="chronicle"]');if(t)t.classList.remove('nw-dot');}if(G&&!G.demo)for(const e of G.log)addLogEntry(e);syncChNations();renderChron(true);}
 /* repeated moves (the same nation doing the same thing within a few seconds) merge into one line */
 HOOK.mv=e=>{
   if(!G||G.demo||G.replay)return;
