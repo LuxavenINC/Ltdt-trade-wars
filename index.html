@@ -1831,7 +1831,7 @@ body.home #ffx{display:none}
       <div class="block" id="trdBlock">
         <div class="eyebrow">Richest traders <b id="trdTot"></b></div>
         <ol class="rich" id="trdList"></ol>
-        <p class="hint">Traders buy and sell currencies and company shares every day. Their buying props a currency up a little and their selling pushes it down. Nobody may own more than 500 million dollars: a trader who reaches it spends the rest.</p>
+        <p class="hint">Traders buy and sell currencies and company shares every day. Their buying props a currency up a little and their selling pushes it down. Nobody may own more than 1 trillion dollars: a trader who reaches it spends the rest.</p>
       </div>
       <p class="hint">Right-click, or press and hold, any land to see its details here. On your own land the card also lets you tear a building down, so you can build something else there.</p>
     </section>
@@ -2483,11 +2483,41 @@ function aiEco(n){
   if(tile>=0)build(n,pick,tile);
 }
 
+/* AIs help allies and friends in trouble (poverty, a currency crisis, a weak currency or an empty treasury) recover and stay strong in
+   the market: an AI with gold or money to spare sends 5% of it, at most every 3 minutes */
+/* real gold: each country's official gold as a share of what the United States holds (8,133 tonnes, the most in the world; World Gold
+   Council, 2026). Once a country is the world reserve, it plays the part the US plays in real life: every AI keeps its gold under its
+   real share of the reserve's gold (Germany 41%, China and Russia 29%, India 11%, Saudi Arabia 4%, Brazil 2% ...), never under 2% and
+   never over 90%. Countries with little or no gold in real life (Canada, Norway) keep 2%; state and province maps and made-up nations
+   get a share from the seed, spread like the real world (mostly small, a few big) */
+const GOLD_K={'United States':1,'Germany':0.41,'Italy':0.3,'France':0.3,'Russia':0.29,'China':0.29,'Switzerland':0.13,'India':0.11,'Japan':0.1,
+  'Turkey':0.075,'Netherlands':0.075,'Poland':0.07,'Taiwan':0.05,'Uzbekistan':0.047,'Portugal':0.047,'Saudi Arabia':0.04,'United Kingdom':0.038,
+  'Kazakhstan':0.037,'Lebanon':0.035,'Spain':0.035,'Austria':0.034,'Thailand':0.029,'Belgium':0.028,'Singapore':0.027,'Algeria':0.021,'Iraq':0.02,
+  'Venezuela':0.02,'Libya':0.018,'Brazil':0.018,'Philippines':0.016,'Egypt':0.016,'Sweden':0.015,'South Africa':0.015,'Mexico':0.015},AIG_MIN=0.02,AIG_MAX=0.9;
+function goldK(n){
+  const k=POL_SUB[G.opts.map]?'':(n.pk!=null?n.pk:polKey(n));
+  if(k)return clamp(GOLD_K[k]||0,AIG_MIN,AIG_MAX);
+  const h=((Math.imul((G.opts.seed>>>0)^Math.imul(n.id+97,2654435761),2246822519)>>>0)%1000)/1000;return AIG_MIN+(0.41-AIG_MIN)*h*h;}
+/* an AI's gold mines stop digging (and it stops buying gold) once it holds its real share of the world reserve's gold: AIs mine, but
+   never as much as the reserve */
+function aiMineK(n){if(n.human||G.top<0||G.top===n.id)return 1;const T=G.nations[G.top];return T&&T.alive&&n.reserve>=T.reserve*goldK(n)?0:1;}
+function aiAid(n){
+  if(G.phase!=='play'||R()>0.05||(n.aidT||0)>G.time||n.locked||n.crisis>0||n.poverty>0.05)return;
+  let B=null,bs=0;for(const D of G.nations){if(!D.alive||D===n||atWar(n.id,D.id)||sanctioned(n.id,D.id))continue;const fr=isAllied(n.id,D.id)?60:rel(n.id,D.id);if(fr<40)continue;
+    const need=(D.poverty>0.05?2:0)+(D.crisis>0?2:0)+((D.rfx||1)<0.6?1:0)+(D.money<0?1:0);if(!need)continue;const sc=need*10+fr+R()*10;if(sc>bs){bs=sc;B=D;}}
+  if(!B)return;n.aidT=G.time+180;
+  if(n.reserve>=2000&&!B.asmSan){const g=giftGold(n,B,Math.floor(n.reserve*0.05));if(typeof g!=='string'){if(B.human)log(B.id,`${n.name} sent you ${fmt(g.bars)} gold bars ${aidWhy(n,B)}.`,null,'good');return;}}
+  if(n.money>5000*(n.pl||1)){const g=gift(n,B,Math.floor(n.money*0.05));if(typeof g!=='string'&&B.human)log(B.id,`${n.name} sent you ${fmt(g.recv)} ${B.cur} ${aidWhy(n,B)}.`,null,'good');}
+}
 /* an AI whose currency is under 80% of the world reserve's digs gold to catch up: a gold mine when it has a little more than its price
    (a mine's gold soon pays it back), up to 3 */
 function aiGoldMine(n){
-  if(resRatio(n)>=0.8||G.top<0||G.top===n.id||!BLD.goldmine||n.era<BLD.goldmine.era||(n.b.goldmine||0)>=3||R()>0.3)return;
-  const c=bldCost(n,'goldmine');if(!canAfford(n,c)||n.money<(c.money||0)*1.1)return;
+  if(!BLD.goldmine||n.era<BLD.goldmine.era||(n.b.goldmine||0)>=3||R()>0.3)return;
+  /* while no country is the world reserve yet, every AI with money to spare (1.5 times a mine's price) digs for gold; once there is one,
+     an AI only builds a mine while its gold is under 90% of its real share of the reserve's gold (goldK) */
+  const T=G.top>=0?G.nations[G.top]:null;let need=1.5;
+  if(T&&T.alive){if(T===n||resRatio(n)>=0.8||n.reserve>=T.reserve*goldK(n)*0.9)return;need=1.1;}
+  const c=bldCost(n,'goldmine');if(!canAfford(n,c)||n.money<(c.money||0)*need)return;
   if(n.sample>=0)build(n,'goldmine',n.sample);
 }
 
@@ -3262,9 +3292,9 @@ function btxOf(n){return clamp(n.btax||0,0,n.crisis>0?0.1:BTX_MAX/100);}
 /* living costs from bills, necessities and the bills tax (1 = normal) */
 function costK(n){return (utLc(n)+0.887*(necK(n)-1))*(1+btxOf(n));}
 /* traders: 16 people who trade currencies and company shares for a living. They start with 1 to 20 million dollars and grow by
-   trading, but no trader may own more than 500 million dollars: above that they spend the rest. Their buying props a currency up a
+   trading, but no trader may own more than 1 trillion dollars: above that they spend the rest. Their buying props a currency up a
    little and their selling pushes it down a little, and none holds more than 5% of a nation's money */
-const TR_N=16,TR_OFF=5000,TR_CAP=5e8,TR_STY=['currency trend trader','currency bargain hunter','stock trend trader','stock bargain hunter'];
+const TR_N=16,TR_OFF=5000,TR_CAP=1e12,TR_STY=['currency trend trader','currency bargain hunter','stock trend trader','stock bargain hunter'];
 function usdFx(){const U=G.nations.find(q=>q.alive&&q.cur==='USD');return U?U.fx:1;}
 function trInit(){G.trd=[];const u=usdFx();for(let i=0;i<TR_N;i++){const h=((Math.imul((G.opts.seed>>>0)^Math.imul(i+311,2654435761),2246822519)>>>0)%1000)/1000;
   G.trd.push({i,nm:presName(G.opts.seed,900+i,77),sty:i%4,cash:(1+19*h)*1e6*u,fx:{},fc:{},lf:{},lp:{},n:0,lt:'',real:0,w:0,capd:0});}}
@@ -3382,7 +3412,7 @@ function trTick(){
   for(const t of G.trd){
     for(const j in t.fx){const X=G.nations[j];if(!X||!X.alive||!(t.fx[j]>0)){delete t.fx[j];delete t.fc[j];}}
     let w=trWorth(t);
-    /* over 500 million dollars: the trader sells what it needs to and spends the rest */
+    /* over 1 trillion dollars: the trader sells what it needs to and spends the rest */
     if(w>cap){for(let g=0;g<6&&t.cash<w-cap;g++){if(!trSell(t,u))break;}const cut=Math.min(Math.max(0,t.cash),w-cap);t.cash-=cut;w=trWorth(t);}t.capd=w>=cap*0.995?1:0;t.w=w;
     if(R()>0.2)continue;
     const onFx=t.sty<2?R()<0.75:R()<0.25,trend=t.sty%2===0,buy=t.cash>w*0.1&&w<cap*0.98&&R()<0.55;
@@ -3532,7 +3562,7 @@ function economy(n,dt){
    n.mwLc=lc;n.mwR=rr;n.mwC=rel>1?0.3*(rel-1)/(rel+4):0;n.mwH=(rr<1?-Math.min(30,30*(1-rr)):0)+(rel>1?10*(rel-1)/(rel+2):0);n.mwEarn=(n.workers+wr)*wg/3600;}
   const moneyG=(inc.tax+inc.market+inc.factory+inc.urban+inc.cars+inc.oil+inc.diner+(inc.prod||0)+(inc.btax||0))*(n.asmSan?0.5:1)*(n.coMul||1)*(1-n.mwC);
   inc.army=-MIL_PAY*milK(milP(n))*(Math.max(0,n.troops-(n.urbanArmy||0))*0.012+Math.min(n.urban||0,n.urbanArmy||0)/1e6*50*cityF)*n.mods.tax*fm*prod*nom*gv;const moneyP=moneyG+inc.army;
-  const resM=(B.goldmine||0)*(n.mods.goldMine||100),resO=(0.15+B.city*0.6*cityF+n.cnt[DESERT]*0.004)*(1+n.era*0.1)*ai+(B.gov?150:0);
+  const resM=(B.goldmine||0)*(n.mods.goldMine||100)*aiMineK(n),resO=(0.15+B.city*0.6*cityF+n.cnt[DESERT]*0.004)*(1+n.era*0.1)*ai+(B.gov?150:0);
   n.gdpBoost=(n.gdpBoost||0)*(1-Math.min(1,0.004*dt));
   n.gdp=(n.workers*0.006+B.market*5+B.factory*8+B.port*3+(B.city*4+wr/1e6*2.5)*cityF+(B.oilrig||0)*3*(oK>0?1:0)+(B.carplant||0)*6*run+(B.diner||0)*2*dinRun*fPr*(1+0.6*dSr)+(n.pGdp||0))*prod+n.gdpBoost;n.gdp*=n.coMul||1;
   /* the currency's view of the work force: workers as they would be at the normal army share (n.trpS follows the Army share as fast
@@ -3678,6 +3708,7 @@ function gift(A,B,amt){
   /* the sender's currency falls by the share of its money it sends (3% per 15%); it climbs back as the sender's gold output covers the gold worth of the money sent */
   A.gfxm=Math.max(0.3,(A.gfxm||1)*(1-dr));A.fx*=1-dr;A.rfx*=1-dr;A.gfxd=(A.gfxd||0)+bars;
   mv(A,'gf'+B.id,`sent ${fmt(amt)} ${A.cur} to ${B.name}`,'good');
+  ffAidRecv=recv;aidNews(A,B,'money',amt*A.fx,`+${fmt(recv)} ${B.cur}`,`${fmt(B.money-recv)} ${B.cur}`,dr);
   return {amt,recv,bars,drop:dr};
 }
 /* ---------- Emoji messages: presidents talk with emojis. When a country sends you an emoji, you can call off your attacks on it;
@@ -3724,6 +3755,7 @@ function giftGold(A,B,bars){
   bars=Math.min(Math.floor(A.reserve),bars);if(bars<1)return 'Not enough gold bars.';
   A.reserve-=bars;B.reserve+=bars;relAdd(A.id,B.id,Math.min(30,bars*goldPrice(A)*A.fx/12));
   mv(A,'gg'+B.id,`sent ${fmt(bars)} gold bars to ${B.name}`,'good');
+  ffAidBars=bars;aidNews(A,B,'gold',bars*goldPrice(B)*B.fx,`+${fmt(bars)} bars`,`${fmt(B.reserve-bars)} bars`,0);
   return {bars};
 }
 /* one steady world price for a 1 oz bar (times your own premium); money printing anywhere pushes it up */
@@ -3744,6 +3776,15 @@ function resIrNote(T,old){if(!T||G.top!==T.id||T.irate===old)return;const d=Math
 function nwPct(x){return Math.round(x*100)+'%';}
 /* AI tax news only for the world reserve and the three biggest economies */
 function nwBig(n){if(G.top===n.id)return true;const g=gdpM(n);let k=0;for(const m of G.nations)if(m.alive&&m!==n&&gdpM(m)>g)k++;return k<3;}
+/* aid in the news: what one country sent another, what it is worth (in World Bank Credits and as a share of what the receiver had),
+   and why it helped: to recover (poverty, a currency crisis, a weak currency or an empty treasury) or to give it strength in the market */
+let ffAidRecv=0,ffAidBars=0;
+function aidWhy(A,B){if(B.poverty>0.05||B.crisis>0||B.money<0||(B.rfx||1)<0.7)return 'to help it recover';return isAllied(A.id,B.id)?'to make an ally stronger in the market':'to give it strength in the market';}
+function aidNews(A,B,kind,valWC,act,prev,dr){
+  const had=kind==='gold'?B.reserve:B.money,got=kind==='gold'?ffAidBars:ffAidRecv,before=Math.max(1e-9,had-got),up=had-got>0.5?got/before:null;
+  const imp=up==null||up>=0.5?3:up>=0.1?2:1,upT=up==null?'more than it had':`+${up<0.0005?'<0.1':up>=0.995?Math.round(up*100):(up*100).toFixed(up<0.1?1:0)}% to its ${kind==='gold'?'gold':'treasury'}`;
+  news(B,'aid',kind==='gold'?`Gold Aid from ${A.name}`:`Aid from ${A.name}`,act,prev,imp,0,'',`${aidWhy(A,B)} · worth ${fmt(valWC)} WC · ${upT}${kind==='gold'?' · backs its currency':''}${dr>=0.0005?` · the ${A.cur} fell ${(dr*100).toFixed(1)}%`:''}`,'');
+}
 function nwSg(x){return (x>=0?'+':'')+(x*100).toFixed(1)+'%';}
 function news(n,ev,title,act,prev,imp,fx,fxw,note,fc){HOOK.news({n:n?n.id:-1,ev,title,act:String(act),prev:prev==null?'':String(prev),fc:fc==null?'':String(fc),imp:imp||1,fx:fx||0,fxw:fxw||'',note:note||'',t:G.time,when:`Y${G.year} ${SEASONS[G.season]}`});}
 /* a player raising a tax by 5 points or more is big news: every other currency dips (up to TAXSHOCK_MAX, more for a bigger hike and a
@@ -4289,6 +4330,7 @@ function aiThink(n,iv){
    v=Math.round(v*100)/100;if(v!==pv){n.milPay=v;mv(n,'mp',`set its army salary to ${Math.round(v*100)}%`,'pol');}}
   if(n.era<3&&canAfford(n,eraCost(n))&&R()<0.6)advanceEra(n);
   else{aiBuild(n);aiEco(n);aiGoldMine(n);aiAbroad(n);aiRemove(n);}
+  aiAid(n);
   aiDome(n);
   /* monetary policy: the reserve nation prints freely, others print when broke and hoard gold when rich */
   const top=G.top===n.id;
@@ -4298,7 +4340,7 @@ function aiThink(n,iv){
     else for(const Q of G.nations)if(Q!==n&&Q.alive&&isAllied(n.id,Q.id)&&Q.rfx<0.9){manipulate(n,Q,1);break;}
   }
   if(n.printCd<=0&&((top&&R()<0.12)||(!top&&n.rfx>=1.2&&R()<0.05)||(!top&&n.money<120*n.pl&&R()<0.08+n.pers.aggr*0.06)))printMoney(n);
-  if(!n.locked){if(n.rfx<0.7&&n.reserve>50&&!(n.sCap>0)&&R()<0.2)buyCurrency(n);else if(n.money>(resRatio(n)<0.8?1000:2500)*n.pl&&R()<(resRatio(n)<0.8?0.3:0.15))buyGold(n);else if(n.money<60*n.pl&&n.reserve>40&&R()<0.2)sellGold(n);}
+  if(!n.locked){if(n.rfx<0.7&&n.reserve>50&&!(n.sCap>0)&&R()<0.2)buyCurrency(n);else if(n.money>(resRatio(n)<0.8?1000:2500)*n.pl&&R()<(resRatio(n)<0.8?0.3:0.15)&&aiMineK(n))buyGold(n);else if(n.money<60*n.pl&&n.reserve>40&&R()<0.2)sellGold(n);}
   if(!n.locked&&n.loanBan<=0&&n.money<100*n.pl&&n.debt<creditLimit(n)*0.4&&R()<0.15)takeLoan(n);
   else if(n.debt>0&&n.money>1500*n.pl&&R()<0.25)repayLoan(n);
   aiDefendCur(n);
@@ -8437,8 +8479,8 @@ function drawRich(){
   for(const r of rows){if(r.sr)for(const v of r.sr)if(v>0){if(v<lo)lo=v;if(v>hi)hi=v;}if(r.w>0){lo=Math.min(lo,r.w);hi=Math.max(hi,r.w);}}
   if(!isFinite(lo))return;const logy=hi/lo>8;const q=v=>logy?Math.log10(v):v;let a=q(lo),b=q(hi);if(b-a<1e-9){b+=logy?0.1:Math.max(1,hi*0.05);a-=logy?0.1:Math.max(1,hi*0.05);}
   const pad=(b-a)*0.08;a-=pad;b+=pad;const pw=w-40,X=i=>i/(L-1)*pw,Y=v=>h-4-(q(v)-a)/(b-a)*(h-8);
-  /* the 500 million dollar limit for traders */
-  if(richView==='trd'&&TR_CAP>=lo*0.5&&TR_CAP<=hi*1.6){const y=Math.round(Y(TR_CAP))+0.5;if(y>2&&y<h-2){x.strokeStyle='rgba(226,180,79,.6)';x.setLineDash([4,3]);x.beginPath();x.moveTo(0,y);x.lineTo(pw,y);x.stroke();x.setLineDash([]);x.fillStyle=TK.gold;x.font=`600 9px ${FN}`;x.textAlign='left';x.textBaseline='bottom';x.fillText('$500M limit',2,y-1);}}
+  /* the 1 trillion dollar limit for traders */
+  if(richView==='trd'&&TR_CAP>=lo*0.5&&TR_CAP<=hi*1.6){const y=Math.round(Y(TR_CAP))+0.5;if(y>2&&y<h-2){x.strokeStyle='rgba(226,180,79,.6)';x.setLineDash([4,3]);x.beginPath();x.moveTo(0,y);x.lineTo(pw,y);x.stroke();x.setLineDash([]);x.fillStyle=TK.gold;x.font=`600 9px ${FN}`;x.textAlign='left';x.textBaseline='bottom';x.fillText('$1T limit',2,y-1);}}
   rows.forEach((r,k)=>{if(!r.sr)return;x.beginPath();let pen=false;for(let i=0;i<L;i++){const v=i===L-1?r.w:r.sr[i];if(!(v>0)){pen=false;continue;}const px=X(i),py=Y(v);if(!pen){x.moveTo(px,py);pen=true;}else x.lineTo(px,py);}
     x.strokeStyle=RICH_COL[k%RICH_COL.length];x.globalAlpha=k===0||r.me?1:0.75;x.lineWidth=k===0||r.me?2:1.3;x.stroke();x.globalAlpha=1;
     if(r.w>0){x.fillStyle=RICH_COL[k%RICH_COL.length];x.beginPath();x.arc(X(L-1),Y(r.w),2.6,0,Math.PI*2);x.fill();}});
@@ -8449,9 +8491,9 @@ function updateRichLeg(){
   const box=$('rich');if(!G||G.demo||!box||box.classList.contains('min'))return;
   const rows=richRows(),L=RH&&RH.g===G?RH.t.length:0,back=Math.max(0,L-31);
   const h=rows.length?rows.map((r,k)=>{const old=r.sr&&r.sr[back];let d='<span class="d"></span>';if(old>0&&L>3){const chg=(r.w-old)/old*100;d=`<span class="d ${chg<0?'neg':'pos'}">${chg>=0?'+':'−'}${Math.abs(chg).toFixed(1)}%</span>`;}
-    return `<li><span class="rk">${k+1}</span><span class="sw" style="background:${RICH_COL[k%RICH_COL.length]}"></span><span class="nm${r.me?' me':''}" title="${esc(r.nm)} · ${esc(r.sub)}">${esc(r.nm)}${r.me?' (you)':''}${r.cap?'<span class="cap">500M</span>':''}<small>${esc(r.sub)}</small></span><span class="v">$${fmt2(r.w)}</span>${d}</li>`;}).join(''):'<li><span></span><span></span><span class="nm">Nobody yet</span><span></span><span></span></li>';
+    return `<li><span class="rk">${k+1}</span><span class="sw" style="background:${RICH_COL[k%RICH_COL.length]}"></span><span class="nm${r.me?' me':''}" title="${esc(r.nm)} · ${esc(r.sub)}">${esc(r.nm)}${r.me?' (you)':''}${r.cap?'<span class="cap">1T</span>':''}<small>${esc(r.sub)}</small></span><span class="v">$${fmt2(r.w)}</span>${d}</li>`;}).join(''):'<li><span></span><span></span><span class="nm">Nobody yet</span><span></span><span></span></li>';
   const leg=$('richLeg');if(leg.dataset.k!==h){leg.dataset.k=h;leg.innerHTML=h;}
-  const n=$('richNote'),t=richView==='trd'?'Fortunes in US dollars, last 5 minutes. A trader can never own more than $500 million (the gold line). The change is over the last minute.':"Fortunes in US dollars: each CEO's stake in their company, last 5 minutes. The change is over the last minute. Rename a CEO, or make yourself CEO, in the Realm tab.";
+  const n=$('richNote'),t=richView==='trd'?'Fortunes in US dollars, last 5 minutes. A trader can never own more than $1 trillion (the gold line). The change is over the last minute.':"Fortunes in US dollars: each CEO's stake in their company, last 5 minutes. The change is over the last minute. Rename a CEO, or make yourself CEO, in the Realm tab.";
   if(n.textContent!==t)n.textContent=t;
 }
 /* on the map: to the right of the currency chart, or under it when the map is too narrow */
@@ -8553,7 +8595,7 @@ const CH_HINT={news:'Economic news, like Forex Factory: red is big for currencie
 /* the news: repeats by the same nation within a minute (three for small news) merge into one line (with the first Previous) */
 HOOK.news=e=>{
   if(!G||G.demo||G.replay)return;const k=e.n+'|'+e.ev;
-  if(!['shock','res','def','gdp'].includes(e.ev))for(let i=NEWS.length-1;i>=0&&i>=NEWS.length-40;i--){const o=NEWS[i];if(o.k===k&&e.t-o.t<=(e.imp<=1&&o.imp<=1?180:60)){o.act=e.act;o.t=e.t;o.when=e.when;o.imp=Math.max(o.imp,e.imp);o.cnt=(o.cnt||1)+1;o.fx=(o.fx||0)+(e.fx||0);NEWS.splice(i,1);NEWS.push(o);chDirty=true;return;}}
+  if(!['shock','res','def','gdp','cpi','aid'].includes(e.ev))for(let i=NEWS.length-1;i>=0&&i>=NEWS.length-40;i--){const o=NEWS[i];if(o.k===k&&e.t-o.t<=(e.imp<=1&&o.imp<=1?180:60)){o.act=e.act;o.t=e.t;o.when=e.when;o.imp=Math.max(o.imp,e.imp);o.cnt=(o.cnt||1)+1;o.fx=(o.fx||0)+(e.fx||0);NEWS.splice(i,1);NEWS.push(o);chDirty=true;return;}}
   NEWS.push(Object.assign({k,id:++NEWSN},e));if(NEWS.length>300)NEWS.splice(0,NEWS.length-300);chDirty=true;
   if(e.imp>=2&&e.n!==ME&&!(activeTab==='chronicle'&&chFilter==='news')){const t=document.querySelector('.tab[data-tab="chronicle"]');if(t)t.classList.add('nw-dot');}
 };
@@ -8561,8 +8603,8 @@ HOOK.news=e=>{
    Actual, Forecast and Previous, filters, an Up Next countdown, and for each event its details, history and a chart ---------- */
 let ffxView='next',ffxKey='',FFS={imp:{3:1,2:1,1:1,0:1},cur:-1,cat:'all'},FFO=new Set(),ffCalOv=null,ffCalKey='';
 try{const v=JSON.parse(localStorage.getItem('ltdt-ff')||'null');if(v&&v.imp)FFS=Object.assign(FFS,v);}catch(e){}
-const FF_CAT={ir:'cb',def:'cb',pm:'cb',gdp:'gr',cpi:'in',tax:'tx',tar:'tx',btx:'tx',shock:'tx',gold:'au',golds:'au',res:'rs',peace:'ev',winter:'ev',asm:'ev',vote:'ev'};
-const FF_CATN={all:'All',cb:'Central bank',gr:'Growth',in:'Inflation',tx:'Taxes & trade',au:'Gold',rs:'Reserve',ev:'Events'};
+const FF_CAT={ir:'cb',def:'cb',pm:'cb',gdp:'gr',cpi:'in',tax:'tx',tar:'tx',btx:'tx',shock:'tx',gold:'au',golds:'au',res:'rs',peace:'ev',winter:'ev',asm:'ev',vote:'ev',aid:'ad'};
+const FF_CATN={all:'All',cb:'Central bank',gr:'Growth',in:'Inflation',tx:'Taxes & trade',au:'Gold',ad:'Aid',rs:'Reserve',ev:'Events'};
 const FF_IMPN=['Non-economic','Low','Medium','High'];
 const FF_INFO={
   ir:{m:'The interest rate the central bank sets.',u:'Actual above Previous is good for the currency.',f:'Whenever the central bank decides. AI central banks change it at most every 30 seconds.',w:"Higher rates pull money in and lift the currency. The world reserve's rate moves every other currency too: 9% weakens them about 6%, 3% lifts them about 3%."},
@@ -8580,6 +8622,7 @@ const FF_INFO={
   peace:{m:'The end of the opening peace treaty.',u:'Uncertain: war begins.',f:'Once a game.',w:'From then on nations can attack each other, and oil gets dearer in war.'},
   winter:{m:'Winter: harvests fall until spring.',u:'Food gets dearer.',f:'Every year.',w:'Nations short of food buy more of it, and food prices rise.'},
   asm:{m:'The World Assembly meets and votes on sanctions.',u:'Bad for the currency it sanctions.',f:`Every ${ASM_EVERY} years.`,w:'Sanctioned nations are locked out of markets and cannot buy gold.'},
+  aid:{m:"Money or gold another country sent, what it is worth in World Bank Credits, how much it adds to what the receiver had, and why it helped. Previous is what the receiver had before.",u:'Good for the receiver: gold backs its currency and money funds its recovery. Sending money makes the sender\'s currency dip a little.',f:'Whenever a country sends money or gold. AI countries help allies and friends in trouble at most every 3 minutes.',w:'Aid helps a struggling economy recover from poverty or a currency crisis, and gives it strength in the market.'},
   vote:{m:'Elections decide who leads the country.',u:'A new leader can change taxes and interest rates.',f:"When each country's term ends.",w:'New governments bring new policies.'}};
 function ffKey(e){return e.up?e.k:'n'+e.id;}
 function ffWhen(t){return `Y${Math.floor(t/(SEASON_LEN*4)+1e-9)+1} ${SEASONS[Math.floor(t/SEASON_LEN+1e-9)%4]}`;}
@@ -10194,7 +10237,7 @@ function updateTraders(){
   const box=$('trdList'),P=me();if(!box||!P)return;
   if(!G.trd||G.phase!=='play'){const h='<li class="gap">Traders start trading when the war for the map begins.</li>';if(box.dataset.k!==h){box.dataset.k=h;box.innerHTML=h;}$('trdTot').textContent='';return;}
   const L=G.trd.slice().sort((a,b)=>(b.w||0)-(a.w||0)).slice(0,10),u=usdFx();
-  const h=L.map((t,i)=>`<li><span class="rk">${i+1}</span><span class="who"><b>${esc(t.nm)}${t.capd?'<span class="cap">500M limit</span>':''}</b><small>${t.b!=null?`age ${agAge(t.b)} · `:''}${esc(TR_STY[t.sty])}${t.lt?' · '+esc(t.lt):''}</small></span><span class="nw">${fmt2((t.w||0)/P.fx)} ${esc(P.cur)}<small style="display:block;font-weight:500;color:var(--muted)">$${fmt2((t.w||0)/u)}</small></span></li>`).join('');
+  const h=L.map((t,i)=>`<li><span class="rk">${i+1}</span><span class="who"><b>${esc(t.nm)}${t.capd?'<span class="cap">1T limit</span>':''}</b><small>${t.b!=null?`age ${agAge(t.b)} · `:''}${esc(TR_STY[t.sty])}${t.lt?' · '+esc(t.lt):''}</small></span><span class="nw">${fmt2((t.w||0)/P.fx)} ${esc(P.cur)}<small style="display:block;font-weight:500;color:var(--muted)">$${fmt2((t.w||0)/u)}</small></span></li>`).join('');
   if(box.dataset.k!==h){box.dataset.k=h;box.innerHTML=h;}
   $('trdTot').textContent=`${G.trd.length} traders`;
 }
