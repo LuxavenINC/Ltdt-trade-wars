@@ -1373,6 +1373,9 @@ body.home #ffx{display:none}
 .ff-pk-d button .ff-i{width:5px;height:5px;border-radius:50%;position:absolute;bottom:3px;left:50%;margin-left:-2.5px}
 .ff-day{display:flex;align-items:baseline;gap:10px}.ff-day small{font:500 10.5px var(--f-ui);letter-spacing:.08em;color:var(--muted)}.ff-day.today{color:var(--gold-hi)}.ff-day.today small{color:var(--gold)}
 .ff-empty{padding:18px 12px;margin:0}
+.ff-hmore{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}.ff-hmore .btn{min-height:32px}
+.rig-ctl{display:flex;flex-direction:column;gap:6px;margin-top:10px}.rig-ctl[hidden]{display:none}.rig-l{font:600 12px var(--f-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.rig-l b{color:var(--gold);margin-left:6px}
+.rig-ctl .seg button{min-height:34px}.rig-ctl .hint{margin:0}
 .ff-gi{width:16px;height:12px;color:var(--muted);vertical-align:middle}.ff-row.open .ff-gi{color:var(--holo)}
 @media (max-width:760px){
  .modal.ffcal{padding:14px 12px;max-height:calc(100vh - 16px);min-width:0}
@@ -1667,6 +1670,7 @@ body.home #ffx{display:none}
         </tbody></table>
         <p class="hint" id="seasonNote"></p>
         <p class="hint" id="oilNote"></p>
+        <div class="rig-ctl" id="rigCtl" hidden><span class="rig-l">Oil rig production <b id="rigV">100%</b></span><div class="seg mini" role="group" aria-label="Oil rig production"><button type="button" data-rig="0" aria-pressed="false">0%</button><button type="button" data-rig="25" aria-pressed="false">25%</button><button type="button" data-rig="50" aria-pressed="false">50%</button><button type="button" data-rig="75" aria-pressed="false">75%</button><button type="button" data-rig="100" aria-pressed="true">100%</button></div><p class="hint" id="rigNote"></p></div>
       </div>
       <div class="block rcard">
         <div class="rhead"><span class="ric"><svg><use href="#ic-law"/></svg></span><div><h4>Council laws <b class="rsum" id="rsLaw"></b></h4><p class="explain">Special laws your council gave you. Point at one to read it.</p></div></div>
@@ -2039,8 +2043,8 @@ const MENU=[{nm:'Burger',px:8,w:0.3},{nm:'Fried chicken',px:10,w:0.2},{nm:'Pizza
 const MENU_AVG=MENU.reduce((a,m)=>a+m.w*m.px,0);
 /* the menu's prices: set ones, or (from an older single meal price) every dish raised by the same amount */
 function menuPx(c,i){const m=MENU[i];if(c&&c.menu&&c.menu[i]>0)return c.menu[i];return c&&c.mp>8?Math.round(m.px*c.mp/8):m.px;}
-/* every trade ship that docks brings 12 gold bars and 12 food; a farm makes 25 food a second; tariffs also back the currency */
-const SHIP_FOOD=12,FARM_FOOD=25,TARIFF_BACK=3,FOOD_PX=5;
+/* every trade ship that docks brings 12 gold bars and 500 food; a farm makes 25 food a second; tariffs also back the currency */
+const SHIP_FOOD=500,FARM_FOOD=25,TARIFF_BACK=3,FOOD_PX=5;
 /* slower trade ships spend longer at sea, so more of them sail at once; the cap (230 before ships slowed) keeps trade income the same */
 const TRADE_SHIPS_MAX=460;
 const SHIP_GOLD=12,YEAR_S=SEASON_LEN*4,RAID_LIFE=90,RAID_SPEED=11/3,CITY_MAX=3;
@@ -2073,18 +2077,18 @@ const BLD={
   quarry:{name:'Quarry',era:0,cost:{wood:50,money:30},desc:'+5 stone per second'},
   market:{name:'Trade Center',era:0,cost:{wood:80,stone:40,money:60},desc:'+10 money per second, +3 happiness'},
   defense:{name:'Defense Post',era:0,cost:{stone:60,money:60},desc:'Shield: enemies pay 4× troops within 6 tiles'},
-  port:{name:'Port',era:1,cost:{wood:120,stone:60,money:120},desc:'Coast only. Every trade ship that docks here brings 12 gold bars and 12 food.'},
+  port:{name:'Port',era:1,cost:{wood:120,stone:60,money:120},desc:'Coast only. Every trade ship that docks here brings 12 gold bars and 500 food.'},
   city:{name:'City',era:1,cost:{stone:160,money:320},desc:'Takes a 3×3 block. Holds 1 million people and grows to 3 million. City people pay tax and protect your money. Needs 0.05 oil/s and 20 MW of electricity, or it earns less. Also houses 4,500 workers and soldiers, +0.6 gold bars/s'},
-  factory:{name:'Factory',era:2,cost:{stone:220,money:600},desc:'+30% taxes and markets, +8 money/s'},
-  oilrig:{name:'Oil Rig',era:2,cost:{stone:140,money:350},desc:'Desert or coast, in an oil country only. +1.2 oil per second (less in countries with little oil). Stores up to 30,000 oil to back your money; extra oil is sold abroad'},
+  factory:{name:'Factory',era:2,cost:{stone:220,money:600},desc:'+30% taxes and markets, +8 money/s. Its price follows the economy: a sixth of your money, up by half with each one you own'},
+  oilrig:{name:'Oil Rig',era:2,cost:{stone:140,money:350},desc:'Desert or coast, in an oil country only. On desert +10 oil per second, on the coast +4 (less in countries with little oil). Set how hard they pump in Realm, Supplies. Stores up to 30,000 oil to back your money; extra oil is sold abroad'},
   power:{name:'Power Plant',era:1,cost:{stone:250,money:1200},desc:'Burns 0.4 oil a second to make 200 MW of electricity. Cities use 20 MW, phone factories 30 and appliance plants 15; without power they slow down'},
   dam:{name:'Hydro Dam',era:1,cost:{stone:500,money:2500},desc:'Must touch water. Makes 300 MW of electricity with no oil (half in a drought), stores water through droughts and holds back floods'},
   solar:{name:'Solar Farm',era:2,cost:{stone:120,money:1500},desc:'Makes 60 MW of electricity with no oil: 60% more on desert land, a quarter more in summer and half in winter'},
   diner:{name:'Restaurant',era:1,cost:{wood:100,stone:60,money:400},desc:'Anywhere on your land, as many as you like. Turns 3 food/s into +8 money/s, +1 happiness. Starts your own company'},
   hq:{name:'Company HQ',era:1,cost:{wood:300,stone:400,money:3000},desc:'One per nation. Head office of your company: starts your company if you have none, +25% company value, +10% meals'},
-  applfab:{name:'Appliance Plant',era:2,cost:{wood:250,stone:250,money:1200},desc:'Makes fridges and washers: uses 1 wood/s, 1 stone/s, 0.2 oil/s and 15 MW, +30 money/s at the normal price (400). Set its price on your company card'},
-  phonefab:{name:'Phone Factory',era:3,cost:{stone:400,money:2500},desc:'Makes up to 2,000 phones a second for your people (each buys a new phone every 3 years). Uses 1 stone/s, 0.3 oil/s and 30 MW. Set phone prices on your company card'},
-  carplant:{name:'Car Plant',era:2,cost:{stone:220,money:600},desc:'Turns 0.6 oil/s into electric hover-cars: +9 money/s, +2 happiness'},
+  applfab:{name:'Appliance Plant',era:2,cost:{wood:250,stone:250,money:1200},desc:'Makes fridges and washers: uses 1 wood/s, 1 stone/s, 0.2 oil/s and 15 MW, +30 money/s at the normal price (400). Set its price on your company card. Its price follows the economy; abroad, the host country\'s economy and currency set it'},
+  phonefab:{name:'Phone Factory',era:3,cost:{stone:400,money:2500},desc:'Makes up to 2,000 phones a second for your people (each buys a new phone every 3 years). Uses 1 stone/s, 0.3 oil/s and 30 MW. Set phone prices on your company card. Its price follows the economy; abroad, the host country\'s economy and currency set it'},
+  carplant:{name:'Car Plant',era:2,cost:{stone:220,money:600},desc:'Turns 0.6 oil/s into electric hover-cars: +9 money/s, +2 happiness. Its price follows the economy: a sixth of your money, up by half with each one you own'},
   silo:{name:'Missile Silo',era:3,cost:{stone:600,money:100000},desc:'Unlocks atom and hydrogen bombs. Each launch fires 10 bombs per silo level (upgrade to level 5 for 50). First silo 100,000, then 250,000, 500,000, 1M, 2.5M…'},
   goldmine:{name:'Gold Mine',era:1,cost:{stone:300,money:1000000},desc:'Digs 100 gold bars a second (200 after the Deep Gold Shafts law in the Modern era). First mine 1M, then 2.5M, 5M, 10M, 25M…'},
   gov:{name:'Government',era:1,cost:{stone:400,money:20000},desc:'Your government building (the White House in the US, a parliament elsewhere). One per nation: +150 gold bars a second, +10 happiness, +15% taxes, and it protects your money from 15% of war losses. The World Assembly meets here every 4 years'},
@@ -2598,7 +2602,9 @@ function setOwner(i,o){
   if(bi>=0){const b=G.buildings[bi];if(o<0){b.dead=true;G.bld[i]=-1;G.bldDirty=true;}else{if(b.type==='city'&&b.owner!==o&&b.res)b.res*=0.7;if(b.fr!=null&&b.fr===o){delete b.fr;if(G.nations[o])G.nations[o].b[b.type]++;}b.owner=o;}}
 }
 function compactBuildings(){G.buildings=G.buildings.filter(b=>!b.dead);G.bld.fill(-1);G.buildings.forEach((b,k)=>{G.bld[b.tile]=k;});G.bldDirty=false;}
-function countBuildings(){for(const n of G.nations)n.b=emptyCounts();for(const b of G.buildings)if(!b.dead&&!(b.fr!=null&&b.fr!==b.owner))G.nations[b.owner].b[b.type]++;frCount();}
+/* oil rigs pump by where they stand: RIG_DES (10) oil a second on desert, RIG_COAST (4) on the coast */
+const RIG_DES=10,RIG_COAST=4;
+function countBuildings(){for(const n of G.nations){n.b=emptyCounts();n.rigW=0;}for(const b of G.buildings)if(!b.dead&&!(b.fr!=null&&b.fr!==b.owner)){const o=G.nations[b.owner];o.b[b.type]++;if(b.type==='oilrig')o.rigW+=G.terr[b.tile]===DESERT?RIG_DES:RIG_COAST;}frCount();}
 /* how many restaurants each nation runs abroad, by host */
 function frCount(){for(const n of G.nations){n.frBy={};n.fabBy={};}for(const b of G.buildings)if(!b.dead&&b.fr!=null&&b.fr!==b.owner){const F=G.nations[b.fr];if(!F)continue;
   if(b.type==='diner')F.frBy[b.owner]=(F.frBy[b.owner]||0)+1;else{const m=F.fabBy[b.owner]||(F.fabBy[b.owner]={});m[b.type]=(m[b.type]||0)+1;}}
@@ -2606,7 +2612,20 @@ function frCount(){for(const n of G.nations){n.frBy={};n.fabBy={};}for(const b o
    for(const b of G.buildings)if(!b.dead&&b.type==='phonefab'){const F=G.nations[b.fr!=null?b.fr:b.owner],co=F&&F.myCo!=null&&G.cos?G.cos[F.myCo]:null;G.phCap[b.owner]+=PH_FAB*(co?co.pr||1:1);}}}
 /* building prices follow your currency: when it gains value, buildings cost less (no longer stuck once it is 2.5x strong) */
 function bldPx(n){return clamp(FX0/Math.max(0.01,n.fx),0.05,6);}
-function bldCost(n,type){const base=BLD[type].cost,k=n.b[type],m=type==='defense'?1+k*0.08:type==='diner'||type==='phonefab'||type==='applfab'?1+k*0.05:1+k*0.22,out={};for(const r in base)out[r]=Math.round(base[r]*m*(r==='money'?bldPx(n):1)*(1-(n.pw||0)));if(type==='silo')out.money=stepPrice(k);else if(type==='goldmine')out.money=stepPrice(k)*10;else if(type==='irondome'||type==='goldendome')out.money=base.money;return out;}
+/* factories (Factory, Car Plant, Appliance Plant, Phone Factory) cost what the economy can carry: a sixth of the country's money
+   (its treasury, smoothed over about 20 seconds, or a year's output if that is more), rising half again with each one it already
+   has, and never less than the old price. So in a big economy they run into the billions, and the price moves with the economy.
+   Built in another country, a factory costs that country's price, set by its economy and paid at its exchange rate */
+const FAC_T={factory:1,carplant:1,applfab:1.4,phonefab:2},FAC_K=1/6;
+function ecoSize(n){return Math.max(0,n.ecoW!=null?n.ecoW:n.money||0,gdpM(n)*YEAR_S);}
+function facPx(H,type,k){return FAC_K*ecoSize(H)*FAC_T[type]*(1+0.5*k);}
+/* the price of a building on tile i: at home bldCost; a factory abroad is priced by the host country, in your money */
+function bldCostAt(n,type,i){const c=bldCost(n,type),h=i>=0&&i<N?G.owner[i]:-1;
+  if(FAC_T[type]&&h>=0&&h!==n.id){const H=G.nations[h],k=(n.fabBy&&n.fabBy[h]&&n.fabBy[h][type])||0;c.money=Math.max(bldOld(n,type),Math.round(facPx(H,type,k)*H.fx/Math.max(1e-9,n.fx)*(1-(n.pw||0))));}
+  return c;}
+/* the old money price (before the economy sets it): the floor for a factory's price */
+function bldOld(n,type){const k=n.b[type],m=type==='diner'||type==='phonefab'||type==='applfab'?1+k*0.05:1+k*0.22;return Math.round((BLD[type].cost.money||0)*m*bldPx(n)*(1-(n.pw||0)));}
+function bldCost(n,type){const base=BLD[type].cost,k=n.b[type],m=type==='defense'?1+k*0.08:type==='diner'||type==='phonefab'||type==='applfab'?1+k*0.05:1+k*0.22,out={};for(const r in base)out[r]=Math.round(base[r]*m*(r==='money'?bldPx(n):1)*(1-(n.pw||0)));if(type==='silo')out.money=stepPrice(k);else if(type==='goldmine')out.money=stepPrice(k)*10;else if(type==='irondome'||type==='goldendome')out.money=base.money;else if(FAC_T[type])out.money=Math.max(out.money||0,Math.round(facPx(n,type,k)*(1-(n.pw||0))));return out;}
 /* raider warships and missile silos climb in steps: 100,000, then 250,000, then 500,000, then 1M, 2.5M, 5M, 10M and so on */
 function stepPrice(k){k=Math.max(0,Math.min(60,k|0));let m=100000;for(let i=0;i<Math.floor(k/3);i++)m*=10;return m*[1,2.5,5][k%3];}
 /* what a unit of food costs in a nation's own money: cheaper as its currency strengthens, dearer with poverty, empty granaries or famine */
@@ -2657,17 +2676,17 @@ function canBuildAt(n,type,i){
 }
 function build(n,type,i){
   const err=canBuildAt(n,type,i);if(err)return err;
-  const cost=bldCost(n,type);if(!canAfford(n,cost))return `Not enough ${missing(n,cost).join(' and ')}.`;
+  const host=G.owner[i],abroad=host!==n.id,cost=bldCostAt(n,type,i);
+  if(!canAfford(n,cost))return abroad&&FAC_T[type]?`Not enough money: ${article(BLD[type].name)} ${BLD[type].name} in ${G.nations[host].name} costs ${fmt(cost.money)} ${n.cur}, priced by its economy and the ${G.nations[host].cur}.`:`Not enough ${missing(n,cost).join(' and ')}.`;
   pay(n,cost);n.buys=(n.buys||0)+1;
-  const host=G.owner[i],abroad=host!==n.id;
   const nb={type,tile:i,owner:abroad?host:n.id,t:3+R()*6};if(abroad)nb.fr=n.id;
   if(type==='city'){nb.lvl=1;nb.res=150000;}
   G.buildings.push(nb);G.bld[i]=G.buildings.length-1;
-  if(abroad&&type!=='diner'){n.fabBy=n.fabBy||{};const m=n.fabBy[host]||(n.fabBy[host]={});m[type]=(m[type]||0)+1;mv(n,'fbb'+host,`built ${article(BLD[type].name)} ${BLD[type].name} in ${G.nations[host].name}`,'good');return null;}
+  if(abroad&&type!=='diner'){n.fabBy=n.fabBy||{};const m=n.fabBy[host]||(n.fabBy[host]={});m[type]=(m[type]||0)+1;mv(n,'fbb'+host,`built ${article(BLD[type].name)} ${BLD[type].name} in ${G.nations[host].name} for ${fmt(cost.money)} ${n.cur}`,'good');return null;}
   if(abroad){n.frBy=n.frBy||{};n.frBy[host]=(n.frBy[host]||0)+1;mv(n,'frb'+host,`opened a restaurant in ${G.nations[host].name}`,'good');return null;}
   n.b[type]++;
   layRoad(n,i);
-  mv(n,'bd'+type,type==='silo'?`built Missile Silo no. ${n.b.silo} for ${fmt(cost.money)} ${n.cur}`:`built ${article(BLD[type].name)} ${BLD[type].name}`,type==='silo'?'warn':'mv');
+  mv(n,'bd'+type,type==='silo'?`built Missile Silo no. ${n.b.silo} for ${fmt(cost.money)} ${n.cur}`:FAC_T[type]?`built ${article(BLD[type].name)} ${BLD[type].name} for ${fmt(cost.money)} ${n.cur}`:`built ${article(BLD[type].name)} ${BLD[type].name}`,type==='silo'?'warn':'mv');
   if(type==='irondome'&&n.wI>0)n.wI=Math.max(0,Math.round((n.wI-1/IRON_FULL)*1e6)/1e6);
   if(type==='goldendome'&&n.wG>0)n.wG=Math.max(0,Math.round((n.wG-1/GOLD_FULL)*1e6)/1e6);
   if(n.human&&(type==='irondome'||type==='goldendome')){const F=type==='irondome'?IRON_FULL:GOLD_FULL,k=n.b[type],wr=(type==='irondome'?n.wI:n.wG)||0,pw=Math.max(0,Math.min(1,k/F)-wr);
@@ -2918,7 +2937,7 @@ function processTrade(dt){
     const al=isAllied(s.o,s.d),v=(12+s.path.length*0.25)*S.mods.trade*(al?1.5:1)*(1+S.b.factory*0.1);
     const ex=v*(1-D.tariff*0.7),cu=v*(0.3+D.tariff*1.4)*D.mods.trade,tb=v*D.tariff*1.4*D.mods.trade*TARIFF_BACK;
     const exL=ex/S.fx,cuL=cu/D.fx;S.money+=exL;S.tradeAcc+=exL;D.money+=cuL;D.tradeAcc+=cuL;{const g=goldGive(SHIP_GOLD);D.reserve+=g;D.goldAcc+=g;}relAdd(s.o,s.d,0.8);
-    /* each ship also brings 12 food, and the tariff you charge backs your currency (like gold) for as long as ships keep coming: it fades over about a minute */
+    /* each ship also brings 500 food, and the tariff you charge backs your currency (like gold) for as long as ships keep coming: it fades over about a minute */
     D.food+=SHIP_FOOD;D.foodAcc=(D.foodAcc||0)+SHIP_FOOD;D.tarSup=(D.tarSup||0)+tb;D.tarAcc=(D.tarAcc||0)+tb;
   }
 }
@@ -3501,12 +3520,14 @@ function economy(n,dt){
   const fm=1+B.factory*0.3,inc=n.inc;
   /* oil: an oil country's land pumps oil (more with more land) and its oil rigs add to it; elsewhere rigs find none. Car plants,
      cities and power plants use it here; phone factories and appliance plants use theirs below */
-  const oK=oilK(n),wells=oK>0?oK*Math.min(10,1.5+n.tiles/400)*prod:0,oilP=wells+(oK>0?(B.oilrig||0)*1.2*(0.6+0.4*oK)*prod:0);
+  /* oil rigs: each pumps by its ground (desert most), times the rig production the country set in Realm, Supplies (0-100%) */
+  const oK=oilK(n),wells=oK>0?oK*Math.min(10,1.5+n.tiles/400)*prod:0,rigs=oK>0?(n.rigW!=null?n.rigW:(B.oilrig||0)*RIG_COAST)*(0.6+0.4*oK)*prod*(n.rigP==null?1:n.rigP):0,oilP=wells+rigs;n.oilRig=rigs;
   const oilNeed=(B.carplant||0)*0.6+B.city*CITY_OIL+(B.power||0)*PWR_OIL,run=oilNeed>0?Math.min(1,(n.oil/dt+oilP)/oilNeed):1;
   const dry=(n.dDryT||0)>G.time,pwO=(B.power||0)*PWR_MW*run,pwH=(B.dam||0)*DAM_MW*(dry?0.5:1),pwSo=(B.solar||0)*SOL_MW*SOL_SEAS[s]*(1+0.6*n.cnt[DESERT]/Math.max(1,n.tiles)),
     pwS=(PWR_BASE+pwO+pwH+pwSo)*((n.dPowT||0)>G.time?(n.dPowK||0.5):1),pwD=B.city*20+(B.phonefab||0)*30+(B.applfab||0)*15,eRun=pwD>0?Math.min(1,pwS/pwD):1;
   n.pwO=pwO;n.pwH=pwH;n.pwSo=pwSo;
   const cityF=B.city>0?0.4+0.6*Math.min(run,eRun):1,feP=0.2+0.8*eRun;
+  n.ecoW=n.ecoW==null?Math.max(0,n.money):n.ecoW+(Math.max(0,n.money)-n.ecoW)*Math.min(1,dt/20);
   n.oilWell=wells;n.oilP=oilP;n.oilNeed=oilNeed;n.oRun=run;n.pwS=pwS;n.pwD=pwD;n.eRun=eRun;n.cityF=cityF;
   const tx=n.crisis>0?Math.min(n.tax,0.1):n.tax,gv=B.gov?1.15:1;
   /* your food company: production level, staff hired from your workers (up to 500 a restaurant) and the profit it keeps */
@@ -3819,7 +3840,24 @@ function nwSg(x){return (x>=0?'+':'')+(x*100).toFixed(1)+'%';}
 /* the news (the Forex Factory calendar) is kept with the war: up to NEWS_KEEP releases go into each save, so loading a save brings
    back its calendar instead of starting it empty */
 const NEWS_KEEP=1200;
-function news(n,ev,title,act,prev,imp,fx,fxw,note,fc){HOOK.news({n:n?n.id:-1,ev,title,act:String(act),prev:prev==null?'':String(prev),fc:fc==null?'':String(fc),imp:imp||1,fx:fx||0,fxw:fxw||'',note:note||'',t:G.time,when:`Y${G.year} ${SEASONS[G.season]}`});}
+/* the forecast, as on forexfactory.com: what the country's own economists expect if nobody steps in. For a rate decision, the rate a
+   central bank normally sets for where its currency stands (9% below 70% of the reserve's strength, 7% below 80% ...); for income
+   tax, what a government normally asks given how happy people are; for tariffs, the bills tax, a big hike or a defence, no change;
+   for money printing and gold deals, the size of that country's last one. AIs follow these rules, so a surprise means a player or a
+   central bank stepped in */
+function fcRate(n){const rr=resRatio(n);return rr<0.7?0.09:rr<0.8?0.07:n.rfx<0.8?0.09:n.rfx>1.25?0.03:0.05;}
+function newsFcst(n,ev,prev){
+  if(!n)return '';
+  if(ev==='ir')return nwPct(fcRate(n));
+  if(ev==='tax')return nwPct(n.happiness>62?0.27:n.happiness<38?0.1:0.2);
+  if(ev==='tar')return n.human||!n.pers?prev:nwPct(0.12+n.pers.build*0.1);
+  if(ev==='btx'||ev==='shock'||ev==='def')return prev;
+  if(ev==='pm'||ev==='gold'||ev==='golds')return (n.fcL&&n.fcL[ev])||'';
+  return '';}
+function news(n,ev,title,act,prev,imp,fx,fxw,note,fc){
+  if((fc==null||fc==='')&&n)fc=newsFcst(n,ev,prev==null?'':String(prev));
+  if(n&&(ev==='pm'||ev==='gold'||ev==='golds')){n.fcL=n.fcL||{};n.fcL[ev]=String(act);}
+  HOOK.news({n:n?n.id:-1,ev,title,act:String(act),prev:prev==null?'':String(prev),fc:fc==null?'':String(fc),imp:imp||1,fx:fx||0,fxw:fxw||'',note:note||'',t:G.time,when:`Y${G.year} ${SEASONS[G.season]}`});}
 /* a player raising a tax by 5 points or more is big news: every other currency dips (up to TAXSHOCK_MAX, more for a bigger hike and a
    bigger economy; half as much for nations whose gold and oil are worth more than their cash) and recovers after. AIs hit by 1% or
    more defend their currency: interest rate 9% for a minute and a gold buyback. Players hit get a message saying how to defend */
@@ -4200,6 +4238,7 @@ function applyCmd(s,type,a){
     case 'gl':{const B=natArg(a[0]);r=giveLand(A,B,+a[1]);break;}
     case 'gg':{const B=natArg(a[0]);if(B&&B.alive&&B!==A&&A.alive){const g=giftGold(A,B,clamp(Math.floor(+a[1]||0),0,1e24));if(typeof g==='string')r={msg:g,kind:'warn'};else{r={msg:`You sent ${fmt(g.bars)} gold bars to ${B.name}.`,kind:'good'};if(B.human)log(B.id,`${A.name} sent you ${fmt(g.bars)} gold bars.`,null,'good');}}break;}
     case 'sn':{const B=natArg(a[0]);if(B&&B!==A&&A.alive){const on=toggleSanction(A,B);r={msg:on?`Sanctions on ${B.name}: no trade and no payments.`:`Sanctions on ${B.name} lifted.`,kind:on?'warn':'info'};if(on)log(-1,null,`${A.name} imposed sanctions on ${B.name}.`,'info',false,A.id);}break;}
+    case 'rig':if(A.alive){const v=clamp(Math.round((+a[0]||0)/25)*25,0,100);A.rigP=v/100;r={msg:v===100?'Oil rigs pump at full power.':v===0?'Oil rigs stopped: the oil stays in the ground.':`Oil rigs pump at ${v}%.`,kind:'info'};}break;
     case 'pm':if(A.alive&&G.phase==='play'){const pp=a&&[25,50,100].includes(a[0])?a[0]:0;const e=printMoney(A,pp);if(e)r={msg:e,kind:'warn'};}break;
     case 'bg':if(A.alive&&G.phase==='play'){const x=buyGold(A);r=typeof x==='string'?{msg:x,kind:'warn'}:{msg:`Bought ${fmt(x.bars)} gold bars from the World Bank for ${fmt(x.cost)} ${A.cur}. The gold price holds steady at ${fmt(x.price)} ${A.cur} a bar.`,kind:'good'};}break;
     case 'sg':if(A.alive&&G.phase==='play'){const x=sellGold(A);r=typeof x==='string'?{msg:x,kind:'warn'}:{msg:`Sold ${fmt(x.bars)} gold bars to the World Bank for ${fmt(x.got)} ${A.cur}. The gold price holds steady at ${fmt(x.price)} ${A.cur} a bar.`,kind:'good'};}break;
@@ -5353,7 +5392,7 @@ function aiAbroad(n){
   if(n.era<1||R()>0.1)return;
   let tot=0;for(const h in n.frBy||{})tot+=n.frBy[h];for(const h in n.fabBy||{})for(const k in n.fabBy[h])tot+=n.fabBy[h][k];if(tot>=6)return;
   const opts=['diner'];if(n.wood>600&&n.stone>600&&BLD.applfab.era<=n.era)opts.push('applfab');if(n.stone>800&&n.oil>200&&BLD.phonefab.era<=n.era)opts.push('phonefab');
-  const type=opts[Math.floor(R()*opts.length)];if(BLD[type].era>n.era)return;const c=bldCost(n,type);if(!canAfford(n,c)||n.money<(c.money||0)*3)return;
+  const type=opts[Math.floor(R()*opts.length)];if(BLD[type].era>n.era)return;let c=bldCost(n,type);if(!canAfford(n,c)||n.money<(c.money||0)*3)return;
   let D=null,bs=-1e9;for(const Q of G.nations){if(!Q.alive||Q===n||Q.tiles<20||atWar(n.id,Q.id))continue;const sc=rel(n.id,Q.id)+(isAllied(n.id,Q.id)?40:0)+R()*25;if(sc>bs){bs=sc;D=Q;}}
   if(!D||bs<0)return;
   const ok=type==='diner'?frOk(D.id,n.id):fabOk(D.id,n.id);
@@ -5454,11 +5493,13 @@ function ntExec(A,D,r,q,pay,ok){
   n=Math.min(n,spare);if(n<1)return {msg:buy?`${D.name} has no ${nm} to spare.`:`You have no ${nm} to sell.`,kind:'info'};
   n=Math.min(n,Math.floor(ntRoomG(B,r)));if(n<1)return {msg:buy?(r==='food'?'Your granaries are full.':'Your oil storage is full.'):`${D.name} has no room for more ${nm}.`,kind:'info'};
   /* the seller's price; an AI seller never sells resources below 80% of the world price */
-  const px=buy&&!ok&&CM_RES.includes(r)?Math.max(ntPx(S,r),cmPx(r)*0.8/S.fx):ntPx(S,r),wc=px*S.fx;
+  const px=buy&&!ok&&CM_RES.includes(r)?Math.max(ntPx(S,r),cmPx(r)*0.8/S.fx):ntPx(S,r);let wc=px*S.fx,at='';
+  /* an AI buyer never refuses for price: it pays the world market price (gold: its own gold price; wood or stone it already has
+     plenty of: 30% under the world price) */
   if(!buy&&!ok){
-    if(CM_RES.includes(r)&&wc>cmPx(r))return {msg:`${D.name} won't pay ${px>=1000?fmt(px):px.toFixed(2)} ${S.cur} a unit: it can import ${r} cheaper on the world market.`,kind:'info'};
-    if(r==='gold'&&wc>goldPrice(D)*D.fx*1.05)return {msg:`${D.name} won't pay more for gold than its own price.`,kind:'info'};
-    if((r==='wood'||r==='stone')&&D[r]>20000)return {msg:`${D.name} has plenty of ${r}.`,kind:'info'};
+    if(CM_RES.includes(r)&&wc>cmPx(r)){wc=cmPx(r);at=' at the world market price';}
+    if(r==='gold'&&wc>goldPrice(D)*D.fx*1.05){wc=goldPrice(D)*D.fx;at=` at ${D.name}'s gold price`;}
+    if((r==='wood'||r==='stone')&&D[r]>20000&&wc>cmPx(r)*0.7){wc=cmPx(r)*0.7;at=` at a discount: ${D.name} already has plenty`;}
   }
   let cost;
   if(pay==='money'){
@@ -5476,7 +5517,7 @@ function ntExec(A,D,r,q,pay,ok){
   ntAdd(S,r,-n);ntAdd(B,r,n);relAdd(A.id,D.id,0.5);
   const nm1=n===1&&co?`share of ${co.nm}`:n===1&&r==='gold'?'gold bar':nm;
   mv(A,'nt'+D.id,buy?`bought ${nm} from ${D.name}`:`sold ${nm} to ${D.name}`,buy?'good':'mv');
-  return {msg:buy?`You bought ${fmt(n)} ${nm1} from ${D.name} for ${cost}.`:`You sold ${fmt(n)} ${nm1} to ${D.name} for ${cost}.`,kind:'good'};
+  return {msg:buy?`You bought ${fmt(n)} ${nm1} from ${D.name} for ${cost}.`:`You sold ${fmt(n)} ${nm1} to ${D.name} for ${cost}${at}.`,kind:'good'};
 }
 function aiBuy(n,r,q){
   if(!(q>0))return;const av=fxAvg();let best=null,bp=cmPx(r)*1.03;
@@ -6905,7 +6946,7 @@ function draw(rdt){
   }
   if(hover>=0&&G.phase==='play'&&P&&P.alive){
     const h=tileXY(hover),sx=S(h.x+0.5),sy=T(h.y+0.5);
-    if(mode.k==='build'){const ok=!canBuildAt(P,mode.type,hover)&&canAfford(P,bldCost(P,mode.type));if(mode.type==='city'&&z>=3){ctx.strokeStyle=ok?TK.good:TK.bad;ctx.lineWidth=1.5;ctx.setLineDash([5,4]);ctx.strokeRect(S(h.x-1),T(h.y-1),3*z,3*z);ctx.setLineDash([]);}ctx.globalAlpha=0.85;drawIcon(ctx,mode.type,sx,sy,clamp(z*1.6,12,24),ok?TK.good:TK.bad);ctx.globalAlpha=1;}
+    if(mode.k==='build'){const ok=!canBuildAt(P,mode.type,hover)&&canAfford(P,bldCostAt(P,mode.type,hover));if(mode.type==='city'&&z>=3){ctx.strokeStyle=ok?TK.good:TK.bad;ctx.lineWidth=1.5;ctx.setLineDash([5,4]);ctx.strokeRect(S(h.x-1),T(h.y-1),3*z,3*z);ctx.setLineDash([]);}ctx.globalAlpha=0.85;drawIcon(ctx,mode.type,sx,sy,clamp(z*1.6,12,24),ok?TK.good:TK.bad);ctx.globalAlpha=1;}
     else if(mode.k==='nuke'||mode.k==='air'){ctx.beginPath();ctx.arc(sx,sy,(mode.k==='air'?(mode.kind==='jet'?AIR.jet.radius:0.8):WEAPONS[mode.kind].radius)*z,0,Math.PI*2);ctx.strokeStyle=mode.kind==='heli'?TK.gold:TK.bad;ctx.setLineDash([6,4]);ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);}
   }
   if(flashT>0){ctx.fillStyle=`rgba(255,244,226,${Math.min(0.55,flashT*2.4)})`;ctx.fillRect(0,0,cw,ch);}
@@ -8071,7 +8112,7 @@ function overlay3D(nowS){
   if(G.phase==='spawn'&&P&&P.capital>=0){const c=tileXY(P.capital),p=proj(c.x+0.5-W/2,hAt(P.capital)+0.3,c.y+0.5-H/2);if(p){const pr=14+Math.sin(nowS*4)*3;ctx.beginPath();ctx.arc(p.x,p.y,pr,0,Math.PI*2);ctx.strokeStyle=TK.gold;ctx.lineWidth=2.5;ctx.stroke();outlined('YOU',p.x,p.y-pr-14,`700 14px ${FD}`,TK.gold);}}
   if(hover>=0&&G.phase==='play'&&P&&P.alive&&mode.k!=='attack'){
     const h=tileXY(hover),p=proj(h.x+0.5-W/2,hAt(hover)+0.2,h.y+0.5-H/2);
-    if(p){if(mode.k==='build'){const ok=!canBuildAt(P,mode.type,hover)&&canAfford(P,bldCost(P,mode.type));ctx.globalAlpha=0.9;drawIcon(ctx,mode.type,p.x,p.y,clamp(z*1.6,14,26),ok?TK.good:TK.bad);ctx.globalAlpha=1;}
+    if(p){if(mode.k==='build'){const ok=!canBuildAt(P,mode.type,hover)&&canAfford(P,bldCostAt(P,mode.type,hover));ctx.globalAlpha=0.9;drawIcon(ctx,mode.type,p.x,p.y,clamp(z*1.6,14,26),ok?TK.good:TK.bad);ctx.globalAlpha=1;}
       else{ctx.beginPath();ctx.arc(p.x,p.y,(mode.k==='air'?(mode.kind==='jet'?AIR.jet.radius:0.8):WEAPONS[mode.kind].radius)*z,0,Math.PI*2);ctx.strokeStyle=mode.kind==='heli'?TK.gold:TK.bad;ctx.setLineDash([6,4]);ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);}}
   }
   if(flashT>0){ctx.fillStyle=`rgba(255,244,226,${Math.min(0.55,flashT*2.4)})`;ctx.fillRect(0,0,cw,ch);}
@@ -8637,7 +8678,7 @@ HOOK.news=e=>{
 };
 /* ---------- Forex Factory: the economic calendar, like forexfactory.com: every release by day, with its time, currency, impact,
    Actual, Forecast and Previous, filters, an Up Next countdown, and for each event its details, history and a chart ---------- */
-let ffxView='next',ffxKey='',FFS={imp:{3:1,2:1,1:1,0:1},cur:-1,cat:'all'},FFO=new Set(),ffCalOv=null,ffCalKey='',ffCalH=[],ffDownK='';
+let ffxView='next',ffxKey='',FFS={imp:{3:1,2:1,1:1,0:1},cur:-1,cat:'all'},FFO=new Set(),FFH=new Map(),ffCalOv=null,ffCalKey='',ffCalH=[],ffDownK='';
 try{const v=JSON.parse(localStorage.getItem('ltdt-ff')||'null');if(v&&v.imp)FFS=Object.assign(FFS,v);}catch(e){}
 const FF_CAT={ir:'cb',def:'cb',pm:'cb',gdp:'gr',cpi:'in',tax:'tx',tar:'tx',btx:'tx',shock:'tx',gold:'au',golds:'au',res:'rs',peace:'ev',winter:'ev',asm:'ev',vote:'ev',aid:'ad'};
 const FF_CATN={all:'All',cb:'Central bank',gr:'Growth',in:'Inflation',tx:'Taxes & trade',au:'Gold',ad:'Aid',rs:'Reserve',ev:'Events'};
@@ -8699,7 +8740,7 @@ function ffPass(e){if(!FFS.imp[e.imp])return false;if(FFS.cur>=0&&e.n!==FFS.cur)
 /* is the Actual better or worse for the currency? */
 function ffTone(e){const a=ffNum(e.act);if(a==null)return '';
   if(e.ev==='gdp'||e.ev==='cpi'){const f=ffNum(e.fc);if(f==null)return '';const d=a-f;if(Math.abs(d)<0.05)return '';return (e.ev==='gdp'?d>0:d<0)?'good':'bad';}
-  if(e.ev==='ir'){const p=ffNum(e.prev);if(p==null||a===p)return '';return a>p?'good':'bad';}
+  if(e.ev==='ir'){const p=ffNum(e.fc)??ffNum(e.prev);if(p==null||a===p)return '';return a>p?'good':'bad';}
   if(e.ev==='gold')return 'good';if(e.ev==='golds')return 'bad';return '';}
 function ffCur(e){const n=e.n>=0&&G?G.nations[e.n]:null;return n?{c:n.cur,css:n.css,nm:n.name,me:n.id===ME}:{c:'ALL',css:'#9aa4ae',nm:'Every country',me:false};}
 /* the panel on the map: the next releases, or the latest ones */
@@ -8729,11 +8770,12 @@ function ffCalHTML(){
   return {head,parts,next,r,up};
 }
 function ffDetail(e){
-  const I=FF_INFO[e.ev]||{},hist=NEWS.filter(x=>x.n===e.n&&x.ev===e.ev).slice(-8),nxt=ffUpcoming().find(x=>x.n===e.n&&x.ev===e.ev);
+  /* the history shows the 7 latest releases; More adds 7 older ones at a time and × goes back to 7 */
+  const I=FF_INFO[e.ev]||{},all=NEWS.filter(x=>x.n===e.n&&x.ev===e.ev),fk=ffKey(e),show=Math.min(all.length,Math.max(7,FFH.get(fk)||7)),hist=all.slice(all.length-show),nxt=ffUpcoming().find(x=>x.n===e.n&&x.ev===e.ev);
   const vals=hist.map(x=>ffNum(x.act)).filter(v=>v!=null);let svg='';
   if(vals.length>=2){const W0=220,H0=56,lo=Math.min(...vals),hi=Math.max(...vals),sp=hi-lo||1;const pts=vals.map((v,i)=>`${(i/(vals.length-1)*W0).toFixed(1)},${(H0-4-(v-lo)/sp*(H0-8)).toFixed(1)}`).join(' ');
     svg=`<svg class="ff-sp" viewBox="0 0 ${W0} ${H0}" preserveAspectRatio="none" aria-label="Chart of past releases"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;}
-  const tb=hist.length?`<table class="ff-hist"><thead><tr><th>Date</th><th>Actual</th><th>Forecast</th><th>Previous</th></tr></thead><tbody>${hist.slice().reverse().map(x=>`<tr><td>${esc(x.when||'')} ${x.t!=null?clockT(x.t):''}</td><td class="${ffTone(x)}">${esc(x.act||'')}</td><td>${esc(x.fc||'')}</td><td>${esc(x.prev||'')}</td></tr>`).join('')}</tbody></table>`:'<p class="hint">No past releases yet.</p>';
+  const tb=hist.length?`<table class="ff-hist"><thead><tr><th>Date</th><th>Actual</th><th>Forecast</th><th>Previous</th></tr></thead><tbody>${hist.slice().reverse().map(x=>`<tr><td>${esc(x.when||'')} ${x.t!=null?clockT(x.t):''}</td><td class="${ffTone(x)}">${esc(x.act||'')}</td><td>${esc(x.fc||'')}</td><td>${esc(x.prev||'')}</td></tr>`).join('')}</tbody></table>${all.length>show||show>7?`<div class="ff-hmore">${all.length>show?`<button type="button" class="btn ghost sm" data-ffm="${esc(fk)}">More · ${all.length-show} older</button>`:''}${show>7?`<button type="button" class="btn ghost sm ff-less" data-ffm="${esc(fk)}" data-v="less" aria-label="Show only the 7 latest" title="Show only the 7 latest">× Less</button>`:''}</div>`:''}`:'<p class="hint">No past releases yet.</p>';
   return `<div class="ff-det"><dl><dt>Measures</dt><dd>${esc(I.m||'')}</dd><dt>Usual effect</dt><dd>${esc(I.u||'')}</dd><dt>Frequency</dt><dd>${esc(I.f||'')}</dd><dt>Next release</dt><dd>${nxt?`${esc(nxt.when)} · in <span class="ff-cd" data-t="${nxt.t}"></span>`:'Not scheduled'}</dd><dt>Why traders care</dt><dd>${esc(I.w||'')}</dd></dl><div class="ff-hw"><div class="ff-ht">History</div>${svg}${tb}</div></div>`;
 }
 function ffCalSave(){try{localStorage.setItem('ltdt-ff',JSON.stringify({imp:FFS.imp,cur:FFS.cur,cat:FFS.cat}));}catch(e){}}
@@ -8804,7 +8846,8 @@ function openFFCal(focusK){
     ov.querySelectorAll('[data-fi]').forEach(b=>b.onclick=()=>{const i=+b.dataset.fi;FFS.imp[i]=FFS.imp[i]?0:1;b.setAttribute('aria-pressed',String(!!FFS.imp[i]));ffCalSave();ffCalRender(true);if(FFP.open)ffPickDraw(ov);});
     ov.querySelectorAll('[data-fc]').forEach(b=>b.onclick=()=>{FFS.cat=b.dataset.fc;ov.querySelectorAll('[data-fc]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));ffCalSave();ffCalRender(true);if(FFP.open)ffPickDraw(ov);});
     sel.onchange=()=>{FFS.cur=+sel.value;ffCalSave();ffCalRender(true);if(FFP.open)ffPickDraw(ov);};
-    const tog=t=>{const r=t.closest('.ff-row[data-k]'),k=r&&!r.classList.contains('ff-h')?r.dataset.k:t.closest('.ff-det')?'':ffDownK;ffDownK='';if(!k)return;if(FFO.has(k))FFO.delete(k);else FFO.add(k);ffCalRender('keep');};
+    const tog=t=>{const mb=t.closest('[data-ffm]');if(mb){const k=mb.dataset.ffm;FFH.set(k,mb.dataset.v==='less'?7:Math.max(7,FFH.get(k)||7)+7);ffDownK='';ffCalRender('keep');return;}
+      const r=t.closest('.ff-row[data-k]'),k=r&&!r.classList.contains('ff-h')?r.dataset.k:t.closest('.ff-det')?'':ffDownK;ffDownK='';if(!k)return;if(FFO.has(k))FFO.delete(k);else FFO.add(k);ffCalRender('keep');};
     ov.querySelector('#ffBody').addEventListener('pointerdown',e=>{const r=e.target.closest('.ff-row[data-k]');ffDownK=r?r.dataset.k:'';});
     ov.querySelector('#ffBody').addEventListener('click',e=>tog(e.target));
     ov.querySelector('#ffBody').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tog(e.target);}});
@@ -9366,6 +9409,7 @@ function buildStaticUI(){
   new MutationObserver(()=>document.body.classList.toggle('ledger-min',$('ledger').classList.contains('collapsed'))).observe($('ledger'),{attributes:true,attributeFilter:['class']});
   try{const v=+localStorage.getItem('ltdt-printpct');if([0,25,50,100].includes(v))printPct=v;}catch(e){}
   document.querySelectorAll('#prAmt [data-pp]').forEach(b=>{b.setAttribute('aria-pressed',String(+b.dataset.pp===printPct));b.onclick=()=>{printPct=+b.dataset.pp;document.querySelectorAll('#prAmt [data-pp]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));try{localStorage.setItem('ltdt-printpct',String(printPct));}catch(e){}updateUI();};});
+  document.querySelectorAll('#rigCtl [data-rig]').forEach(b=>b.onclick=()=>issue('rig',+b.dataset.rig));
   $('btnPrint').onclick=()=>issue('pm',printPct);$('btnBuyG').onclick=()=>issue('bg');$('btnSellG').onclick=()=>issue('sg');$('btnBuyCur').onclick=()=>issue('bc');
   document.querySelectorAll('#econ [data-em]').forEach(b=>b.onclick=()=>{econMode=b.dataset.em;document.querySelectorAll('#econ [data-em]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));drawEcon();updateEconLegend();});
   try{const v=+localStorage.getItem('ltdt-econtop');if(v===5||v===10)econTop=v;}catch(e){}
@@ -10028,10 +10072,12 @@ function updateRealm(){
   $('stFood').textContent=`${fmt(P.food)} / ${fmt(P.foodCap)}`;
   for(const [id,v] of [['rtFood',P.rate.food],['rtWood',P.rate.wood],['rtStone',P.rate.stone],['rtOil',P.rate.oil||0],['rtMoney',P.rate.money],['rtRes',P.rate.reserve]]){const el=$(id);el.textContent=fmtRate(v);el.className='n '+(v<-0.05?'neg':'pos');}
   {const pS=P.pwS||PWR_BASE,pD=P.pwD||0,er=P.eRun==null?1:P.eRun,or=P.oRun==null?1:P.oRun;$('stPw').textContent=`${fmt(pS)} / ${fmt(pD)} MW`;const r=$('rtPw');r.textContent=pD>0?Math.round(er*100)+'%':'–';r.className='n '+(er<0.999?'neg':'pos');r.title='How much of the electricity your cities and factories need you have';
-   const k=oilK(P),on=$('oilNote');on.textContent=G.phase!=='play'?'':(k>0?`${P.name} has oil: its land pumps ${fxv(P.oilWell||0)} oil a second${P.b.oilrig?` and ${P.b.oilrig} oil rig${P.b.oilrig>1?'s':''} add more`:''}.`:`There is no oil under ${P.name}'s land: import oil in the Treasury (Import and export) for your cities, factories and power plants.`)+(or<0.999?` Oil is short: cities run at ${Math.round((P.cityF||1)*100)}%.`:'')+(er<0.999?` Electricity is short (${fmt(pS)} of ${fmt(pD)} MW): build a Power Plant, a Hydro Dam or a Solar Farm.`:'')+((P.pwH||0)+(P.pwSo||0)>0?` Electricity: ${fmt(P.pwO||0)} MW from power plants, ${fmt(P.pwH||0)} from dams, ${fmt(P.pwSo||0)} from solar.`:'')+((P.dPowT||0)>G.time?` A disaster cut the grid to ${Math.round((P.dPowK||0.5)*100)}% for ${Math.ceil(P.dPowT-G.time)}s.`:'')+((P.dDryT||0)>G.time?` Drought: harvests are down for ${Math.ceil(P.dDryT-G.time)}s.`:'');}
+   const k=oilK(P),on=$('oilNote');on.textContent=G.phase!=='play'?'':(k>0?`${P.name} has oil: its land pumps ${fxv(P.oilWell||0)} oil a second${P.b.oilrig?` and ${P.b.oilrig} oil rig${P.b.oilrig>1?'s':''} add ${fxv(P.oilRig||0)} more`:''}.`:`There is no oil under ${P.name}'s land: import oil in the Treasury (Import and export) for your cities, factories and power plants.`)+(or<0.999?` Oil is short: cities run at ${Math.round((P.cityF||1)*100)}%.`:'')+(er<0.999?` Electricity is short (${fmt(pS)} of ${fmt(pD)} MW): build a Power Plant, a Hydro Dam or a Solar Farm.`:'')+((P.pwH||0)+(P.pwSo||0)>0?` Electricity: ${fmt(P.pwO||0)} MW from power plants, ${fmt(P.pwH||0)} from dams, ${fmt(P.pwSo||0)} from solar.`:'')+((P.dPowT||0)>G.time?` A disaster cut the grid to ${Math.round((P.dPowK||0.5)*100)}% for ${Math.ceil(P.dPowT-G.time)}s.`:'')+((P.dDryT||0)>G.time?` Drought: harvests are down for ${Math.ceil(P.dDryT-G.time)}s.`:'');}
+  {const rc=$('rigCtl'),nr=P.b.oilrig||0;rc.hidden=!(nr>0&&G.phase==='play');if(!rc.hidden){const v=Math.round((P.rigP==null?1:P.rigP)*100),vt=v+'%';if($('rigV').textContent!==vt)$('rigV').textContent=vt;rc.querySelectorAll('[data-rig]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.rig===v)));
+    $('rigNote').textContent=`Your ${nr} oil rig${nr>1?'s':''} pump${nr>1?'':'s'} ${fxv(P.oilRig||0)} oil a second${v<100?` at ${v}%`:''}. Desert rigs pump the most (about ${RIG_DES} a second each at full power), coastal ones about ${RIG_COAST}. Pump less to keep oil in the ground; once storage is full the extra is sold abroad.`;}}
   $('stWood').textContent=fmt(P.wood);$('stStone').textContent=fmt(P.stone);$('stOil').textContent=fmt(P.oil||0);$('stMoney').textContent=fmt(P.money)+' '+P.cur;$('stRes').textContent=fmt(P.reserve);
   const left=Math.ceil(SEASON_LEN-(G.time%SEASON_LEN));
-  const sup=` Farms: ${P.b.farm} × ${Math.round(FARM_FOOD*P.mods.food)} = ${fmt(P.b.farm*FARM_FOOD*P.mods.food)} food/s.${P.b.port?` Ports: +${(P.portFood||0).toFixed(1)} food/s and +${(P.portFlow||0).toFixed(1)} gold bars/s from docking ships (12 of each per ship).`:''}`;
+  const sup=` Farms: ${P.b.farm} × ${Math.round(FARM_FOOD*P.mods.food)} = ${fmt(P.b.farm*FARM_FOOD*P.mods.food)} food/s.${P.b.port?` Ports: +${(P.portFood||0).toFixed(1)} food/s and +${(P.portFlow||0).toFixed(1)} gold bars/s from docking ships (${SHIP_GOLD} gold bars and ${SHIP_FOOD} food per ship).`:''}`;
   $('seasonNote').textContent=(G.phase!=='play'?'Seasons change every 30 seconds once the war starts.':G.season===3?`Winter: farms grow ${Math.round((1-(1-SEASON_FOOD[3])*P.mods.winter)*100)}% of normal for ${left} more seconds.`:P.starving?'Your food is gone and people are hungry. Build farms or pick smaller rations.':`${SEASONS[G.season]}. ${G.season===2?'Winter comes in '+left+'s: save food now.':'Farms grow '+Math.round(SEASON_FOOD[G.season]*100)+'% of normal.'}`)+(G.phase==='play'?sup:'');
   $('presName').textContent=P.pres+' (you)';
   $('apprVal').textContent=Math.round(P.approval)+'%';$('apprFill').style.width=clamp(P.approval,0,100)+'%';
