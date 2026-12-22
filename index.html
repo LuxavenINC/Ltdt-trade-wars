@@ -1347,6 +1347,8 @@ body.home #ffx{display:none}
 .ff-sp{width:100%;height:56px;color:var(--holo);display:block;margin-bottom:6px}
 .ff-hist{width:100%;border-collapse:collapse;font:500 12px var(--f-num)}.ff-hist th{font:600 10px var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:right;padding:3px 4px}.ff-hist th:first-child,.ff-hist td:first-child{text-align:left}.ff-hist td{text-align:right;padding:3px 4px;border-top:1px solid var(--rule)}
 .ff-leg{margin:0;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}.ff-leg .ff-lt{flex:1 1 100%}
+/* the calendar keeps one size while the game runs behind it, so it does not jump as weeks roll over */
+.modal.ffcal{height:min(900px,calc(100vh - 32px))}.ffcal .ff-body{flex:1 1 auto;min-height:0;max-height:none}
 .ff-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .ff-nav .ff-rm button{min-height:34px;font-size:12.5px;padding:6px 14px}
 .ff-step{display:flex;align-items:stretch;border:1px solid var(--rule-hi);border-radius:2px;overflow:hidden}
@@ -1376,6 +1378,7 @@ body.home #ffx{display:none}
  .modal.ffcal{padding:14px 12px;max-height:calc(100vh - 16px);min-width:0}
  .ff-filters .seg{display:flex;flex-wrap:wrap;width:100%}.ff-filters .seg button{flex:1 1 auto}.ff-filters select{width:100%}
  .ff-top{flex-wrap:wrap}.ff-clock{align-items:flex-start;order:3;flex-basis:100%}
+ .modal.ffcal{height:calc(100vh - 16px)}.ffcal .ff-body{max-height:none}
  .ff-nav .ff-rm{flex:1 1 auto}.ff-step{flex:1 1 100%;order:3}.ff-rng{flex:1;justify-content:center;padding:0 8px}.ff-nav #ffToday{flex:none}
  .ff-pk-y{flex:1 1 100%}.ff-pk-y select{width:100%}.ff-pk-m{grid-template-columns:repeat(4,minmax(0,1fr));flex:1 1 100%}.ff-pk-m button{padding:6px 4px}
  .ff-pk-d{grid-template-columns:repeat(7,minmax(0,1fr))}
@@ -8634,7 +8637,7 @@ HOOK.news=e=>{
 };
 /* ---------- Forex Factory: the economic calendar, like forexfactory.com: every release by day, with its time, currency, impact,
    Actual, Forecast and Previous, filters, an Up Next countdown, and for each event its details, history and a chart ---------- */
-let ffxView='next',ffxKey='',FFS={imp:{3:1,2:1,1:1,0:1},cur:-1,cat:'all'},FFO=new Set(),ffCalOv=null,ffCalKey='';
+let ffxView='next',ffxKey='',FFS={imp:{3:1,2:1,1:1,0:1},cur:-1,cat:'all'},FFO=new Set(),ffCalOv=null,ffCalKey='',ffCalH=[],ffDownK='';
 try{const v=JSON.parse(localStorage.getItem('ltdt-ff')||'null');if(v&&v.imp)FFS=Object.assign(FFS,v);}catch(e){}
 const FF_CAT={ir:'cb',def:'cb',pm:'cb',gdp:'gr',cpi:'in',tax:'tx',tar:'tx',btx:'tx',shock:'tx',gold:'au',golds:'au',res:'rs',peace:'ev',winter:'ev',asm:'ev',vote:'ev',aid:'ad'};
 const FF_CATN={all:'All',cb:'Central bank',gr:'Growth',in:'Inflation',tx:'Taxes & trade',au:'Gold',ad:'Aid',rs:'Reserve',ev:'Events'};
@@ -8712,18 +8715,18 @@ function ffCalHTML(){
   const up=ffUpcoming(),r=ffRange(),inR=e=>{const d=ffDay(e.t);return d>=r.D0&&d<r.D1;};
   const rows=NEWS.filter(e=>ffPass(e)&&inR(e)).sort((a,b)=>a.t-b.t),next=up.find(ffPass),upR=up.filter(e=>ffPass(e)&&inR(e));
   const head=`<div class="ff-row ff-h"><span>Time</span><span>Cur.</span><span>Imp.</span><span>Event</span><span></span><span>Actual</span><span>Forecast</span><span>Previous</span><span>Graph</span></div>`;
-  let h='',day='';
+  const parts=[];let day='';const add=(k,h)=>parts.push({k,h});
   const line=e=>{const c=ffCur(e),imp=['gray','low','med','high'][e.imp]||'low',tone=ffTone(e),fk=ffKey(e),open=FFO.has(fk),isNext=next&&e===next;
-    let r=`<div class="ff-row imp-${imp}${c.me?' me':''}${e.up?' up':''}${isNext?' next':''}${open?' open':''}" data-k="${esc(fk)}" role="button" tabindex="0" aria-expanded="${open}"><span class="ff-t">${e.up?(isNext?`<b>Up next</b><small>in ${mmss(Math.max(0,e.t-G.time))}</small>`:`in ${mmss(Math.max(0,e.t-G.time))}`):clockT(e.t)}</span><span class="ff-c"><i class="sw" style="background:${c.css}"></i>${esc(c.c)}</span><span class="ff-i" title="${FF_IMPN[e.imp]} impact expected"></span><span class="ff-e">${esc(e.title)}${e.cnt>1?` ×${e.cnt}`:''}<small>${esc(c.nm)}${c.me?' (you)':''}${e.note?' · '+esc(e.note):''}</small></span><span class="ff-d" title="Details">▤</span><span class="ff-a ${tone}">${esc(e.act||'')}</span><span class="ff-f">${esc(e.fc||'')}</span><span class="ff-p">${esc(e.prev||'')}</span><span class="ff-g" title="Graph">${e.fx&&Math.abs(e.fx)>=0.0005?`<b class="${e.fx<0?'dn':'up'}">${e.fx<0?'▼':'▲'}${(Math.abs(e.fx)*100).toFixed(1)}%</b>`:'<svg class="ff-gi" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 10.5h14M2 8l4-4 3 2.5L14 2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>'}</span></div>`;
-    if(open)r+=ffDetail(e);return r;};
+    let r=`<div class="ff-row imp-${imp}${c.me?' me':''}${e.up?' up':''}${isNext?' next':''}${open?' open':''}" data-k="${esc(fk)}" role="button" tabindex="0" aria-expanded="${open}"><span class="ff-t">${e.up?(isNext?`<b>Up next</b><small>in <span class="ff-cd" data-t="${e.t}"></span></small>`:`in <span class="ff-cd" data-t="${e.t}"></span>`):clockT(e.t)}</span><span class="ff-c"><i class="sw" style="background:${c.css}"></i>${esc(c.c)}</span><span class="ff-i" title="${FF_IMPN[e.imp]} impact expected"></span><span class="ff-e">${esc(e.title)}${e.cnt>1?` ×${e.cnt}`:''}<small>${esc(c.nm)}${c.me?' (you)':''}${e.note?' · '+esc(e.note):''}</small></span><span class="ff-d" title="Details">▤</span><span class="ff-a ${tone}">${esc(e.act||'')}</span><span class="ff-f">${esc(e.fc||'')}</span><span class="ff-p">${esc(e.prev||'')}</span><span class="ff-g" title="Graph">${e.fx&&Math.abs(e.fx)>=0.0005?`<b class="${e.fx<0?'dn':'up'}">${e.fx<0?'▼':'▲'}${(Math.abs(e.fx)*100).toFixed(1)}%</b>`:'<svg class="ff-gi" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 10.5h14M2 8l4-4 3 2.5L14 2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>'}</span></div>`;
+    add(fk,r);if(open)add('x'+fk,ffDetail(e));};
   const dh=(D,u)=>{const q=ffYMD(D),td=D===r.today;return `<div class="ff-day${u?' up':''}${td?' today':''}"><span>${FF_WD[q.wd]} · ${SEASONS[q.m]} ${q.d}</span><small>Year ${q.y}${td?' · Today':''}</small></div>`;};
-  for(const e of rows){const d=ffDay(e.t);if(d!==day){day=d;h+=dh(d,0);}h+=line(e);}
+  for(const e of rows){const d=ffDay(e.t);if(d!==day){day=d;add('d'+d,dh(d,0));}line(e);}
   const nowIn=r.today>=r.D0&&r.today<r.D1;
-  if(nowIn)h+=`<div class="ff-now"><span>Now · ${esc(ffDateT(r.today))} · ${clockT(G.time)}</span></div>`;day='';
-  for(const e of upR){const d=ffDay(e.t);if(d!==day){day=d;h+=dh(d,1);}h+=line(e);}
+  if(nowIn)add('now',`<div class="ff-now"><span>Now · <span class="ff-nowt"></span></span></div>`);day='';
+  for(const e of upR){const d=ffDay(e.t);if(d!==day){day=d;add('u'+d,dh(d,1));}line(e);}
   if(!rows.length&&!upR.length){const wk=FFR.mode==='week'?'week':'month',fut=r.D0>r.today,flt=!(FFS.cat==='all'&&FFS.cur<0&&[0,1,2,3].every(i=>FFS.imp[i]));
-    h+=`<p class="hint ff-empty">${fut?`Nothing scheduled for this ${wk} yet.`:`No releases this ${wk}${flt?' match these filters':''}.`} Use ‹ › or the date to see other ${wk}s.</p>`;}
-  return {head,body:h,next,r,up};
+    add('empty',`<p class="hint ff-empty">${fut?`Nothing scheduled for this ${wk} yet.`:`No releases this ${wk}${flt?' match these filters':''}.`} Use ‹ › or the date to see other ${wk}s.</p>`);}
+  return {head,parts,next,r,up};
 }
 function ffDetail(e){
   const I=FF_INFO[e.ev]||{},hist=NEWS.filter(x=>x.n===e.n&&x.ev===e.ev).slice(-8),nxt=ffUpcoming().find(x=>x.n===e.n&&x.ev===e.ev);
@@ -8731,21 +8734,29 @@ function ffDetail(e){
   if(vals.length>=2){const W0=220,H0=56,lo=Math.min(...vals),hi=Math.max(...vals),sp=hi-lo||1;const pts=vals.map((v,i)=>`${(i/(vals.length-1)*W0).toFixed(1)},${(H0-4-(v-lo)/sp*(H0-8)).toFixed(1)}`).join(' ');
     svg=`<svg class="ff-sp" viewBox="0 0 ${W0} ${H0}" preserveAspectRatio="none" aria-label="Chart of past releases"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;}
   const tb=hist.length?`<table class="ff-hist"><thead><tr><th>Date</th><th>Actual</th><th>Forecast</th><th>Previous</th></tr></thead><tbody>${hist.slice().reverse().map(x=>`<tr><td>${esc(x.when||'')} ${x.t!=null?clockT(x.t):''}</td><td class="${ffTone(x)}">${esc(x.act||'')}</td><td>${esc(x.fc||'')}</td><td>${esc(x.prev||'')}</td></tr>`).join('')}</tbody></table>`:'<p class="hint">No past releases yet.</p>';
-  return `<div class="ff-det"><dl><dt>Measures</dt><dd>${esc(I.m||'')}</dd><dt>Usual effect</dt><dd>${esc(I.u||'')}</dd><dt>Frequency</dt><dd>${esc(I.f||'')}</dd><dt>Next release</dt><dd>${nxt?`${esc(nxt.when)} · in ${mmss(Math.max(0,nxt.t-G.time))}`:'Not scheduled'}</dd><dt>Why traders care</dt><dd>${esc(I.w||'')}</dd></dl><div class="ff-hw"><div class="ff-ht">History</div>${svg}${tb}</div></div>`;
+  return `<div class="ff-det"><dl><dt>Measures</dt><dd>${esc(I.m||'')}</dd><dt>Usual effect</dt><dd>${esc(I.u||'')}</dd><dt>Frequency</dt><dd>${esc(I.f||'')}</dd><dt>Next release</dt><dd>${nxt?`${esc(nxt.when)} · in <span class="ff-cd" data-t="${nxt.t}"></span>`:'Not scheduled'}</dd><dt>Why traders care</dt><dd>${esc(I.w||'')}</dd></dl><div class="ff-hw"><div class="ff-ht">History</div>${svg}${tb}</div></div>`;
 }
 function ffCalSave(){try{localStorage.setItem('ltdt-ff',JSON.stringify({imp:FFS.imp,cur:FFS.cur,cat:FFS.cat}));}catch(e){}}
 function ffCalRender(force){
   const ov=ffCalOv;if(!ov||!ov.isConnected||!modalOpen||!ov.querySelector('.ffcal'))return false;
-  const x=ffCalHTML(),key=x.body;if(!force&&key===ffCalKey)return true;ffCalKey=key;
-  const box=ov.querySelector('#ffBody'),top=box.scrollTop;
-  ov.querySelector('#ffHead').innerHTML=x.head;box.innerHTML=x.body;
-  ov.querySelector('#ffNext').innerHTML=x.next?`Up next: <b>${esc(ffCur(x.next).c)} ${esc(x.next.title)}</b> in ${mmss(Math.max(0,x.next.t-G.time))}`:'Nothing scheduled';
-  ov.querySelector('#ffDate').textContent=`${ffDateT(ffDay(G.time))} · ${clockT(G.time)}`;
-  ffNavSync(ov,x.r,x.up);
-  if(force==='scroll'){const nw=box.querySelector('.ff-now');if(nw)box.scrollTop=Math.max(0,nw.offsetTop-box.clientHeight*0.55);}else box.scrollTop=top;
+  const x=ffCalHTML(),box=ov.querySelector('#ffBody'),top=box.scrollTop,hd=ov.querySelector('#ffHead'),ks=x.parts.map(p=>p.k).join('\n');
+  if(!hd.firstChild)hd.innerHTML=x.head;
+  const full=force||ks!==ffCalKey||box.children.length!==x.parts.length;
+  if(full){box.innerHTML=x.parts.map(p=>p.h).join('');ffCalKey=ks;ffCalH=x.parts.map(p=>p.h);}
+  else for(let i=0;i<x.parts.length;i++)if(ffCalH[i]!==x.parts[i].h){box.children[i].outerHTML=x.parts[i].h;ffCalH[i]=x.parts[i].h;}
+  ffLive(ov,x);ffNavSync(ov,x.r,x.up);
+  if(force==='scroll'){const nw=box.querySelector('.ff-now');box.scrollTop=nw?Math.max(0,nw.offsetTop-box.clientHeight*0.55):0;}else if(full)box.scrollTop=top;
   return true;
 }
 function ffCalTick(){if(ffCalOv&&!ffCalRender())ffCalOv=null;}
+function ffCalLive(){return !!(ffCalOv&&modalOpen&&ffCalOv.isConnected&&ffCalOv.querySelector('.ffcal'));}
+/* the clocks and countdowns in the open calendar tick in place, so rows are not redrawn every second while the game runs */
+function ffLive(ov,x){
+  const T=G.time,nx=ov.querySelector('#ffNext'),nh=x.next?`Up next: <b>${esc(ffCur(x.next).c)} ${esc(x.next.title)}</b> in <span class="ff-cd" data-t="${x.next.t}"></span>`:'Nothing scheduled';
+  if(nx.dataset.h!==nh){nx.dataset.h=nh;nx.innerHTML=nh;}
+  ov.querySelectorAll('.ff-cd').forEach(el=>{const v=mmss(Math.max(0,+el.dataset.t-T));if(el.textContent!==v)el.textContent=v;});
+  const nt=`${ffDateT(ffDay(T))} · ${clockT(T)}`;ov.querySelectorAll('.ff-nowt').forEach(el=>{if(el.textContent!==nt)el.textContent=nt;});
+  const dt=ov.querySelector('#ffDate');if(dt.textContent!==nt)dt.textContent=nt;}
 function ffNavSync(ov,r,up){
   const L=ffRangeT(r),set=(id,v)=>{const el=ov.querySelector(id);if(el&&el.textContent!==v)el.textContent=v;};set('#ffRngT',L.t);set('#ffRngTag',L.tag);
   const wk=FFR.mode==='week'?'week':'month',mx=ffMaxY(up)*4*FF_DM,b=ov.querySelector('#ffBack'),f=ov.querySelector('#ffFwd'),td=ov.querySelector('#ffToday');
@@ -8782,7 +8793,7 @@ function openFFCal(focusK){
     <div class="ff-filters"><div class="seg mini ff-imp" role="group" aria-label="Impact">${imps}</div><select id="ffCur" aria-label="Currency">${curs}</select><div class="seg mini ff-cat" role="group" aria-label="Event type">${cats}</div></div>
     <div class="ff-table"><div id="ffHead"></div><div class="ff-body" id="ffBody"></div></div>
     <p class="hint ff-leg"><span><span class="ff-i imp-high"></span> High</span><span><span class="ff-i imp-med"></span> Medium</span><span><span class="ff-i imp-low"></span> Low</span><span><span class="ff-i imp-gray"></span> Non-economic</span><span class="ff-lt">Impact on currencies. Tap an event for its details, history and chart. A green Actual is better for the currency than expected, red worse.</span></p>
-  </div>`,ov=>{ffCalOv=ov;ffCalKey='';const sel=ov.querySelector('#ffCur');sel.value=String(FFS.cur);
+  </div>`,ov=>{ffCalOv=ov;ffCalKey='';ffCalH=[];const sel=ov.querySelector('#ffCur');sel.value=String(FFS.cur);
     ov.querySelector('#ffClose').onclick=()=>{ffCalOv=null;closeModal();};
     const go=D=>{FFR.d0=D;ffCalRender('scroll');if(FFP.open)ffPickDraw(ov);};
     ov.querySelector('#ffBack').onclick=()=>{const r=ffRange();go(Math.max(0,r.D0-1));};
@@ -8793,7 +8804,8 @@ function openFFCal(focusK){
     ov.querySelectorAll('[data-fi]').forEach(b=>b.onclick=()=>{const i=+b.dataset.fi;FFS.imp[i]=FFS.imp[i]?0:1;b.setAttribute('aria-pressed',String(!!FFS.imp[i]));ffCalSave();ffCalRender(true);if(FFP.open)ffPickDraw(ov);});
     ov.querySelectorAll('[data-fc]').forEach(b=>b.onclick=()=>{FFS.cat=b.dataset.fc;ov.querySelectorAll('[data-fc]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));ffCalSave();ffCalRender(true);if(FFP.open)ffPickDraw(ov);});
     sel.onchange=()=>{FFS.cur=+sel.value;ffCalSave();ffCalRender(true);if(FFP.open)ffPickDraw(ov);};
-    const tog=t=>{const r=t.closest('.ff-row[data-k]');if(!r||r.classList.contains('ff-h'))return;const k=r.dataset.k;if(FFO.has(k))FFO.delete(k);else FFO.add(k);ffCalRender('keep');};
+    const tog=t=>{const r=t.closest('.ff-row[data-k]'),k=r&&!r.classList.contains('ff-h')?r.dataset.k:t.closest('.ff-det')?'':ffDownK;ffDownK='';if(!k)return;if(FFO.has(k))FFO.delete(k);else FFO.add(k);ffCalRender('keep');};
+    ov.querySelector('#ffBody').addEventListener('pointerdown',e=>{const r=e.target.closest('.ff-row[data-k]');ffDownK=r?r.dataset.k:'';});
     ov.querySelector('#ffBody').addEventListener('click',e=>tog(e.target));
     ov.querySelector('#ffBody').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tog(e.target);}});
     ffCalRender('scroll');
@@ -11816,7 +11828,8 @@ function frame(now){
       demoT+=rdt;if(V3.on)V3.yawT+=rdt*0.05;cam.x=W/2+Math.sin(demoT*0.05)*W*0.22;cam.y=H/2+Math.sin(demoT*0.037)*H*0.18;cam.z=Math.max(fitZ()*1.7,4);
       if(G.over)startDemo();
     }else if(!NET.match){
-      const running=!paused&&!modalOpen;
+      /* the Forex Factory calendar is only a look at the news: the world keeps moving behind it (any other window pauses the game) */
+      const running=!paused&&(!modalOpen||ffCalLive());
       if(running){acc+=rdt*speed;let k=0;while(acc>=DT&&k<10){tick();acc-=DT;k++;}if(k>=10)acc=0;gdt=rdt*speed;}
     }else gdt=rdt;
     animT+=gdt;
