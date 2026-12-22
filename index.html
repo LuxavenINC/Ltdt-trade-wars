@@ -1305,6 +1305,60 @@ em.hos{font-style:normal;font-weight:600}em.hos.h0{color:var(--good)}em.hos.h1{c
 /* the Richest panel: on the map it sits right of the currency chart (below it when there is no room); with the Markets screen open it moves in beside it */
 #rich{position:absolute;top:12px;left:max(16px,env(safe-area-inset-left,0px));width:min(300px,calc(100% - 32px));z-index:3;padding:10px 12px;display:flex;flex-direction:column;gap:6px;max-height:calc(100% - 24px);overflow-y:auto}
 body.home #rich{display:none}
+/* Forex Factory: the panel on the map (like Richest) and the full calendar */
+#ffx{position:absolute;top:12px;left:max(16px,env(safe-area-inset-left,0px));width:min(300px,calc(100% - 32px));z-index:3;padding:10px 12px;display:flex;flex-direction:column;gap:6px;max-height:calc(100% - 24px);overflow-y:auto}
+body.home #ffx{display:none}
+#ffx.min{width:auto;padding:6px 8px}
+#ffx.min .seg,#ffx.min .ff-mini,#ffx.min .ff-open{display:none}
+.ff-mini{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.ff-mini li{display:grid;grid-template-columns:8px 40px minmax(0,1fr) auto;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid var(--rule);font-size:12px;cursor:pointer}
+.ff-mini li:last-child{border-bottom:0}.ff-mini li.empty{display:block;color:var(--muted);cursor:default}
+.ff-mini .ff-c{font:600 11.5px var(--f-num)}.ff-mini .ff-e{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ff-mini .ff-e small,.ff-mini .ff-v small{display:block;font-size:10px;color:var(--muted)}
+.ff-mini .ff-v{text-align:right;font:500 11.5px var(--f-num);white-space:nowrap}.ff-mini li.me .ff-e{color:var(--gold-hi)}
+.ff-i{display:inline-block;width:8px;height:12px;border-radius:2px;background:#e8d44d;flex:none;vertical-align:-1px}
+.imp-med .ff-i,.ff-i.imp-med{background:#f5a524}.imp-high .ff-i,.ff-i.imp-high{background:#ef5350}.imp-gray .ff-i,.ff-i.imp-gray{background:#8a939c}
+.ff-open{align-self:stretch}
+.ff-mini .good,.ff-row .good,.ff-hist .good{color:var(--good)}.ff-mini .bad,.ff-row .bad,.ff-hist .bad{color:var(--bad)}
+.modal.ffcal{width:min(1040px,100%);max-height:calc(100vh - 32px);padding:18px 20px;gap:10px}
+.ff-top{display:flex;align-items:flex-start;gap:12px}.ff-top>div:first-child{flex:1}
+.ff-clock{display:flex;flex-direction:column;align-items:flex-end;font:500 12px var(--f-num);color:var(--muted);gap:2px}.ff-clock b{color:var(--paper)}
+.ff-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ff-filters .seg button{min-height:34px;font-size:12px;padding:6px 9px;display:inline-flex;align-items:center;gap:5px}
+.ff-filters select{font-size:13px;padding:7px 30px 7px 10px}
+.ff-table{display:flex;flex-direction:column;min-height:0;flex:1;border:1px solid var(--rule);border-radius:4px;overflow:hidden}
+.ff-body{overflow-y:auto;max-height:min(60vh,560px)}
+.ff-row{display:grid;grid-template-columns:70px 66px 26px minmax(0,1fr) 24px 82px 82px 82px 62px;gap:4px 8px;align-items:center;padding:7px 10px;border-bottom:1px solid var(--rule);font-size:13px;cursor:pointer}
+.ff-row:hover{background:rgba(94,227,242,.05)}
+.ff-row.ff-h{font:600 10.5px var(--f-ui);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);cursor:default;background:var(--panel-2);position:sticky;top:0}
+.ff-row.ff-h span:nth-child(n+6){text-align:right}
+.ff-row .ff-t{font:500 12px var(--f-num);color:var(--muted)}.ff-row .ff-t b{display:block;color:var(--gold-hi);font-size:11px;text-transform:uppercase;letter-spacing:.06em}.ff-row .ff-t small{display:block}
+.ff-row .ff-c{font:600 12.5px var(--f-num);white-space:nowrap}.ff-row .ff-c .sw{display:inline-block;width:8px;height:8px;border-radius:1px;margin-right:5px;vertical-align:1px}
+.ff-row .ff-e{min-width:0;font-weight:600}.ff-row .ff-e small{display:block;font-weight:400;font-size:11px;color:var(--muted)}
+.ff-row .ff-d{color:var(--muted);text-align:center}.ff-row.open .ff-d{color:var(--holo)}
+.ff-row .ff-a,.ff-row .ff-f,.ff-row .ff-p{text-align:right;font:500 12.5px var(--f-num)}.ff-row .ff-a{font-weight:700}
+.ff-row .ff-g{text-align:right;font:500 11.5px var(--f-num)}.ff-row .ff-g b.dn{color:var(--bad)}.ff-row .ff-g b.up{color:var(--good)}
+.ff-row.me .ff-e{color:var(--gold-hi)}.ff-row.up{background:rgba(255,255,255,.015)}.ff-row.next{box-shadow:inset 3px 0 0 var(--gold)}
+.ff-day{padding:6px 10px;font:600 11px var(--f-ui);letter-spacing:.12em;text-transform:uppercase;color:var(--holo);background:rgba(94,227,242,.06);border-bottom:1px solid var(--rule)}
+.ff-now{display:flex;align-items:center;gap:8px;padding:5px 10px;color:var(--gold);font:600 11px var(--f-ui);letter-spacing:.1em;text-transform:uppercase}.ff-now::before,.ff-now::after{content:'';flex:1;height:1px;background:var(--gold);opacity:.6}
+.ff-det{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px;padding:10px 12px 12px;border-bottom:1px solid var(--rule);background:var(--panel-2);font-size:12.5px}
+.ff-det dl{display:grid;grid-template-columns:120px minmax(0,1fr);gap:5px 10px;margin:0}.ff-det dt{color:var(--muted)}.ff-det dd{margin:0}
+.ff-ht{font:600 10.5px var(--f-ui);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.ff-sp{width:100%;height:56px;color:var(--holo);display:block;margin-bottom:6px}
+.ff-hist{width:100%;border-collapse:collapse;font:500 12px var(--f-num)}.ff-hist th{font:600 10px var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:right;padding:3px 4px}.ff-hist th:first-child,.ff-hist td:first-child{text-align:left}.ff-hist td{text-align:right;padding:3px 4px;border-top:1px solid var(--rule)}
+.ff-leg{margin:0;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}.ff-leg .ff-lt{flex:1 1 100%}
+.ff-gi{width:16px;height:12px;color:var(--muted);vertical-align:middle}.ff-row.open .ff-gi{color:var(--holo)}
+@media (max-width:760px){
+ .modal.ffcal{padding:14px 12px;max-height:calc(100vh - 16px);min-width:0}
+ .ff-filters .seg{display:flex;flex-wrap:wrap;width:100%}.ff-filters .seg button{flex:1 1 auto}.ff-filters select{width:100%}
+ .ff-top{flex-wrap:wrap}.ff-clock{align-items:flex-start;order:3;flex-basis:100%}
+ .ff-row{grid-template-columns:54px minmax(46px,auto) 12px minmax(0,1fr) auto;grid-template-areas:"t c i e e" "t a f p g";padding:7px 8px;gap:3px 6px}
+ .ff-row.ff-h{display:none}.ff-row .ff-t{grid-area:t;align-self:start}.ff-row .ff-c{grid-area:c}.ff-row .ff-i{grid-area:i}.ff-row .ff-e{grid-area:e}.ff-row .ff-d{display:none}
+ .ff-row .ff-a{grid-area:a;text-align:left}.ff-row .ff-f{grid-area:f;text-align:left}.ff-row .ff-p{grid-area:p;text-align:left}.ff-row .ff-g{grid-area:g}
+ .ff-row .ff-a:not(:empty)::before{content:'A ';color:var(--muted);font-weight:400}.ff-row .ff-f:not(:empty)::before{content:'F ';color:var(--muted)}.ff-row .ff-p:not(:empty)::before{content:'P ';color:var(--muted)}
+ .ff-det{grid-template-columns:1fr}.ff-det dl{grid-template-columns:100px minmax(0,1fr)}
+ .ff-body{max-height:62vh}
+}
 #richCv{width:100%;height:110px;display:block}
 #rich.min{width:auto;padding:6px 8px}
 #rich.min #richCv,#rich.min .econ-leg,#rich.min .seg,#rich.min .econ-note{display:none}
@@ -1394,6 +1448,13 @@ body.home #rich{display:none}
       <canvas id="richCv" aria-label="Line chart of the fortunes of the richest traders or CEOs, in US dollars"></canvas>
       <ol class="econ-leg" id="richLeg"></ol>
       <p class="econ-note" id="richNote"></p>
+    </div>
+    <div id="ffx" class="hudbox">
+      <div class="econ-head"><span class="econ-t"><i></i>Forex Factory</span>
+        <div class="seg mini" role="group" aria-label="Which releases"><button type="button" data-fv="next" aria-pressed="true">Next</button><button type="button" data-fv="last" aria-pressed="false">Latest</button></div>
+        <button type="button" class="econ-min" id="ffxMin" aria-label="Minimise the Forex Factory calendar">–</button></div>
+      <ol class="ff-mini" id="ffxList"></ol>
+      <button type="button" class="btn sm ghost ff-open" id="ffxOpen">Full calendar</button>
     </div>
     <button type="button" id="zNorth" class="zb compass" aria-label="Turn the view to face north" title="Tap to face north" hidden><svg viewBox="0 0 20 20" id="zNorthSvg"><path d="M10 2.2l3.1 7.8H6.9z" fill="#ff6b5e" stroke="none"/><path d="M10 17.8l-3.1-7.8h6.2z" fill="currentColor" stroke="none" opacity=".7"/></svg></button>
     <div id="modeChip" class="hudbox" hidden><span id="modeText"></span><button type="button" class="btn ghost sm" id="modeCancel">Cancel</button></div>
@@ -3684,7 +3745,7 @@ function nwPct(x){return Math.round(x*100)+'%';}
 /* AI tax news only for the world reserve and the three biggest economies */
 function nwBig(n){if(G.top===n.id)return true;const g=gdpM(n);let k=0;for(const m of G.nations)if(m.alive&&m!==n&&gdpM(m)>g)k++;return k<3;}
 function nwSg(x){return (x>=0?'+':'')+(x*100).toFixed(1)+'%';}
-function news(n,ev,title,act,prev,imp,fx,fxw,note){HOOK.news({n:n?n.id:-1,ev,title,act:String(act),prev:prev==null?'':String(prev),imp:imp||1,fx:fx||0,fxw:fxw||'',note:note||'',t:G.time,when:`Y${G.year} ${SEASONS[G.season]}`});}
+function news(n,ev,title,act,prev,imp,fx,fxw,note,fc){HOOK.news({n:n?n.id:-1,ev,title,act:String(act),prev:prev==null?'':String(prev),fc:fc==null?'':String(fc),imp:imp||1,fx:fx||0,fxw:fxw||'',note:note||'',t:G.time,when:`Y${G.year} ${SEASONS[G.season]}`});}
 /* a player raising a tax by 5 points or more is big news: every other currency dips (up to TAXSHOCK_MAX, more for a bigger hike and a
    bigger economy; half as much for nations whose gold and oil are worth more than their cash) and recovers after. AIs hit by 1% or
    more defend their currency: interest rate 9% for a minute and a gold buyback. Players hit get a message saying how to defend */
@@ -3701,9 +3762,14 @@ function taxShock(A,what,o,v){
       if(!D.locked&&!(D.sCap>0)&&D.reserve>=50){const r=buyCurrency(D);if(r&&r.amt)bb=`bought back ${fmt(r.amt)} ${D.cur} with gold`;}
       news(D,'def',`Central Bank Defends the ${D.cur}`,nwPct(D.irate),nwPct(or),2,-d,'own',`after ${A.name}'s hike${bb?' · '+bb:''}`);}}
 }
-/* once a year: GDP growth for the five biggest economies, the world reserve and every player */
+/* once a year: GDP growth and the price level (inflation) for the five biggest economies, the world reserve and every player, each with
+   the forecast made in winter (its pace so far, carried to a full year) */
 function newsGdp(){const al=G.nations.filter(n=>n.alive),big=new Set(al.slice().sort((a,b)=>gdpM(b)-gdpM(a)).slice(0,5).map(n=>n.id));
-  for(const n of al){const g=gdpM(n);if(n.gdpY>0&&(big.has(n.id)||n.human||G.top===n.id)){const gr=g/n.gdpY-1;news(n,'gdp','GDP Growth y/y',nwSg(gr),n.gdpG!=null?nwSg(n.gdpG):'',n.human||G.top===n.id?2:1);n.gdpG=gr;}n.gdpY=g;}}
+  for(const n of al){const g=gdpM(n),pl=FX0/Math.max(0.01,n.fx),show=big.has(n.id)||n.human||G.top===n.id,imp=n.human||G.top===n.id?2:1;
+    if(n.gdpY>0&&show){const gr=g/n.gdpY-1;news(n,'gdp','GDP Growth y/y',nwSg(gr),n.gdpG!=null?nwSg(n.gdpG):'',imp,0,'','',n.gdpF!=null?nwSg(n.gdpF):'');n.gdpG=gr;}
+    if(n.plY>0&&show){const pr=pl/n.plY-1;news(n,'cpi','Price Level (Inflation) y/y',nwSg(pr),n.plG!=null?nwSg(n.plG):'',imp,0,'','',n.plF!=null?nwSg(n.plF):'');n.plG=pr;}
+    n.gdpY=g;n.plY=pl;n.gdpF=null;n.plF=null;}}
+function newsFc(){for(const n of G.nations){if(!n.alive)continue;if(n.gdpY>0)n.gdpF=Math.pow(gdpM(n)/n.gdpY,4/3)-1;if(n.plY>0)n.plF=Math.pow(FX0/Math.max(0.01,n.fx)/n.plY,4/3)-1;}}
 function reserveTier(n){if(!n.alive)return 0;if(n.reserve>=RES_GOLD&&n.oil>=RES_OIL)return 2;return n.reserve>=RES_TEMP||n.oil>=RES_TEMP?1:0;}
 /* attacking the reserve nation knocks its currency down 10-20%; city taxes, gold backing and oil reserves shield part of the hit */
 function warShield(n){const g=Math.min(0.4,n.reserve/RES_GOLD*0.4),o=Math.min(0.3,n.oil/RES_OIL*0.3),v=n.b&&n.b.gov?0.85:1;return Math.min(0.9,1-(1-(n.shield||0))*(1-g)*(1-o)*v);}
@@ -5504,6 +5570,7 @@ function tick(){
     if(s===0&&G.year>=G.cardYear){G.cardYear=G.year+2;for(const n of G.nations)if(n.alive)grantCard(n);}
     if(s===0)holdElections();
     if(s===0)newsGdp();
+    if(s===3)newsFc();
     if(s===0&&G.year>=ASM_EVERY&&G.year%ASM_EVERY===0)openAssembly();
   }
   if(G.asm&&!G.asm.done&&G.time>=G.asm.end-1e-9)closeAssembly();
@@ -6575,7 +6642,7 @@ function hudSafe(){
     const a=[r.left-cr.left,r.top-cr.top,r.right-cr.left,r.bottom-cr.top];return a[2]<0||a[3]<0||a[0]>cw||a[1]>ch?null:a;};
   for(const id of ['armyBar','warBar','walkPad','modeChip','asmChip','spawnBanner']){const a=rect($(id));if(a){R.push(a);if(a[1]>ch*0.4)y1=Math.min(y1,a[1]);}}
   document.querySelectorAll('#dock .zb').forEach(el=>{const a=rect(el);if(a){R.push(a);if(a[0]>cw*0.6)x1=Math.min(x1,a[0]);}});
-  for(const el of [$('econ'),$('rich'),document.querySelector('.compass'),document.querySelector('#dock .zoom.open .ztray'),...document.querySelectorAll('#toasts .toast')]){const a=rect(el);if(a)R.push(a);}
+  for(const el of [$('econ'),$('rich'),$('ffx'),document.querySelector('.compass'),document.querySelector('#dock .zoom.open .ztray'),...document.querySelectorAll('#toasts .toast')]){const a=rect(el);if(a)R.push(a);}
   const m=28;let box=[m,m,x1-m,y1-m];if(box[2]-box[0]<120||box[3]-box[1]<100)box=[m,m,cw-m,ch-m];
   HUDS={t:now,cw,ch,R,box};return HUDS;
 }
@@ -8394,6 +8461,16 @@ function placeRich(){
   const er=e.getBoundingClientRect(),Lx=er.right-st.left+10,w=r.offsetWidth;
   if(Lx+w<=st.width-8){r.style.left=Math.round(Lx)+'px';r.style.top=Math.round(er.top-st.top)+'px';}
   else{r.style.left=Math.round(er.left-st.left)+'px';r.style.top=Math.round(er.bottom-st.top+8)+'px';}
+  placeFfx();
+}
+/* the Forex Factory panel sits right of the Richest panel (or the currency chart), or under them when there is no room */
+function placeFfx(){
+  const f=$('ffx');if(!f||f.parentNode!==stage)return;const st=stage.getBoundingClientRect(),r=$('rich'),e=$('econ');
+  const ref=r&&r.parentNode===stage&&r.offsetWidth?r:e&&e.parentNode===stage&&e.offsetWidth?e:null;
+  if(!ref){f.style.left='';f.style.top='';return;}
+  const rr=ref.getBoundingClientRect(),Lx=rr.right-st.left+10,w=f.offsetWidth;
+  if(Lx+w<=st.width-8){f.style.left=Math.round(Lx)+'px';f.style.top=Math.round(rr.top-st.top)+'px';}
+  else{let bot=rr.bottom;for(const q of [e,r])if(q&&q.parentNode===stage&&q.offsetWidth)bot=Math.max(bot,q.getBoundingClientRect().bottom);f.style.left=Math.round((e&&e.parentNode===stage&&e.offsetWidth?e:ref).getBoundingClientRect().left-st.left)+'px';f.style.top=Math.round(bot-st.top+8)+'px';}
 }
 /* with the Markets screen open the panel moves in beside it (under the chart on phones) and back onto the map afterwards */
 function richToSheet(on){
@@ -8470,16 +8547,129 @@ HOOK.nuke=nk=>{
 };
 
 /* ---------- Chronicle: world events plus every move of every nation ---------- */
-let CH=[],chKey=new Map(),chDirty=true,chFilter='news',chNation=-1,chRe=null,chLastR=0,NEWS=[];
+let CH=[],chKey=new Map(),chDirty=true,chFilter='news',chNation=-1,chRe=null,chLastR=0,NEWS=[],NEWSN=0;
 try{const v=localStorage.getItem('ltdt-chf');if(['news','all','mv','ev'].includes(v))chFilter=v;}catch(e){}
 const CH_HINT={news:'Economic news, like Forex Factory: red is big for currencies, orange medium, yellow small. Actual is the new value, Previous the old one.',all:'World events and every move by every nation, newest first.',mv:'Every move by every nation: builds, attacks, policies and trades.',ev:'Only world events: wars, disasters, elections and the World Assembly.'};
 /* the news: repeats by the same nation within a minute (three for small news) merge into one line (with the first Previous) */
 HOOK.news=e=>{
   if(!G||G.demo||G.replay)return;const k=e.n+'|'+e.ev;
   if(!['shock','res','def','gdp'].includes(e.ev))for(let i=NEWS.length-1;i>=0&&i>=NEWS.length-40;i--){const o=NEWS[i];if(o.k===k&&e.t-o.t<=(e.imp<=1&&o.imp<=1?180:60)){o.act=e.act;o.t=e.t;o.when=e.when;o.imp=Math.max(o.imp,e.imp);o.cnt=(o.cnt||1)+1;o.fx=(o.fx||0)+(e.fx||0);NEWS.splice(i,1);NEWS.push(o);chDirty=true;return;}}
-  NEWS.push(Object.assign({k},e));if(NEWS.length>300)NEWS.splice(0,NEWS.length-300);chDirty=true;
+  NEWS.push(Object.assign({k,id:++NEWSN},e));if(NEWS.length>300)NEWS.splice(0,NEWS.length-300);chDirty=true;
   if(e.imp>=2&&e.n!==ME&&!(activeTab==='chronicle'&&chFilter==='news')){const t=document.querySelector('.tab[data-tab="chronicle"]');if(t)t.classList.add('nw-dot');}
 };
+/* ---------- Forex Factory: the economic calendar, like forexfactory.com: every release by day, with its time, currency, impact,
+   Actual, Forecast and Previous, filters, an Up Next countdown, and for each event its details, history and a chart ---------- */
+let ffxView='next',ffxKey='',FFS={imp:{3:1,2:1,1:1,0:1},cur:-1,cat:'all'},FFO=new Set(),ffCalOv=null,ffCalKey='';
+try{const v=JSON.parse(localStorage.getItem('ltdt-ff')||'null');if(v&&v.imp)FFS=Object.assign(FFS,v);}catch(e){}
+const FF_CAT={ir:'cb',def:'cb',pm:'cb',gdp:'gr',cpi:'in',tax:'tx',tar:'tx',btx:'tx',shock:'tx',gold:'au',golds:'au',res:'rs',peace:'ev',winter:'ev',asm:'ev',vote:'ev'};
+const FF_CATN={all:'All',cb:'Central bank',gr:'Growth',in:'Inflation',tx:'Taxes & trade',au:'Gold',rs:'Reserve',ev:'Events'};
+const FF_IMPN=['Non-economic','Low','Medium','High'];
+const FF_INFO={
+  ir:{m:'The interest rate the central bank sets.',u:'Actual above Previous is good for the currency.',f:'Whenever the central bank decides. AI central banks change it at most every 30 seconds.',w:"Higher rates pull money in and lift the currency. The world reserve's rate moves every other currency too: 9% weakens them about 6%, 3% lifts them about 3%."},
+  def:{m:'A central bank stepping in to hold up its currency after another country\'s big tax hike.',u:'It props the currency back up.',f:'When a player raises a tax by 5 points or more.',w:'AI central banks raise their rate to 9% for a minute and buy their currency back with gold.'},
+  pm:{m:'New money the central bank printed, and how much of it gold and oil back.',u:'Unbacked printing is bad for the currency.',f:'Whenever the central bank prints.',w:"Printing past the gold and oil behind it makes the currency fall and prices rise. The world reserve's printing drags other currencies down too."},
+  gdp:{m:'Change in the value of everything the country makes, from one year to the next.',u:'Actual above Forecast shows a stronger economy.',f:'Yearly, as each new year starts. The forecast follows the pace so far and is fixed in winter.',w:"The biggest gauge of an economy's health. In this game more output also puts more money in circulation, so growth without more gold can weaken the currency."},
+  cpi:{m:'Change in the price level, from one year to the next: how much less the currency buys.',u:'Actual above Forecast is bad for the currency.',f:'Yearly, as each new year starts. The forecast follows the pace so far and is fixed in winter.',w:'Rising prices mean the money buys less: the currency is losing value against the world.'},
+  tax:{m:'The income tax rate.',u:'A player raising it by 5 points or more makes other currencies dip.',f:'Whenever the government changes it.',w:'More tax fills the treasury but slows work. Big hikes shake other currencies and make AI central banks defend theirs.'},
+  tar:{m:'The tariff on trade ships.',u:'A player raising it by 5 points or more makes other currencies dip.',f:'Whenever the government changes it.',w:'Tariffs earn money from trade and back the currency for about a minute; big hikes shake trading partners.'},
+  btx:{m:'The tax on water, electric and other bills.',u:'A player raising it by 5 points or more makes other currencies dip.',f:'Whenever the government changes it.',w:'It raises living costs at home; big hikes shake other currencies.'},
+  shock:{m:'A tax hike of 5 points or more by a player.',u:'Other currencies dip, by up to 6%.',f:'When it happens.',w:'AI central banks defend their currencies with a 9% rate for a minute and a gold buyback.'},
+  gold:{m:'Gold bars a central bank bought from the World Bank.',u:'Good for the currency: gold backs it.',f:'When a central bank buys 500 bars or more.',w:'Gold is the strongest backing a currency can have.'},
+  golds:{m:'Gold bars a central bank sold to the World Bank.',u:'Bad for the currency: less gold behind it.',f:'When a central bank sells 500 bars or more.',w:'Selling gold raises cash but weakens what backs the money.'},
+  res:{m:'Which currency is the world reserve.',u:'Good for the new reserve.',f:'When the strongest currency with enough gold and oil changes.',w:"The reserve's printing and interest rate move every other currency."},
+  peace:{m:'The end of the opening peace treaty.',u:'Uncertain: war begins.',f:'Once a game.',w:'From then on nations can attack each other, and oil gets dearer in war.'},
+  winter:{m:'Winter: harvests fall until spring.',u:'Food gets dearer.',f:'Every year.',w:'Nations short of food buy more of it, and food prices rise.'},
+  asm:{m:'The World Assembly meets and votes on sanctions.',u:'Bad for the currency it sanctions.',f:`Every ${ASM_EVERY} years.`,w:'Sanctioned nations are locked out of markets and cannot buy gold.'},
+  vote:{m:'Elections decide who leads the country.',u:'A new leader can change taxes and interest rates.',f:"When each country's term ends.",w:'New governments bring new policies.'}};
+function ffKey(e){return e.up?e.k:'n'+e.id;}
+function ffWhen(t){return `Y${Math.floor(t/(SEASON_LEN*4)+1e-9)+1} ${SEASONS[Math.floor(t/SEASON_LEN+1e-9)%4]}`;}
+function ffNum(v){if(!v)return null;const m=String(v).replace('−','-').match(/[-+]?\d+(\.\d+)?/);return m?parseFloat(m[0]):null;}
+/* what is coming: next year's GDP and price-level releases, elections, the World Assembly, winter and the end of the peace */
+function ffUpcoming(){
+  if(!G||G.demo)return [];const out=[],YL=SEASON_LEN*4,tY=G.year*YL,al=G.nations.filter(n=>n.alive);
+  const big=new Set(al.slice().sort((a,b)=>gdpM(b)-gdpM(a)).slice(0,5).map(n=>n.id)),fr=(G.time-(G.year-1)*YL)/YL;
+  const pace=(v0,v1)=>fr>=0.25&&v0>0?nwSg(Math.pow(v1/v0,1/fr)-1):'';
+  for(const n of al){const show=big.has(n.id)||n.human||G.top===n.id,imp=n.human||G.top===n.id?2:1;
+    if(show&&n.gdpY>0)out.push({up:1,k:`u|${n.id}|gdp`,n:n.id,ev:'gdp',title:'GDP Growth y/y',act:'',fc:n.gdpF!=null?nwSg(n.gdpF):pace(n.gdpY,gdpM(n)),prev:n.gdpG!=null?nwSg(n.gdpG):'',imp,t:tY});
+    if(show&&n.plY>0)out.push({up:1,k:`u|${n.id}|cpi`,n:n.id,ev:'cpi',title:'Price Level (Inflation) y/y',act:'',fc:n.plF!=null?nwSg(n.plF):pace(n.plY,FX0/Math.max(0.01,n.fx)),prev:n.plG!=null?nwSg(n.plG):'',imp,t:tY});
+    if((show||n.human)&&n.vote!=null&&n.vote<=G.year+1&&!(n.opp>0))out.push({up:1,k:`u|${n.id}|vote`,n:n.id,ev:'vote',title:'Elections',act:'',fc:'',prev:'',imp:0,t:tY});}
+  if(G.phase==='play'&&G.time<G.peaceT)out.push({up:1,k:'u|-1|peace',n:-1,ev:'peace',title:'Peace Treaty Ends',act:'',fc:'',prev:'',imp:3,t:G.peaceT});
+  {const tW=(G.year-1)*YL+SEASON_LEN*3;if(G.time<tW)out.push({up:1,k:'u|-1|winter',n:-1,ev:'winter',title:'Winter Begins',act:'',fc:'',prev:'',imp:1,t:tW});}
+  {const ay=Math.max(ASM_EVERY,(Math.floor(G.year/ASM_EVERY)+1)*ASM_EVERY);out.push({up:1,k:'u|-1|asm',n:-1,ev:'asm',title:'World Assembly Session',act:'',fc:'',prev:'',imp:2,t:(ay-1)*YL});}
+  for(const e of out)e.when=ffWhen(e.t);
+  return out.sort((a,b)=>a.t-b.t);
+}
+function ffPass(e){if(!FFS.imp[e.imp])return false;if(FFS.cur>=0&&e.n!==FFS.cur)return false;if(FFS.cat!=='all'&&FF_CAT[e.ev]!==FFS.cat)return false;return true;}
+/* is the Actual better or worse for the currency? */
+function ffTone(e){const a=ffNum(e.act);if(a==null)return '';
+  if(e.ev==='gdp'||e.ev==='cpi'){const f=ffNum(e.fc);if(f==null)return '';const d=a-f;if(Math.abs(d)<0.05)return '';return (e.ev==='gdp'?d>0:d<0)?'good':'bad';}
+  if(e.ev==='ir'){const p=ffNum(e.prev);if(p==null||a===p)return '';return a>p?'good':'bad';}
+  if(e.ev==='gold')return 'good';if(e.ev==='golds')return 'bad';return '';}
+function ffCur(e){const n=e.n>=0&&G?G.nations[e.n]:null;return n?{c:n.cur,css:n.css,nm:n.name,me:n.id===ME}:{c:'ALL',css:'#9aa4ae',nm:'Every country',me:false};}
+/* the panel on the map: the next releases, or the latest ones */
+function ffxRender(force){
+  const f=$('ffx');if(!f||!G||G.demo||f.classList.contains('min'))return;const ul=$('ffxList');
+  let rows;if(ffxView==='next')rows=ffUpcoming().slice(0,6);else{rows=[];for(let i=NEWS.length-1;i>=0&&rows.length<6;i--)rows.push(NEWS[i]);}
+  const h=rows.length?rows.map(e=>{const c=ffCur(e),imp=['gray','low','med','high'][e.imp]||'low',tone=ffTone(e);
+    return `<li data-k="${esc(ffKey(e))}" class="imp-${imp}${c.me?' me':''}" title="${FF_IMPN[e.imp]||''} impact"><span class="ff-i"></span><span class="ff-c">${esc(c.c)}</span><span class="ff-e">${esc(e.title)}<small>${e.up?`in ${mmss(Math.max(0,e.t-G.time))}`:esc(e.when||'')+(e.t!=null?' '+clockT(e.t):'')}</small></span><span class="ff-v">${e.up&&!e.fc&&!e.prev?'':`${e.up?`F ${esc(e.fc||'–')}`:`<b class="${tone}">${esc(e.act)}</b>`}<small>P ${esc(e.prev||'–')}</small>`}</span></li>`;}).join(''):`<li class="empty">${ffxView==='next'?'Nothing scheduled yet.':'No releases yet.'}</li>`;
+  if(force||h!==ffxKey){ffxKey=h;ul.innerHTML=h;}
+}
+/* the full calendar */
+function ffCalHTML(){
+  const up=ffUpcoming(),past=NEWS.slice(-150);let rows=[];for(const e of past)if(ffPass(e))rows.push(e);
+  const next=up.find(ffPass),upR=up.filter(ffPass);
+  const head=`<div class="ff-row ff-h"><span>Time</span><span>Cur.</span><span>Imp.</span><span>Event</span><span></span><span>Actual</span><span>Forecast</span><span>Previous</span><span>Graph</span></div>`;
+  let h='',day='';
+  const line=e=>{const c=ffCur(e),imp=['gray','low','med','high'][e.imp]||'low',tone=ffTone(e),fk=ffKey(e),open=FFO.has(fk),isNext=next&&e===next;
+    let r=`<div class="ff-row imp-${imp}${c.me?' me':''}${e.up?' up':''}${isNext?' next':''}${open?' open':''}" data-k="${esc(fk)}" role="button" tabindex="0" aria-expanded="${open}"><span class="ff-t">${e.up?(isNext?`<b>Up next</b><small>in ${mmss(Math.max(0,e.t-G.time))}</small>`:`in ${mmss(Math.max(0,e.t-G.time))}`):clockT(e.t)}</span><span class="ff-c"><i class="sw" style="background:${c.css}"></i>${esc(c.c)}</span><span class="ff-i" title="${FF_IMPN[e.imp]} impact expected"></span><span class="ff-e">${esc(e.title)}${e.cnt>1?` ×${e.cnt}`:''}<small>${esc(c.nm)}${c.me?' (you)':''}${e.note?' · '+esc(e.note):''}</small></span><span class="ff-d" title="Details">▤</span><span class="ff-a ${tone}">${esc(e.act||'')}</span><span class="ff-f">${esc(e.fc||'')}</span><span class="ff-p">${esc(e.prev||'')}</span><span class="ff-g" title="Graph">${e.fx&&Math.abs(e.fx)>=0.0005?`<b class="${e.fx<0?'dn':'up'}">${e.fx<0?'▼':'▲'}${(Math.abs(e.fx)*100).toFixed(1)}%</b>`:'<svg class="ff-gi" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 10.5h14M2 8l4-4 3 2.5L14 2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>'}</span></div>`;
+    if(open)r+=ffDetail(e);return r;};
+  for(const e of rows){const d=e.when||ffWhen(e.t);if(d!==day){day=d;h+=`<div class="ff-day">${esc(d)}</div>`;}h+=line(e);}
+  h+=`<div class="ff-now"><span>Now · ${esc(ffWhen(G.time))} ${clockT(G.time)}</span></div>`;day='';
+  for(const e of upR){const d=e.when;if(d!==day){day=d;h+=`<div class="ff-day up">${esc(d)}</div>`;}h+=line(e);}
+  if(!rows.length&&!upR.length)h+='<p class="hint">Nothing matches these filters.</p>';
+  return {head,body:h,next};
+}
+function ffDetail(e){
+  const I=FF_INFO[e.ev]||{},hist=NEWS.filter(x=>x.n===e.n&&x.ev===e.ev).slice(-8),nxt=ffUpcoming().find(x=>x.n===e.n&&x.ev===e.ev);
+  const vals=hist.map(x=>ffNum(x.act)).filter(v=>v!=null);let svg='';
+  if(vals.length>=2){const W0=220,H0=56,lo=Math.min(...vals),hi=Math.max(...vals),sp=hi-lo||1;const pts=vals.map((v,i)=>`${(i/(vals.length-1)*W0).toFixed(1)},${(H0-4-(v-lo)/sp*(H0-8)).toFixed(1)}`).join(' ');
+    svg=`<svg class="ff-sp" viewBox="0 0 ${W0} ${H0}" preserveAspectRatio="none" aria-label="Chart of past releases"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;}
+  const tb=hist.length?`<table class="ff-hist"><thead><tr><th>Date</th><th>Actual</th><th>Forecast</th><th>Previous</th></tr></thead><tbody>${hist.slice().reverse().map(x=>`<tr><td>${esc(x.when||'')} ${x.t!=null?clockT(x.t):''}</td><td class="${ffTone(x)}">${esc(x.act||'')}</td><td>${esc(x.fc||'')}</td><td>${esc(x.prev||'')}</td></tr>`).join('')}</tbody></table>`:'<p class="hint">No past releases yet.</p>';
+  return `<div class="ff-det"><dl><dt>Measures</dt><dd>${esc(I.m||'')}</dd><dt>Usual effect</dt><dd>${esc(I.u||'')}</dd><dt>Frequency</dt><dd>${esc(I.f||'')}</dd><dt>Next release</dt><dd>${nxt?`${esc(nxt.when)} · in ${mmss(Math.max(0,nxt.t-G.time))}`:'Not scheduled'}</dd><dt>Why traders care</dt><dd>${esc(I.w||'')}</dd></dl><div class="ff-hw"><div class="ff-ht">History</div>${svg}${tb}</div></div>`;
+}
+function ffCalSave(){try{localStorage.setItem('ltdt-ff',JSON.stringify({imp:FFS.imp,cur:FFS.cur,cat:FFS.cat}));}catch(e){}}
+function ffCalRender(force){
+  const ov=ffCalOv;if(!ov||!ov.isConnected||!modalOpen||!ov.querySelector('.ffcal'))return false;
+  const x=ffCalHTML(),key=x.body;if(!force&&key===ffCalKey)return true;ffCalKey=key;
+  const box=ov.querySelector('#ffBody'),top=box.scrollTop;
+  ov.querySelector('#ffHead').innerHTML=x.head;box.innerHTML=x.body;
+  ov.querySelector('#ffNext').innerHTML=x.next?`Up next: <b>${esc(ffCur(x.next).c)} ${esc(x.next.title)}</b> in ${mmss(Math.max(0,x.next.t-G.time))}`:'Nothing scheduled';
+  ov.querySelector('#ffDate').textContent=`${ffWhen(G.time)} · ${clockT(G.time)}`;
+  if(force==='scroll'){const nw=box.querySelector('.ff-now');if(nw)box.scrollTop=Math.max(0,nw.offsetTop-box.clientHeight*0.55);}else box.scrollTop=top;
+  return true;
+}
+function ffCalTick(){if(ffCalOv&&!ffCalRender())ffCalOv=null;}
+function openFFCal(focusK){
+  if(!G||G.demo)return;if(focusK){FFO.add(focusK);}
+  const imps=[3,2,1,0].map(i=>`<button type="button" data-fi="${i}" class="imp-${['gray','low','med','high'][i]}" aria-pressed="${!!FFS.imp[i]}"><span class="ff-i"></span>${FF_IMPN[i]}</button>`).join('');
+  const cats=Object.keys(FF_CATN).map(k=>`<button type="button" data-fc="${k}" aria-pressed="${FFS.cat===k}">${FF_CATN[k]}</button>`).join('');
+  const curs=`<option value="-1">All currencies</option>`+G.nations.filter(n=>n.alive).map(n=>`<option value="${n.id}">${esc(n.cur)} · ${esc(n.name)}${n.id===ME?' (you)':''}</option>`).join('');
+  openModal(`<div class="modal hudbox ffcal" role="dialog" aria-modal="true" aria-labelledby="ffTitle">
+    <div class="ff-top"><div><div class="kicker">Forex Factory</div><h2 class="mtitle" id="ffTitle">Calendar</h2></div><div class="ff-clock"><span id="ffDate"></span><span id="ffNext"></span></div><button type="button" class="btn ghost sm" id="ffClose" data-autofocus>Close</button></div>
+    <div class="ff-filters"><div class="seg mini ff-imp" role="group" aria-label="Impact">${imps}</div><select id="ffCur" aria-label="Currency">${curs}</select><div class="seg mini ff-cat" role="group" aria-label="Event type">${cats}</div></div>
+    <div class="ff-table"><div id="ffHead"></div><div class="ff-body" id="ffBody"></div></div>
+    <p class="hint ff-leg"><span><span class="ff-i imp-high"></span> High</span><span><span class="ff-i imp-med"></span> Medium</span><span><span class="ff-i imp-low"></span> Low</span><span><span class="ff-i imp-gray"></span> Non-economic</span><span class="ff-lt">Impact on currencies. Tap an event for its details, history and chart. A green Actual is better for the currency than expected, red worse.</span></p>
+  </div>`,ov=>{ffCalOv=ov;ffCalKey='';const sel=ov.querySelector('#ffCur');sel.value=String(FFS.cur);
+    ov.querySelector('#ffClose').onclick=()=>{ffCalOv=null;closeModal();};
+    ov.querySelectorAll('[data-fi]').forEach(b=>b.onclick=()=>{const i=+b.dataset.fi;FFS.imp[i]=FFS.imp[i]?0:1;b.setAttribute('aria-pressed',String(!!FFS.imp[i]));ffCalSave();ffCalRender(true);});
+    ov.querySelectorAll('[data-fc]').forEach(b=>b.onclick=()=>{FFS.cat=b.dataset.fc;ov.querySelectorAll('[data-fc]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));ffCalSave();ffCalRender(true);});
+    sel.onchange=()=>{FFS.cur=+sel.value;ffCalSave();ffCalRender(true);};
+    const tog=t=>{const r=t.closest('.ff-row[data-k]');if(!r||r.classList.contains('ff-h'))return;const k=r.dataset.k;if(FFO.has(k))FFO.delete(k);else FFO.add(k);ffCalRender('keep');};
+    ov.querySelector('#ffBody').addEventListener('click',e=>tog(e.target));
+    ov.querySelector('#ffBody').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tog(e.target);}});
+    ffCalRender('scroll');
+    if(focusK){const r=ov.querySelector(`.ff-row[data-k="${CSS.escape(focusK)}"]`);if(r)r.scrollIntoView({block:'center'});}});
+}
 function newsLine(e){
   const n=e.n>=0?G.nations[e.n]:null,mine=n&&n.id===ME,imp=['low','low','med','high'][e.imp]||'low';
   const mvT=Math.abs(e.fx||0)>=0.0005?`<b class="${e.fx<0?'dn':'up'}">${e.fx<0?'▼':'▲'} ${(Math.abs(e.fx)*100).toFixed(Math.abs(e.fx)<0.1?1:0)}%</b>${e.fxw==='others'?'<small>others</small>':''}`:'';
@@ -9116,6 +9306,17 @@ function buildStaticUI(){
    $('richMin').onclick=()=>{if(phoneOpen()){openMarkets();return;}richMinSet(!r.classList.contains('min'));};
    r.querySelector('.econ-t').addEventListener('click',()=>{if(phoneOpen())openMarkets();else if(r.classList.contains('min')&&r.parentNode===stage)richMinSet(false);});
    window.addEventListener('resize',()=>placeRich());}
+  /* the Forex Factory panel: next releases or the latest ones, fold it away; on phones its folded chip opens the full calendar */
+  {const f=$('ffx');let m=null;try{m=localStorage.getItem('ltdt-ffx-min');}catch(e){}f.classList.toggle('min',m==null?window.matchMedia(PHONE_MQ).matches:m==='1');$('ffxMin').textContent=f.classList.contains('min')?'+':'–';
+   try{const v=localStorage.getItem('ltdt-ffx-v');if(v==='next'||v==='last')ffxView=v;}catch(e){}
+   f.querySelectorAll('[data-fv]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.fv===ffxView));b.onclick=()=>{ffxView=b.dataset.fv;try{localStorage.setItem('ltdt-ffx-v',ffxView);}catch(e){}f.querySelectorAll('[data-fv]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));ffxRender(true);};});
+   const phoneOpen=()=>window.matchMedia(PHONE_MQ).matches&&f.classList.contains('min');
+   const setMin=v=>{f.classList.toggle('min',v);$('ffxMin').textContent=v?'+':'–';$('ffxMin').setAttribute('aria-label',v?'Show the Forex Factory calendar':'Minimise the Forex Factory calendar');try{localStorage.setItem('ltdt-ffx-min',v?'1':'0');}catch(e){}placeFfx();ffxRender(true);};
+   $('ffxMin').onclick=()=>{if(phoneOpen()){openFFCal();return;}setMin(!f.classList.contains('min'));};
+   f.querySelector('.econ-t').addEventListener('click',()=>{if(phoneOpen())openFFCal();else if(f.classList.contains('min'))setMin(false);});
+   $('ffxOpen').onclick=()=>openFFCal();
+   $('ffxList').addEventListener('click',e=>{const li=e.target.closest('li[data-k]');if(li)openFFCal(li.dataset.k);});
+   window.addEventListener('resize',()=>placeFfx());}
   $('mkSheet').addEventListener('click',e=>{if(e.target.id==='mkSheet')closeMarkets();});
   /* Trade: open the Treasury tab (central bank and foreign exchange) under the chart */
   $('mkTrade').onclick=()=>{if(document.body.classList.contains('fullmap'))setFullMap(false);$('ledger').classList.remove('collapsed');openTab('treasury');const pn=$('pane-treasury');if(pn)pn.scrollTop=0;requestAnimationFrame(()=>{resize();placeMarkets();});};
@@ -11508,7 +11709,7 @@ function frame(now){
     if(V3.on)render3D(gdt>0?rdt:0,rdt);else draw(gdt>0?rdt:0);
     if(ASMV.open)drawAsm();
     sampleHist();sampleCandles();richSample();
-    econAcc+=rdt;if(econAcc>=0.5){econAcc=0;drawEcon();updateEconLegend();updateMarkets();placeRich();drawRich();updateRichLeg();}
+    econAcc+=rdt;if(econAcc>=0.5){econAcc=0;drawEcon();updateEconLegend();updateMarkets();placeRich();drawRich();updateRichLeg();placeFfx();ffxRender();ffCalTick();}
     uiAcc+=rdt;if(uiAcc>=0.25){uiAcc=0;updateUI();}
     wwTick(now);
     const P=me();
