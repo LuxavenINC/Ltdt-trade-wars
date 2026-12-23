@@ -799,6 +799,7 @@ html,body,body *{touch-action:pan-x pan-y}
   #hudEra{display:none}
   #hudPeace:not(:empty){margin-left:4px}
   .speed button{padding:6px 8px}
+  #speedGrp button{padding:8px 5px;font-size:12px}
   #armyBar{gap:10px;padding:8px 10px}
   .ab{min-width:100px}
   .ab label{font-size:10.5px;letter-spacing:.08em;white-space:nowrap}
@@ -808,6 +809,7 @@ html,body,body *{touch-action:pan-x pan-y}
   #mkBtn{display:none}
   #zMk{display:grid}
 }
+@media (max-width:380px){#speedGrp button{padding:8px 3px;font-size:11px}}
 /* phone turned sideways: one slim top bar, the map on the left and the panel on the right (fold it away with the arrow for a full-width map) */
 @media (orientation:landscape) and (max-height:520px){
   #app{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr)}
@@ -1433,8 +1435,10 @@ body.home #ffx{display:none}
     </div>
     <div class="speed" id="speedGrp" role="group" aria-label="Game speed">
       <button type="button" id="spPause" aria-label="Pause" aria-pressed="false"></button>
+      <button type="button" data-s="0.5" aria-pressed="false">0.5×</button>
       <button type="button" data-s="1" aria-pressed="true">1×</button>
       <button type="button" data-s="2" aria-pressed="false">2×</button>
+      <button type="button" data-s="3" aria-pressed="false">3×</button>
       <button type="button" data-s="4" aria-pressed="false">4×</button>
     </div>
     <div class="speed viewsw" id="viewSw" role="group" aria-label="Map view (press V)" hidden><button type="button" data-v="2d" aria-pressed="false" title="Flat map (V)">2D</button><button type="button" data-v="3d" aria-pressed="true" title="3D world (V)">3D</button></div>
@@ -2165,9 +2169,9 @@ const CARDS=[
   {id:'navy',cat:'Military',name:'Navy Yards',text:'Transport boats sail 50% faster and one more can be at sea.',fx:n=>{n.mods.boatSpeed*=1.5;n.mods.boatCap+=1;}},
   /* the statistics office: from the month you pass it, your government publishes that report in Forex Factory every month (season).
      Better than forecast lifts your currency, worse drops it; just before each release the council briefs you and you can hold it back */
-  {id:'nfp',cat:'Markets',name:'Jobs Report (NFP)',text:'Publish Non-Farm Payrolls (new jobs) in Forex Factory every month: more jobs than forecast lift your currency, fewer drop it. You can hold back a bad month.',fx:n=>{datOn(n,'nfp');}},
-  {id:'cpim',cat:'Markets',name:'Inflation Report (CPI)',text:'Publish consumer prices (CPI m/m: food and bills) every month: hotter than forecast lifts your currency (traders expect higher rates), cooler drops it. You can hold back a bad month.',fx:n=>{datOn(n,'cpim');}},
-  {id:'ppim',cat:'Markets',name:'Producer Prices (PPI)',text:'Publish producer prices (PPI m/m: wood, stone and oil) every month: above forecast lifts your currency, below drops it. You can hold back a bad month.',fx:n=>{datOn(n,'ppim');}},
+  {id:'nfp',cat:'Markets',name:'Jobs Report (NFP)',text:'Publish Non-Farm Payrolls (new jobs) in Forex Factory in the first week of every month: more jobs than forecast lift your currency, fewer drop it. You can hold back a bad month.',fx:n=>{datOn(n,'nfp');}},
+  {id:'cpim',cat:'Markets',name:'Inflation Report (CPI)',text:'Publish consumer prices (CPI m/m: food and bills) at the end of every month: hotter than forecast lifts your currency (traders expect higher rates), cooler drops it. You can hold back a bad month.',fx:n=>{datOn(n,'cpim');}},
+  {id:'ppim',cat:'Markets',name:'Producer Prices (PPI)',text:'Publish producer prices (PPI m/m: wood, stone and oil) at the end of every month: above forecast lifts your currency, below drops it. You can hold back a bad month.',fx:n=>{datOn(n,'ppim');}},
   /* the central bank's stance: hawkish defends the currency, dovish boosts jobs; passing one replaces the other */
   {id:'hawk',cat:'Markets',name:'Hawkish Stance',text:'Defend your currency: it holds 6% stronger, but jobs grow 10% slower. Replaces a dovish stance.',fx:n=>{n.stance='hawk';}},
   {id:'dove',cat:'Markets',name:'Dovish Stance',text:'Boost jobs: output +8% and jobs grow 10% faster, but your currency is 5% weaker. Replaces a hawkish stance.',fx:n=>{n.stance='dove';}},
@@ -3712,38 +3716,37 @@ function randomCards(n,k){const pool=CARDS.filter(c=>!c.era&&!n.cards.includes(c
 function applyCard(n,id){const c=CARDS.find(x=>x.id===id);if(!c||n.cards.includes(id))return false;n.cards.push(id);c.fx(n);return true;}
 /* ---------- the monthly reports: NFP (new jobs), CPI m/m (food and bills) and PPI m/m (wood, stone and oil) ----------
    Each month (season) a publishing country's statistics office measures the change since the last report; its economists'
-   forecast is the average of the last three. About 12 seconds before the month ends the figures are fixed and the government is
-   briefed: a player can publish or hold the report back (an AI holds back a report that would knock 1% or more off a currency
+   forecast is the average of the last three. NFP comes out in the first week, PPI and CPI at the end of the month. About 12 seconds
+   before each release the figures are fixed and the government is briefed: a player can publish or hold the report back (an AI holds back a report that would knock 1% or more off a currency
    already under 80% of the reserve's strength). At the turn of the month the report is published: beating the forecast lifts
    the currency (up to 2%, 1% for PPI), missing it drops it; a held-back report costs 0.5% because markets dislike missing data */
-const DAT_EV={nfp:{t:'Non-Farm Payrolls',imp:3},cpim:{t:'CPI m/m',imp:3},ppim:{t:'PPI m/m',imp:2}},DAT_BRIEF=12;
+/* release days, as in the calendar (each month is 28 days of about a second): NFP on the first Friday (the 6th), PPI on Thursday
+   the 26th and CPI on Friday the 27th, at the end of the month */
+const DAT_EV={nfp:{t:'Non-Farm Payrolls',imp:3,d:5},cpim:{t:'CPI m/m',imp:3,d:26},ppim:{t:'PPI m/m',imp:2,d:25}},DAT_BRIEF=12;
+function datRT(k,M){return M*SEASON_LEN+DAT_EV[k].d*SEASON_LEN/28;}
+function datNext(k){const M=Math.floor(G.time/SEASON_LEN+1e-9);return G.time<datRT(k,M)-1e-9?M:M+1;}
 function datLv(n,k){if(k==='nfp')return Math.max(0,n.workers+Math.max(0,(n.urban||0)-(n.urbanArmy||0)));if(k==='cpim')return foodPrice(n)*costK(n);return Math.cbrt(woodPrice(n)*stonePrice(n)*oilPrice(n));}
 function datFmt(k,v){if(k!=='nfp')return nwSg(v);const r=Math.round(v);return r===0?'0':(r>0?'+':'−')+fmt(Math.abs(r));}
-function datOn(n,k){n.dataPub=n.dataPub||{};n.dataPub[k]=1;n.dat=n.dat||{};if(!n.dat[k])n.dat[k]={L:datLv(n,k),h:[],p:null};}
+function datOn(n,k){n.dataPub=n.dataPub||{};n.dataPub[k]=1;n.dat=n.dat||{};if(!n.dat[k])n.dat[k]={L:datLv(n,k),h:[],p:null,nm:datNext(k)};}
 function datFc(n,k){const d=n.dat&&n.dat[k];if(!d||!d.h.length)return null;let t=0;for(const v of d.h)t+=v;return t/d.h.length;}
 /* how much a report moves its currency: the surprise next to the forecast */
 function datMove(n,k,a,f){if(f==null)return 0;const s=k==='nfp'?(a-f)/Math.max(Math.abs(f),datLv(n,'nfp')*0.003,50):(a-f)*40;const cap=k==='ppim'?0.01:0.02;return clamp(s*0.01,-cap,cap);}
-function datBrief(){
-  const sl=Math.floor(G.time/SEASON_LEN+1e-9),left=(sl+1)*SEASON_LEN-G.time;if(left>DAT_BRIEF)return;
-  for(const n of G.nations){if(!n.alive||!n.dataPub)continue;n.datQ=n.datQ||{};
-    for(const k in DAT_EV){if(!n.dataPub[k])continue;const d=n.dat&&n.dat[k];if(!d)continue;const q=n.datQ[k];if(q&&q.s===sl)continue;
-      const L1=datLv(n,k),a=k==='nfp'?L1-d.L:L1/Math.max(1e-12,d.L)-1,f=datFc(n,k),mv=datMove(n,k,a,f);
-      let hold=0;if(!n.human&&mv<=-0.01&&resRatio(n)<0.8)hold=1;
-      n.datQ[k]={s:sl,a,f,L1,mv,hold};
-      if(n.human)HOOK.datBrief(n,k,n.datQ[k]);}}
-}
-function datRelease(){
-  const sl=Math.floor(G.time/SEASON_LEN+1e-9)-1;
+function datFig(n,k,M){const d=n.dat[k],L1=datLv(n,k),a=k==='nfp'?L1-d.L:L1/Math.max(1e-12,d.L)-1,f=datFc(n,k),mv=datMove(n,k,a,f);
+  return {m:M,a,f,L1,mv,hold:!n.human&&mv<=-0.01&&resRatio(n)<0.8?1:0};}
+function datTick(){
   for(const n of G.nations){if(!n.alive||!n.dataPub)continue;
-    for(const k in DAT_EV){if(!n.dataPub[k])continue;const d=n.dat&&n.dat[k];if(!d)continue;let q=n.datQ&&n.datQ[k];
-      if(!q||q.s!==sl){const L1=datLv(n,k),a=k==='nfp'?L1-d.L:L1/Math.max(1e-12,d.L)-1,f=datFc(n,k);q={s:sl,a,f,L1,mv:datMove(n,k,a,f),hold:0};}
-      const E=DAT_EV[k];
+    for(const k in DAT_EV){if(!n.dataPub[k])continue;const d=n.dat&&n.dat[k];if(!d)continue;if(d.nm==null)d.nm=datNext(k);
+      n.datQ=n.datQ||{};let q=n.datQ[k];const tR=datRT(k,d.nm);
+      /* the brief: the figures are fixed DAT_BRIEF seconds before the release */
+      if((!q||q.m!==d.nm)&&tR-G.time<=DAT_BRIEF){q=n.datQ[k]=datFig(n,k,d.nm);if(n.human)HOOK.datBrief(n,k,q);}
+      if(G.time<tR-1e-9)continue;
+      if(!q||q.m!==d.nm)q=datFig(n,k,d.nm);
+      const E=DAT_EV[k];d.nm++;delete n.datQ[k];
       if(q.hold){const m=-0.005;n.dfxm=clamp((n.dfxm||1)*(1+m),0.7,1.4);n.fx*=1+m;n.rfx*=1+m;
-        news(n,k,E.t,'Held back',d.p==null?'':datFmt(k,d.p),E.imp,m,'own','the government held the report back · markets dislike missing data',q.f==null?'':datFmt(k,q.f));
-        if(n.datQ)delete n.datQ[k];continue;}
+        news(n,k,E.t,'Held back',d.p==null?'':datFmt(k,d.p),E.imp,m,'own','the government held the report back · markets dislike missing data',q.f==null?'':datFmt(k,q.f));continue;}
       const m=q.mv;if(Math.abs(m)>=0.0005){n.dfxm=clamp((n.dfxm||1)*(1+m),0.7,1.4);n.fx*=1+m;n.rfx*=1+m;}
       news(n,k,E.t,datFmt(k,q.a),d.p==null?'':datFmt(k,d.p),E.imp,m,'own',q.f==null?'first report: no forecast yet':Math.abs(m)<0.0005?'in line with the forecast':`${m>0?'beat':'missed'} the forecast: the ${n.cur} ${m>0?'rose':'fell'} ${(Math.abs(m)*100).toFixed(1)}%`,q.f==null?'':datFmt(k,q.f));
-      d.p=q.a;d.L=q.L1;d.h.push(q.a);if(d.h.length>3)d.h.shift();if(n.datQ)delete n.datQ[k];}}
+      d.p=q.a;d.L=q.L1;d.h.push(q.a);if(d.h.length>3)d.h.shift();}}
 }
 /* how strongly the council backs a decree, and why: from the buildings you have and the state of your government
    (seat of government, taxes, happiness, approval, wars, sanctions). Every decree keeps a small chance. */
@@ -5745,10 +5748,9 @@ function tick(){
     if(s===0)holdElections();
     if(s===0)newsGdp();
     if(s===3)newsFc();
-    datRelease();
     if(s===0&&G.year>=ASM_EVERY&&G.year%ASM_EVERY===0)openAssembly();
   }
-  datBrief();
+  datTick();
   if(G.asm&&!G.asm.done&&G.time>=G.asm.end-1e-9)closeAssembly();
   if(G.bldDirty)compactBuildings();
   if(G.fxQ.length>40)G.fxQ.length=0;
@@ -8733,7 +8735,7 @@ function newsBind(){if(G&&!G.demo){if(!G.news)G.news=[];if(NEWS!==G.news){NEWS=G
 HOOK.datBrief=(n,k,q)=>{
   if(!G||G.demo||G.replay||n.id!==ME)return;const E=DAT_EV[k],f=q.f==null?'no forecast yet':datFmt(k,q.f),m=q.mv,rec=m<-0.005?'hold':'pub';
   const txt=`${E.t}: ${datFmt(k,q.a)}, forecast ${f}. ${q.f==null?'First report: it sets the baseline.':m>0.0005?`Publishing lifts the ${n.cur} about ${(m*100).toFixed(1)}%.`:m<-0.0005?`Publishing drops the ${n.cur} about ${(-m*100).toFixed(1)}% (holding back costs 0.5%).`:'In line with the forecast.'} Council: ${rec==='hold'?'hold it back':'publish'}.`;
-  toast(txt,rec==='hold'?'warn':'info',[{label:'Publish',primary:rec==='pub',fn:()=>issue('dh',k,0)},{label:'Hold back',primary:rec==='hold',fn:()=>issue('dh',k,1)}],Math.max(5000,DAT_BRIEF*1000/Math.max(1,speed)));
+  toast(txt,rec==='hold'?'warn':'info',[{label:'Publish',primary:rec==='pub',fn:()=>issue('dh',k,0)},{label:'Hold back',primary:rec==='hold',fn:()=>issue('dh',k,1)}],Math.max(5000,DAT_BRIEF*1000/speed));
 };
 HOOK.news=e=>{
   if(!G||G.demo||G.replay)return;newsBind();const k=e.n+'|'+e.ev;
@@ -8765,9 +8767,9 @@ const FF_INFO={
   winter:{m:'Winter: harvests fall until spring.',u:'Food gets dearer.',f:'Every year.',w:'Nations short of food buy more of it, and food prices rise.'},
   asm:{m:'The World Assembly meets and votes on sanctions.',u:'Bad for the currency it sanctions.',f:`Every ${ASM_EVERY} years.`,w:'Sanctioned nations are locked out of markets and cannot buy gold.'},
   aid:{m:"Money or gold another country sent, what it is worth in World Bank Credits, how much it adds to what the receiver had, and why it helped. Previous is what the receiver had before.",u:'Good for the receiver: gold backs its currency and money funds its recovery. Sending money makes the sender\'s currency dip a little.',f:'Whenever a country sends money or gold. AI countries help allies and friends in trouble at most every 3 minutes.',w:'Aid helps a struggling economy recover from poverty or a currency crisis, and gives it strength in the market.'},
-  nfp:{m:'New jobs since last month: the change in people working (Non-Farm Payrolls).',u:'Actual above Forecast is good for the currency.',f:'Monthly (each season), once the council passes the Jobs Report decree. The government can hold a month back.',w:'The biggest jobs report: more jobs mean a stronger economy and higher rates ahead. A held-back report costs the currency 0.5%.'},
-  cpim:{m:'Change in consumer prices (food and bills) since last month.',u:'Actual above Forecast is good for the currency.',f:'Monthly (each season), once the council passes the Inflation Report decree. The government can hold a month back.',w:'Hotter prices make traders expect higher interest rates, which lifts the currency.'},
-  ppim:{m:'Change in producer prices (wood, stone and oil) since last month.',u:'Actual above Forecast is good for the currency.',f:'Monthly (each season), once the council passes the Producer Prices decree. The government can hold a month back.',w:'Producer prices lead consumer prices: rising costs point to higher rates ahead.'},
+  nfp:{m:'New jobs since last month: the change in people working (Non-Farm Payrolls).',u:'Actual above Forecast is good for the currency.',f:'Monthly, on the first Friday of the month (the 6th), once the council passes the Jobs Report decree. The government can hold a month back.',w:'The biggest jobs report: more jobs mean a stronger economy and higher rates ahead. A held-back report costs the currency 0.5%.'},
+  cpim:{m:'Change in consumer prices (food and bills) since last month.',u:'Actual above Forecast is good for the currency.',f:'Monthly, at the end of the month (Friday the 27th), once the council passes the Inflation Report decree. The government can hold a month back.',w:'Hotter prices make traders expect higher interest rates, which lifts the currency.'},
+  ppim:{m:'Change in producer prices (wood, stone and oil) since last month.',u:'Actual above Forecast is good for the currency.',f:'Monthly, at the end of the month (Thursday the 26th), once the council passes the Producer Prices decree. The government can hold a month back.',w:'Producer prices lead consumer prices: rising costs point to higher rates ahead.'},
   vote:{m:'Elections decide who leads the country.',u:'A new leader can change taxes and interest rates.',f:"When each country's term ends.",w:'New governments bring new policies.'}};
 function ffKey(e){return e.up?e.k:'n'+e.id;}
 /* the calendar's dates: each season is a month of 28 days (4 weeks, Sunday to Saturday), so a game year of 2 minutes has 4 months
@@ -8797,8 +8799,8 @@ function ffUpcoming(){
   for(const n of al){const show=big.has(n.id)||n.human||G.top===n.id,imp=n.human||G.top===n.id?2:1;
     if(show&&n.gdpY>0)out.push({up:1,k:`u|${n.id}|gdp`,n:n.id,ev:'gdp',title:'GDP Growth y/y',act:'',fc:n.gdpF!=null?nwSg(n.gdpF):pace(n.gdpY,gdpM(n)),prev:n.gdpG!=null?nwSg(n.gdpG):'',imp,t:tY});
     if(show&&n.plY>0)out.push({up:1,k:`u|${n.id}|cpi`,n:n.id,ev:'cpi',title:'Price Level (Inflation) y/y',act:'',fc:n.plF!=null?nwSg(n.plF):pace(n.plY,FX0/Math.max(0.01,n.fx)),prev:n.plG!=null?nwSg(n.plG):'',imp,t:tY});
-    if(show&&n.dataPub){const tS=(Math.floor(G.time/SEASON_LEN+1e-9)+1)*SEASON_LEN;for(const k in DAT_EV){if(!n.dataPub[k]||!n.dat||!n.dat[k])continue;const d=n.dat[k],q=n.datQ&&n.datQ[k],f=datFc(n,k);
-      out.push({up:1,k:`u|${n.id}|${k}`,n:n.id,ev:k,title:DAT_EV[k].t+(q&&q.hold?' (to be held back)':''),act:'',fc:f==null?'':datFmt(k,f),prev:d.p==null?'':datFmt(k,d.p),imp:DAT_EV[k].imp,t:tS});}}
+    if(show&&n.dataPub){for(const k in DAT_EV){if(!n.dataPub[k]||!n.dat||!n.dat[k])continue;const d=n.dat[k],q=n.datQ&&n.datQ[k],f=datFc(n,k),tS=datRT(k,d.nm!=null?d.nm:datNext(k));
+      out.push({up:1,k:`u|${n.id}|${k}`,n:n.id,ev:k,title:DAT_EV[k].t+(q&&q.hold&&n.id===ME?' (to be held back)':''),act:'',fc:f==null?'':datFmt(k,f),prev:d.p==null?'':datFmt(k,d.p),imp:DAT_EV[k].imp,t:tS});}}
     if((show||n.human)&&n.vote!=null&&n.vote<=G.year+1&&!(n.opp>0))out.push({up:1,k:`u|${n.id}|vote`,n:n.id,ev:'vote',title:'Elections',act:'',fc:'',prev:'',imp:0,t:tY});}
   if(G.phase==='play'&&G.time<G.peaceT)out.push({up:1,k:'u|-1|peace',n:-1,ev:'peace',title:'Peace Treaty Ends',act:'',fc:'',prev:'',imp:3,t:G.peaceT});
   {const tW=(G.year-1)*YL+SEASON_LEN*3;if(G.time<tW)out.push({up:1,k:'u|-1|winter',n:-1,ev:'winter',title:'Winter Begins',act:'',fc:'',prev:'',imp:1,t:tW});}
@@ -9599,7 +9601,7 @@ function buildStaticUI(){
       else openMenu();
     }
     else if(e.key===' '&&!modalOpen&&!NET.match){e.preventDefault();paused=!paused;setPauseIcon();}
-    else if(['1','2','4'].includes(e.key)&&!modalOpen&&!NET.match){speed=+e.key;paused=false;setPauseIcon();syncSpeed();}
+    else if(['1','2','3','4'].includes(e.key)&&!modalOpen&&!NET.match){speed=+e.key;paused=false;setPauseIcon();syncSpeed();}
     else if((e.key==='q'||e.key==='e')&&V3.on&&!modalOpen){V3.yawT+=(e.key==='q'?-1:1)*Math.PI/4;}
     else if((e.key==='v'||e.key==='V')&&V3.ok&&!modalOpen){setView3D(!V3.on);}
     else if((e.key==='p'||e.key==='P')&&!modalOpen&&wideScreen()){setPanelOff(!panelOff());}
@@ -11953,7 +11955,7 @@ function frame(now){
     while(G.fxQ.length){
       const e=G.fxQ.shift();
       /* sea battles: a shell flies from a warship's gun to its target; a ship going down blasts the water without shaking the screen */
-      if(e.shield){if(SHQ.length<60)SHQ.push({n:e.n,lay:e.lay,x:e.x,y:e.y,fx:e.fx,at:SHC+(e.dl<0?ICPT_FLY:e.dl/Math.max(1,speed))});continue;}
+      if(e.shield){if(SHQ.length<60)SHQ.push({n:e.n,lay:e.lay,x:e.x,y:e.y,fx:e.fx,at:SHC+(e.dl<0?ICPT_FLY:e.dl/speed)});continue;}
       if(e.icpt){if(fx.length<170)fx.push(Object.assign({},e,{kind:'icpt',t:0,seed:(Math.random()*1e6)|0}));continue;}
       if(e.shot){if(fx.length<160)fx.push({kind:'shot',x:e.x1,y:e.y1,x0:e.x0,y0:e.y0,hit:!!e.hit,t:0,seed:(Math.random()*1e6)|0});continue;}
       fx.push({kind:'blast',x:e.x,y:e.y,r:e.r,t:0,air:!!e.ic,sea:!!e.sea,wk:e.wk||0,nk:e.nk&&fx.reduce((c,f)=>c+(f.nk?1:0),0)<MUSH_CAP?e.nk:0,o:e.o,hd:e.hd||0,seed:(Math.random()*1e6)|0});if(e.sea)continue;
